@@ -47,8 +47,8 @@ class PerformanceBaselineTest {
             assertFalse(owns(replaced), "$replaced is retired by its daily replacement")
             assertTrue(owns(replacement))
         }
-        assertEquals(6, state.rules.overviewAbilityTotals.getValue(Ability.STRENGTH))
-        assertEquals(2, state.rules.overviewAbilityTotals.getValue(Ability.CONSTITUTION))
+        assertEquals(5, state.rules.overviewAbilityTotals.getValue(Ability.STRENGTH))
+        assertEquals(4, state.rules.overviewAbilityTotals.getValue(Ability.CONSTITUTION))
         assertEquals(4, state.rules.overviewAbilityTotals.getValue(Ability.DEXTERITY))
         assertEquals(listOf("DRACONIC", "ELVEN", "GIANT", "INSIGHT"),
             state.document.levels.single { it.level == 4 }.values.map { it.value })

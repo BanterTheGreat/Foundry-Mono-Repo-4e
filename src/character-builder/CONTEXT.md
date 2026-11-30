@@ -55,7 +55,7 @@ The answer to "which occurrences are active at level N", covering acquisition, g
 _Avoid_: grant walk, activation tree
 
 **Advancement schedule**:
-What each character level opens: powers, feats, ability increases, replacements and path or destiny features.
+What each character level opens: powers, feats, ability boosts, replacements and path or destiny features.
 _Avoid_: level table, progression table
 
 ## Offering and checking choices

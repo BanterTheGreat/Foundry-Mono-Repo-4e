@@ -87,7 +87,7 @@ internal fun SkillIncreaseCard(step: SkillIncreaseStep, increases: List<SkillInc
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     increases.forEach { increase ->
                         Surface(color = Wash, border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(3.dp)) {
-                            Text("${(increase.skill.current ?: increase.skill).title} ▲ ${increase.rank.title}",
+                            Text(increase.chipLabel(),
                                 Modifier.padding(horizontal = 8.dp, vertical = 1.dp), color = Ink,
                                 fontFamily = FontFamily.Serif, fontSize = 14.sp)
                         }

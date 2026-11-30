@@ -16,7 +16,7 @@ class RootSlotOffersTest {
         assertTrue(schedule.filter { it.level <= 20 }.none { it.previewOnly })
         val enforced = AdvancementRules.enforced
         assertEquals(listOf(1, 2, 4, 6, 8, 10, 11, 12, 14, 16, 17, 18, 20), enforced.filter { it.feat }.map { it.level })
-        assertEquals(listOf(8, 14, 28), schedule.filter { it.abilityIncrease == AbilityIncreaseKind.CHOOSE_TWO }.map { it.level })
+        assertEquals(listOf(8, 14, 28), schedule.filter { it.abilityIncrease == AbilityIncreaseKind.CHOOSE_THREE }.map { it.level })
         assertEquals(listOf(21), schedule.filter { it.abilityIncrease == AbilityIncreaseKind.ALL }.map { it.level })
         assertEquals(listOf(9, 15, 19), enforced.filter { it.replacement == ReplacementUsage.DAILY }.map { it.level })
         assertEquals(listOf(11), enforced.filter { it.pathSelection == EntryCategory.PARAGON_PATH }.map { it.level })
@@ -126,7 +126,7 @@ class RootSlotOffersTest {
     }
 
     @Test
-    fun abilityOfferRequiresAValidPairAndEpicProgressionOffersOnlyAbilityAndSkillAdvancement() {
+    fun abilityOfferRequiresThreeBoostsAndEpicProgressionOffersOnlyAbilityAndSkillAdvancement() {
         val main = ChoiceSlotId("class", "main", 0)
         fun document(level: Int, increases: Map<Ability, Int>) = CharacterDocument(id = "increase", savedAt = "2026-11-20T12:00:00Z",
             identity = CharacterIdentity("Increase"), packages = emptyList(), level = level,
@@ -135,10 +135,11 @@ class RootSlotOffersTest {
                 AbilityAdvancement(AdvancementRules.abilitySlot(8), increases)))))
         fun offer(rules: EngineResult) = rules.choices.single { it.slot == AdvancementRules.abilitySlot(8) }
         val content = RulesContent(emptyMap(), emptyMap())
-        val pair = mapOf(Ability.STRENGTH to 1, Ability.WISDOM to 1)
-        assertTrue(offer(RulesEngine.evaluate(document(8, pair), content)).filled)
+        val boosts = mapOf(Ability.STRENGTH to 1, Ability.WISDOM to 1, Ability.CHARISMA to 1)
+        assertTrue(offer(RulesEngine.evaluate(document(8, boosts), content)).filled)
+        assertFalse(offer(RulesEngine.evaluate(document(8, boosts - Ability.CHARISMA), content)).filled)
         assertFalse(offer(RulesEngine.evaluate(document(8, mapOf(Ability.STRENGTH to 2)), content)).filled)
-        val epic = RulesEngine.evaluate(document(30, pair), content)
+        val epic = RulesEngine.evaluate(document(30, boosts), content)
         assertEquals(listOf(SkillAdvancement.slot(21), SkillAdvancement.slot(24), AdvancementRules.abilitySlot(28),
             SkillAdvancement.slot(28)),
             epic.choices.filter { (it.acquisitionLevel ?: 0) > 20 }.map { it.slot })

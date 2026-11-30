@@ -736,7 +736,7 @@ private class Evaluation(
     /**
      * Offer every root slot the advancement schedule opens by the character's level. Root listings are deferred: their
      * candidates come from the catalog through [BuilderOptionListing] and are never evaluated here. [decided] holds
-     * the slots with a saved decision; an ability increase is filled only by a valid pair of increases, a
+     * the slots with a saved decision; an ability milestone is filled only by three boosts, a
      * replacement milestone by any progression replacement recorded at its level, and a Skill Increase once it is
      * legal and its leftover points can buy nothing.
      */
@@ -1301,31 +1301,35 @@ private class Evaluation(
                 if (AdvancementRules.isLegacyAdvancement(level.level, advancement)) {
                     continue
                 }
-                if (!AdvancementRules.validAdvancement(level.level, advancement) ||
+                if (!AdvancementRules.usableAdvancement(level.level, advancement) ||
                     level.abilityAdvancements.size != 1) {
                     errors += diagnostic("abilityAdvancement", DiagnosticKind.INVALID_SELECTION,
-                        "Choose two different abilities to increase by 1 at levels 8, 14, or 28.", advancement.slot)
-                } else {
-                    for ((ability, amount) in advancement.increases) {
-                        advancementPoints[ability] = advancementPoints.getValue(ability) + amount
-                    }
+                        "Choose three different abilities to boost at levels 8, 14, or 28.", advancement.slot)
                 }
             }
         }
         for (level in (1..document.level).filter(AdvancementRules::choosesAbilityIncrease)) {
-            if (document.levels.singleOrNull { it.level == level }?.abilityAdvancements.isNullOrEmpty()) {
+            val records = document.levels.singleOrNull { it.level == level }?.abilityAdvancements.orEmpty()
+            val unfinished = records.singleOrNull()?.let {
+                AdvancementRules.usableAdvancement(level, it) && !AdvancementRules.validAdvancement(level, it)
+            } == true
+            if (records.isEmpty() || unfinished) {
                 errors += diagnostic("missingAdvancement", DiagnosticKind.INVALID_SELECTION,
-                    "Choose two different abilities to increase by 1.", AdvancementRules.abilitySlot(level))
+                    "Choose three different abilities to boost.", AdvancementRules.abilitySlot(level))
             }
         }
-        val allIncreases = AdvancementRules.automaticAbilityIncreases(document.level)
+        // Boosts depend on the score they land on, so replay them from the same points the preview starts with.
+        val startPoints = Ability.entries.associateWith {
+            if (hasAllocation) points.getValue(it) else if (it == defaultMain) 4 else 0
+        }
+        val boostedScores = AbilityBoosts.scores(startPoints, document.activeLevels, document.level)
         for (ability in Ability.entries) {
-            advancementPoints[ability] = advancementPoints.getValue(ability) + allIncreases
+            advancementPoints[ability] = boostedScores.getValue(ability).points - startPoints.getValue(ability)
         }
         diagnostics += errors.filter { it !in diagnostics }
         for (ability in Ability.entries) {
             val target = ModifierTarget(Statistic.ABILITY_POINTS, ability = ability)
-            val knownPoints = (if (hasAllocation) points.getValue(ability) else if (ability == defaultMain) 4 else 0) + advancementPoints.getValue(ability)
+            val knownPoints = boostedScores.getValue(ability).points
             val contributions = modifiers.filter { it.modifier.target == target }
             val knownBase = ContractResult.Available(CalculatedValue(knownPoints,
                 listOf(Contributor("${ability.name} points", knownPoints, allocation.source))))

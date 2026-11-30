@@ -15,20 +15,6 @@ internal data class ProgressionGrant(val occurrence: EngineEntry, val level: Int
 }
 
 object Progression {
-    /** Preview a replacement draft for this milestone without counting its saved increase twice. */
-    internal fun advancementPreviewPoints(state: BuilderState, level: Int, selected: Set<Ability>): Map<Ability, Int> {
-        val current = state.rules.overviewAbilityTotals
-        if (!AdvancementRules.choosesAbilityIncrease(level) || level > state.document.level) {
-            return current
-        }
-        val saved = state.document.levels.firstOrNull { it.level == level }?.abilityAdvancements?.singleOrNull()
-            ?.takeIf { AdvancementRules.validAdvancement(level, it) }
-        return current.mapValues { (ability, points) ->
-            points - (saved?.increases?.get(ability) ?: 0) +
-                if (ability in selected) 1 else 0
-        }
-    }
-
     private val grantSources = setOf(EntryCategory.ANCESTRY, EntryCategory.CLASS, EntryCategory.THEME, EntryCategory.PARAGON_PATH, EntryCategory.EPIC_DESTINY)
 
     /** Level [n] of the shared schedule with display labels for scheduled powers and features. */
@@ -304,9 +290,50 @@ object Progression {
             }?.slot?.sourceInstanceId?.removePrefix("background.$kind.").orEmpty()
         }
 
+    private const val ALLOCATION_POINTS = 5
+
     /** The main ability is fixed and does not spend the five-point allocation budget. */
     fun remainingPoints(allocation: AbilityAllocation): Int =
-        5 - Ability.entries.filter { it != allocation.mainAbility }.sumOf { allocation.points[it] ?: 0 }
+        ALLOCATION_POINTS - Ability.entries.filter { it != allocation.mainAbility }.sumOf { allocation.points[it] ?: 0 }
+
+    /** The header of the level 1 ability sheet, counting the points the draft [allocation] has left. */
+    internal fun allocationTally(allocation: AbilityAllocation): PickTally {
+        val remaining = remainingPoints(allocation)
+        return PickTally("Ability points", if (remaining < 0) "Over budget" else "Share 5 among your other abilities",
+            total = ALLOCATION_POINTS, used = ALLOCATION_POINTS - remaining)
+    }
+
+    /** The level 1 sheet's rows in ability order. The main ability is locked and its tag replaces a secondary one. */
+    internal fun allocationRows(allocation: AbilityAllocation, secondary: List<Ability>): List<AbilityAllocationRow> =
+        Ability.entries.map { ability ->
+            val role = when {
+                ability == allocation.mainAbility -> AbilityRole.MAIN
+                ability in secondary -> AbilityRole.SECONDARY
+                else -> null
+            }
+            AbilityAllocationRow(ability, allocation.points[ability] ?: 0, role,
+                canLower = canAdjustAbility(allocation, ability, -1), canRaise = canAdjustAbility(allocation, ability, 1))
+        }
+
+    /**
+     * Explains the secondary tags below the level 1 sheet.
+     *
+     * @return null when no row is tagged secondary or there is no class to name.
+     */
+    internal fun secondaryAbilityNote(allocation: AbilityAllocation, secondary: List<Ability>, className: String?): String? {
+        if (className == null || secondary.none { it != allocation.mainAbility }) {
+            return null
+        }
+        return "Secondary marks your class's usual second ability. Some $className powers gain extra effects from a " +
+            "secondary ability, so check the powers you plan to take."
+    }
+
+    /** An ability's points as the level 1 sheet prints them: +2, 0 or −1. */
+    internal fun abilityPointsLabel(points: Int): String = when {
+        points > 0 -> "+$points"
+        points < 0 -> "−${-points}"
+        else -> "0"
+    }
 
     /** Move the four main points and preserve the distribution of non-main points. */
     fun changeMainAbility(allocation: AbilityAllocation, ability: Ability): AbilityAllocation {
@@ -322,9 +349,11 @@ object Progression {
         )
     }
 
-    /** Whether a stepper can move this ability by one point. */
+    /** Whether a stepper can move this ability by one point. Raising never spends past the budget. */
     fun canAdjustAbility(allocation: AbilityAllocation, ability: Ability, delta: Int): Boolean {
-        if (ability == allocation.mainAbility || delta !in listOf(-1, 1)) {
+        if (ability == allocation.mainAbility || delta !in listOf(-1, 1) ||
+            delta > 0 && remainingPoints(allocation) < delta
+        ) {
             return false
         }
         val next = (allocation.points[ability] ?: 0) + delta
@@ -391,6 +420,13 @@ object Progression {
             if (validAllocation(doc.abilities)) 0 else 1
     }
 }
+
+/** Why an ability is tagged on the level 1 sheet. */
+internal enum class AbilityRole { MAIN, SECONDARY }
+
+/** One ability on the level 1 sheet and which of its steppers can be pressed. */
+internal data class AbilityAllocationRow(val ability: Ability, val value: Int, val role: AbilityRole?, val canLower: Boolean,
+    val canRaise: Boolean)
 
 /** A Levels heading's status: not reached yet, finished, or this many required choices still open. */
 sealed interface LevelTally {

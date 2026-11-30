@@ -38,7 +38,7 @@ class SampleTest(unittest.TestCase):
         self.assertEqual([9, 15, 19], [level for level, row in rows.items() if row.get('replacements')])
         self.assertEqual(
             {level: [{'slot': dict(sourceInstanceId=f'advancement.{level}', choiceId='ability', ordinal=0),
-                      'increases': dict(STRENGTH=1, DEXTERITY=1)}] for level in (8, 14)},
+                      'increases': dict(STRENGTH=1, DEXTERITY=1, CONSTITUTION=1)}] for level in (8, 14)},
             {level: row['abilityAdvancements'] for level, row in rows.items() if row.get('abilityAdvancements')},
         )
         self.assertEqual(4, len(rows[4]['values']))

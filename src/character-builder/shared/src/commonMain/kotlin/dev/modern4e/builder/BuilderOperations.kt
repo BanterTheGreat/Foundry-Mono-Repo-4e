@@ -198,7 +198,7 @@ class BuilderOperations private constructor(private val catalog: ContentCatalog,
             is BuilderEdit.Advancement -> {
                 if (!AdvancementRules.choosesAbilityIncrease(edit.level) ||
                     edit.value?.let { !AdvancementRules.validAdvancement(edit.level, it) } == true) {
-                    return reject("Choose two different abilities to increase by 1 at levels 8, 14, or 28.")
+                    return reject("Choose three different abilities to boost at levels 8, 14, or 28.")
                 }
                 next = document.copy(levels = levels(document, edit.level).map { level ->
                     if (level.level == edit.level) level.copy(abilityAdvancements = listOfNotNull(edit.value)) else level

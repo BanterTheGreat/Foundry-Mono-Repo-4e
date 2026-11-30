@@ -238,7 +238,7 @@ def regression_assets(packages=None):
                                            selection=saved(entry_id)))
     for level in (8, 14):
         rows[level]['abilityAdvancements'] = [dict(slot=slot(f'advancement.{level}', 'ability'),
-                                                  increases=dict(STRENGTH=1, DEXTERITY=1))]
+                                                  increases=dict(STRENGTH=1, DEXTERITY=1, CONSTITUTION=1))]
     for level, increases in REGRESSION_SKILL_INCREASES.items():
         rows[level]['skillIncreases'] = [dict(skill=skill, rank=rank) for skill, rank in increases]
     rows[4]['values'] = [dict(slot=slot('feat-4', 'modern4e.choice.linguist.languages', ordinal), value=language)

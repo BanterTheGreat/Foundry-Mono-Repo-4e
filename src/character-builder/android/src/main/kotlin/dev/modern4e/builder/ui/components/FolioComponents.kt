@@ -288,7 +288,8 @@ internal fun FolioSearchField(query: String, placeholder: String, modifier: Modi
 /** A square outlined +/− control; the symbol is decorative, so [description] names the action. */
 @Composable
 internal fun FolioStepper(symbol: String, description: String, enabled: Boolean, action: () -> Unit) {
-    OutlinedButton(action, enabled = enabled, shape = ButtonShape, border = BorderStroke(1.dp, Accent),
+    OutlinedButton(action, enabled = enabled, shape = ButtonShape,
+        border = BorderStroke(1.dp, if (enabled) Accent else Ink.copy(alpha = 0.12f)),
         modifier = Modifier.size(TouchTarget).semantics { contentDescription = description }, contentPadding = PaddingValues(0.dp)) {
         Text(symbol, fontSize = 24.sp)
     }

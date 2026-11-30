@@ -309,18 +309,26 @@ internal fun ProgressionScreen(state: BuilderState, model: BuilderSession) {
                 Text("Reactivity and Combat Superiority choices are not yet authored in the installed Fighter proof.", color = Dim)
             }
             when (schedule.ability) {
-                AbilityIncreaseKind.CHOOSE_TWO -> {
-                    val advancements = document.levels.firstOrNull { it.level == level }?.abilityAdvancements.orEmpty()
-                    val picks = advancements.singleOrNull()?.increases?.keys.orEmpty()
-                    val summary = picks.joinToString(", ") { it.name.readable() }.ifEmpty { ChoosePlaceholder }
-                    LevelChoice("Ability increases", summary,
-                        enabled = !model.busy,
-                        invalid = abilityIncreaseInvalid(level),
-                        saving = saving("advancement", level)) {
-                        open("advancement", level)
+                AbilityIncreaseKind.CHOOSE_THREE -> {
+                    val picks = AbilityBoosts.boostedAt(level, document.levels)
+                    if (picks.isEmpty()) {
+                        LevelChoice("Ability boosts", ChoosePlaceholder,
+                            enabled = !model.busy,
+                            invalid = abilityIncreaseInvalid(level),
+                            saving = saving("advancement", level)) {
+                            open("advancement", level)
+                        }
+                    } else {
+                        AbilityBoostCard("Ability boosts", abilityBoostRows(state, level, picks).filter { it.chosen },
+                            remaining = AbilityBoosts.PICKS - picks.size, invalid = abilityIncreaseInvalid(level),
+                            enabled = !model.busy, saving = saving("advancement", level)) {
+                            open("advancement", level)
+                        }
                     }
                 }
-                AbilityIncreaseKind.ALL -> Text("+1 to all abilities", color = Dim)
+                AbilityIncreaseKind.ALL -> AbilityBoostCard("Ability boosts · all six, automatic",
+                    abilityBoostRows(state, level, emptySet()), remaining = 0, invalid = false, enabled = false,
+                    saving = false, edit = null)
                 null -> Unit
             }
             skillSteps[level]?.let { step ->
@@ -612,7 +620,7 @@ private fun ProgressionSheet(request: ProgressionEditor, state: BuilderState, pr
     }
     var abilityPicks by remember(request) {
         mutableStateOf(savedAdvancement.singleOrNull()?.takeIf {
-            AdvancementRules.validAdvancement(request.level, it)
+            AdvancementRules.usableAdvancement(request.level, it)
         }?.increases?.keys.orEmpty())
     }
     var expanded by remember(request) { mutableStateOf(selected) }
@@ -687,65 +695,25 @@ private fun ProgressionSheet(request: ProgressionEditor, state: BuilderState, pr
                 else -> listOf(ChoiceSlotId("background.$kind.${Progression.background(document, kind)}", "skill", 0))
             }
             SkillPickList(state, request.level, slots, free = kind == "free", Modifier.weight(1f)) { edit = it }
+        } else if (request.kind == "allocation") {
+            val classEntry = state.rules.entries.firstOrNull { it.definition.entry.category == EntryCategory.CLASS }
+                ?.definition?.entry
+            AbilityAllocationEditor((edit as? BuilderEdit.Allocation)?.value ?: document.abilities, mainAbilities,
+                classEntry?.mechanics?.classProfile?.secondaryAbilities.orEmpty(), classEntry?.presentation?.title,
+                Modifier.weight(1f)) { edit = BuilderEdit.Allocation(it) }
+        } else if (request.kind == "advancement") {
+            AbilityBoostEditor(request.level, planned = request.level > document.level,
+                abilityBoostRows(state, request.level, abilityPicks),
+                abilityBoostImpact(document, request.level, abilityPicks), Modifier.weight(1f)) { ability ->
+                if (ability in abilityPicks || abilityPicks.size < AbilityBoosts.PICKS) {
+                    abilityPicks = if (ability in abilityPicks) abilityPicks - ability else abilityPicks + ability
+                    edit = BuilderEdit.Advancement(request.level, AbilityAdvancement(
+                        AdvancementRules.abilitySlot(request.level), abilityPicks.associateWith { 1 }))
+                }
+            }
         } else {
             Column(Modifier.weight(1f).folioScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 when (request.kind) {
-                    "advancement" -> {
-                        val preview = Progression.advancementPreviewPoints(state, request.level, abilityPicks)
-                        Text("Choose two different abilities to increase by 1.", color = Dim)
-                        for (ability in Ability.entries) {
-                            val chosen = ability in abilityPicks
-                            ChoiceCard(ability.name.readable(), chosen, false, true, null, {
-                                if (chosen || abilityPicks.size < 2) {
-                                    abilityPicks = if (chosen) abilityPicks - ability else abilityPicks + ability
-                                    edit = BuilderEdit.Advancement(request.level, AbilityAdvancement(
-                                        AdvancementRules.abilitySlot(request.level), abilityPicks.associateWith { 1 }))
-                                }
-                            }, compact = true, trailingValue = preview[ability]?.toString()) { }
-                        }
-                    }
-                    "allocation" -> {
-                        val allocation = (edit as? BuilderEdit.Allocation)?.value ?: document.abilities
-                        val remaining = Progression.remainingPoints(allocation)
-                        if (mainAbilities.size > 1) {
-                            Text("Main ability", fontFamily = FontFamily.Serif)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                mainAbilities.forEach { ability ->
-                                    FolioButton(ability.name.readable(), true, outlined = ability != allocation.mainAbility, compact = true, fillWidth = false,
-                                        modifier = Modifier.weight(1f).semantics { this.selected = ability == allocation.mainAbility }) {
-                                        if (ability != allocation.mainAbility) {
-                                            edit = BuilderEdit.Allocation(Progression.changeMainAbility(allocation, ability))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Surface(color = Wash, border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(3.dp)) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("Ability points", fontFamily = FontFamily.Serif, fontSize = 20.sp)
-                                    Text(if (remaining < 0) "Over budget" else "Left to allocate", color = Dim, fontSize = 12.sp)
-                                }
-                                Text(remaining.toString(), color = Accent, fontFamily = FontFamily.Serif, fontSize = 32.sp)
-                            }
-                        }
-                        Ability.entries.forEach { ability ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(ability.name.readable(), Modifier.weight(1f), fontFamily = FontFamily.Serif)
-                                val value = allocation.points[ability] ?: 0
-                                FolioStepper("−", "Lower ${ability.name.readable()}", Progression.canAdjustAbility(allocation, ability, -1)) {
-                                    edit = BuilderEdit.Allocation(allocation.copy(points = allocation.points + (ability to value - 1)))
-                                }
-                                Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) {
-                                    Text(value.toString(), color = Accent, fontFamily = FontFamily.Serif, fontSize = 24.sp)
-                                }
-                                FolioStepper("+", "Raise ${ability.name.readable()}", Progression.canAdjustAbility(allocation, ability, 1)) {
-                                    edit = BuilderEdit.Allocation(allocation.copy(points = allocation.points + (ability to value + 1)))
-                                }
-                            }
-                        }
-                        Text("Distribute 5 points: 0–2 each, or one −1 paired with one 3.", color = Dim)
-                    }
                     "environment", "upbringing" -> {
                         val backgrounds = if (request.kind == "environment") ModernCreation.environments else ModernCreation.upbringings
                         var background by remember { mutableStateOf(Progression.background(document, request.kind)) }
@@ -797,7 +765,7 @@ private fun ProgressionSheet(request: ProgressionEditor, state: BuilderState, pr
         }
         val valid = edit != null &&
             (skillDraft == null || skillDraft.step.issues.isEmpty() && increases != savedIncreases) &&
-            (request.kind != "advancement" || (edit as? BuilderEdit.Advancement)?.value == null || abilityPicks.size == 2) &&
+            (request.kind != "advancement" || (edit as? BuilderEdit.Advancement)?.value == null || abilityPicks.size == AbilityBoosts.PICKS) &&
             (request.kind != "free" ||
                 (edit as? BuilderEdit.Batch)?.edits?.count { it is BuilderEdit.Proficiency } == ModernCreation.FREE_SKILL_COUNT) &&
             (request.kind != "allocation" || (edit as? BuilderEdit.Allocation)?.value?.let {

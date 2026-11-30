@@ -29,38 +29,79 @@ class ProgressionTest {
         }
     }
 
-    @Test fun abilityIncreasePreviewReplacesTheSavedPairWithoutStacking() {
-        val points = Ability.entries.associateWith { if (it == Ability.STRENGTH) 6 else 2 }
-        val document = CharacterDocument(id = "preview", savedAt = "2026-11-19T00:00:00Z",
-            identity = CharacterIdentity("Preview"), packages = emptyList(), level = 19,
-            abilities = AbilityAllocation(ChoiceSlotId("class", "main", 0), Ability.STRENGTH, emptyMap()),
-            levels = listOf(LevelDecisions(8, abilityAdvancements = listOf(
-                AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.STRENGTH to 1, Ability.WISDOM to 1))))))
-        val rules = EngineResult(emptyMap(), emptyList(), emptyList(), emptyMap(), emptyMap(), emptyList(),
-            overviewAbilityTotals = points)
-        val state = BuilderState(document, rules)
-        assertEquals(points, Progression.advancementPreviewPoints(state, 8, setOf(Ability.STRENGTH, Ability.WISDOM)))
-        val moved = Progression.advancementPreviewPoints(state, 8, setOf(Ability.STRENGTH, Ability.DEXTERITY))
-        assertEquals(1, moved[Ability.WISDOM])
-        assertEquals(3, moved[Ability.DEXTERITY])
-        assertEquals(6, moved[Ability.STRENGTH])
-        assertEquals(2, moved[Ability.CONSTITUTION])
-        val cleared = Progression.advancementPreviewPoints(state, 8, emptySet())
-        assertEquals(1, cleared[Ability.WISDOM])
-        assertEquals(5, cleared[Ability.STRENGTH])
-        assertEquals(3, Progression.advancementPreviewPoints(state, 14, setOf(Ability.WISDOM))[Ability.WISDOM])
-        assertEquals(points, state.rules.overviewAbilityTotals)
-        assertEquals(points, Progression.advancementPreviewPoints(state, 28, setOf(Ability.WISDOM, Ability.DEXTERITY)))
+    /** A level 30 Fighter with the overhaul example's scores and the same three boosts saved at [chosen] milestones. */
+    private fun boosted(level: Int, vararg chosen: Int): BuilderState {
+        val three = listOf(Ability.STRENGTH, Ability.CONSTITUTION, Ability.WISDOM)
+        val points = mapOf(Ability.STRENGTH to 4, Ability.CONSTITUTION to 3, Ability.WISDOM to 2,
+            Ability.DEXTERITY to 1, Ability.CHARISMA to -1)
+        val document = CharacterDocument(id = "boosts", savedAt = "2026-11-19T00:00:00Z",
+            identity = CharacterIdentity("Boosts"), packages = emptyList(), level = level,
+            abilities = AbilityAllocation(ChoiceSlotId("class", "main", 0), Ability.STRENGTH, points),
+            levels = chosen.map { at -> LevelDecisions(at, abilityAdvancements = listOf(
+                AbilityAdvancement(AdvancementRules.abilitySlot(at), three.associateWith { 1 }))) })
+        val scores = AbilityBoosts.scores(points, document.levels, level)
+        return BuilderState(document, EngineResult(emptyMap(), emptyList(), emptyList(), emptyMap(), emptyMap(), emptyList(),
+            overviewAbilityTotals = scores.mapValues { it.value.points }))
     }
 
-    @Test fun invalidSavedAbilityIncreaseIsNotSubtractedFromKnownPoints() {
-        val base = evaluated(8, emptyList(), emptyList())
-        val invalid = base.copy(document = base.document.copy(levels = listOf(LevelDecisions(8,
-            abilityAdvancements = listOf(AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.STRENGTH to 2)))))))
-        val before = invalid.rules.overviewAbilityTotals
-        val preview = Progression.advancementPreviewPoints(invalid, 8, setOf(Ability.WISDOM))
-        assertEquals(before.getValue(Ability.STRENGTH), preview[Ability.STRENGTH])
-        assertEquals(before.getValue(Ability.WISDOM) + 1, preview[Ability.WISDOM])
+    @Test fun boostRowsShowOneCurrentValueAndLetTheMainAbilityBeChosen() {
+        val state = boosted(14, 8)
+        val open = abilityBoostRows(state, 14, emptySet()).associateBy { it.ability }
+
+        assertEquals(AbilityRole.MAIN, open.getValue(Ability.STRENGTH).role)
+        assertTrue(open.getValue(Ability.STRENGTH).enabled)
+        assertEquals(4, open.getValue(Ability.STRENGTH).points)
+        assertEquals(AbilityScore(4, banked = true), open.getValue(Ability.STRENGTH).score)
+        assertTrue(open.getValue(Ability.STRENGTH).showsBank)
+        assertFalse(open.getValue(Ability.WISDOM).showsBank)
+
+        val drafted = abilityBoostRows(state, 14, setOf(Ability.STRENGTH, Ability.CONSTITUTION, Ability.WISDOM))
+            .associateBy { it.ability }
+        assertEquals(5, drafted.getValue(Ability.STRENGTH).points)
+        assertEquals(AbilityScore(4, banked = true), drafted.getValue(Ability.CONSTITUTION).score)
+        assertEquals(4, drafted.getValue(Ability.WISDOM).points)
+        // Three picks lock the others, while a chosen row can still be taken back.
+        assertFalse(drafted.getValue(Ability.DEXTERITY).enabled)
+        assertTrue(drafted.getValue(Ability.WISDOM).enabled)
+    }
+
+    @Test fun boostRowsIgnoreLaterMilestonesAndReplaceTheSavedPicks() {
+        val state = boosted(30, 8, 14, 28)
+        val rows = abilityBoostRows(state, 8, setOf(Ability.DEXTERITY)).associateBy { it.ability }
+
+        assertEquals(2, rows.getValue(Ability.DEXTERITY).points)
+        assertEquals(3, rows.getValue(Ability.CONSTITUTION).points)
+        assertEquals(AbilityScore(4), rows.getValue(Ability.STRENGTH).score)
+    }
+
+    @Test fun boostRowsKeepOtherBonusesAndListTheAutomaticMilestone() {
+        val plain = boosted(21, 8, 14)
+        val raised = plain.copy(rules = EngineResult(emptyMap(), emptyList(), emptyList(), emptyMap(), emptyMap(),
+            emptyList(), overviewAbilityTotals = plain.rules.overviewAbilityTotals +
+                (Ability.CHARISMA to plain.rules.overviewAbilityTotals.getValue(Ability.CHARISMA) + 2)))
+        val rows = abilityBoostRows(raised, 21, emptySet())
+
+        assertTrue(rows.all { it.chosen && !it.enabled })
+        assertEquals(2, rows.single { it.ability == Ability.CHARISMA }.points)
+        assertEquals(5, rows.single { it.ability == Ability.STRENGTH }.points)
+    }
+
+    @Test fun editingAnEarlierBoostWarnsAboutTheFirstLaterChange() {
+        val document = boosted(30, 8, 14, 28).document
+        val saved = AbilityBoosts.boostedAt(8, document.levels)
+
+        assertNull(abilityBoostImpact(document, 8, saved))
+        assertEquals("Saving changes level 14: Strength becomes +4 with a banked boost.",
+            abilityBoostImpact(document, 8, setOf(Ability.CHARISMA, Ability.CONSTITUTION, Ability.WISDOM)))
+        // Nothing later is saved or reached yet, so a first pick has nothing to warn about.
+        assertNull(abilityBoostImpact(boosted(8).document, 8, saved))
+    }
+
+    @Test fun boostHeaderCountsThreePicksAndMarksAPlannedMilestone() {
+        assertEquals(PickTally("Level 8 ability boosts", "Choose 3 different abilities", total = 3, used = 0),
+            abilityBoostTally(8, 0, planned = false))
+        assertEquals("Choose 3 different abilities · planned", abilityBoostTally(28, 1, planned = true).subtitle)
+        assertEquals("Level 14 ability boosts, 1 of 3 left", abilityBoostTally(14, 2, planned = false).description)
     }
 
     @Test fun ancestryLanguagesUseAncestryLabelAndFeatLanguagesKeepTheirNumber() {
@@ -304,7 +345,7 @@ class ProgressionTest {
                 else -> emptyList()
             }
             val printed = ProgressionLevel(n, powers, n in setOf(1, 2, 4, 6, 8, 10, 11, 12, 14, 16, 17, 18, 20, 21, 22, 24, 26, 28, 30),
-                when (n) { 8, 14, 28 -> AbilityIncreaseKind.CHOOSE_TWO; 21 -> AbilityIncreaseKind.ALL; else -> null },
+                when (n) { 8, 14, 28 -> AbilityIncreaseKind.CHOOSE_THREE; 21 -> AbilityIncreaseKind.ALL; else -> null },
                 when (n) { 9, 15, 19, 25, 29 -> "daily"; 23 -> "encounter"; else -> null },
                 when (n) { 11 -> listOf("Paragon path features"); 16 -> listOf("Paragon path feature");
                     21, 24, 30 -> listOf("Epic destiny feature"); else -> emptyList() })
@@ -389,6 +430,92 @@ class ProgressionTest {
         assertEquals(-1, Progression.remainingPoints(base.copy(points = base.points +
             mapOf(Ability.DEXTERITY to 3, Ability.CONSTITUTION to 3))))
         assertEquals(6, Progression.remainingPoints(base.copy(points = base.points + (Ability.CHARISMA to -1))))
+    }
+
+    @Test fun allocationHeaderCountsPointsThroughOverspendingAndRefunds() {
+        val base = AbilityAllocation(ChoiceSlotId("fighter", "main", 0), Ability.STRENGTH,
+            mapOf(Ability.STRENGTH to 4))
+        fun header(vararg points: Pair<Ability, Int>) =
+            Progression.allocationTally(base.copy(points = base.points + points))
+
+        assertEquals(PickTally("Ability points", "Share 5 among your other abilities", total = 5, used = 0), header())
+        assertEquals("Ability points, 5 of 5 left", header().description)
+        assertEquals(0, header(Ability.DEXTERITY to 2, Ability.CONSTITUTION to 2, Ability.WISDOM to 1).left)
+
+        val over = header(Ability.DEXTERITY to 3, Ability.CONSTITUTION to 3)
+        assertEquals("Over budget", over.subtitle)
+        assertEquals(-1, over.left)
+
+        val refunded = header(Ability.CHARISMA to -1)
+        assertEquals(6, refunded.left)
+        assertEquals("Ability points, 6 left", refunded.description)
+    }
+
+    @Test fun allocationRowsLockTheMainAbilityAndTagSecondaryOnes() {
+        val allocation = AbilityAllocation(ChoiceSlotId("ranger", "main", 0), Ability.DEXTERITY,
+            mapOf(Ability.DEXTERITY to 4))
+        val secondary = listOf(Ability.CONSTITUTION, Ability.WISDOM, Ability.DEXTERITY)
+        val rows = Progression.allocationRows(allocation, secondary).associateBy { it.ability }
+
+        assertEquals(Ability.entries.toList(), rows.keys.toList())
+        // A secondary ability that is also the main one is tagged and locked as the main ability.
+        assertEquals(AbilityAllocationRow(Ability.DEXTERITY, 4, AbilityRole.MAIN, canLower = false, canRaise = false),
+            rows[Ability.DEXTERITY])
+        assertEquals(AbilityRole.SECONDARY, rows.getValue(Ability.WISDOM).role)
+        assertEquals(null, rows.getValue(Ability.CHARISMA).role)
+        assertTrue(rows.getValue(Ability.CHARISMA).canRaise)
+    }
+
+    @Test fun secondaryNoteNeedsAClassWithATaggedAbility() {
+        val allocation = AbilityAllocation(ChoiceSlotId("fighter", "main", 0), Ability.STRENGTH,
+            mapOf(Ability.STRENGTH to 4))
+        fun note(secondary: List<Ability>, className: String?) =
+            Progression.secondaryAbilityNote(allocation, secondary, className)
+
+        assertTrue(note(listOf(Ability.CONSTITUTION), "Fighter")!!.contains("Some Fighter powers gain extra effects"))
+        assertEquals(null, note(listOf(Ability.CONSTITUTION), null))
+        assertEquals(null, note(emptyList(), "Fighter"))
+        assertEquals(null, note(listOf(Ability.STRENGTH), "Fighter"))
+    }
+
+    @Test fun abilityPointsArePrintedSigned() {
+        assertEquals(listOf("−1", "0", "+3"), listOf(-1, 0, 3).map { Progression.abilityPointsLabel(it) })
+    }
+
+    @Test fun steppersReachEveryLegalSpreadWithoutOverspending() {
+        val start = AbilityAllocation(ChoiceSlotId("fighter", "main", 0), Ability.STRENGTH,
+            Ability.entries.associateWith { if (it == Ability.STRENGTH) 4 else 0 })
+        val reached = mutableSetOf(start)
+        val open = mutableListOf(start)
+        while (open.isNotEmpty()) {
+            val allocation = open.removeAt(open.lastIndex)
+            for (ability in Ability.entries) {
+                for (delta in listOf(-1, 1)) {
+                    if (Progression.canAdjustAbility(allocation, ability, delta)) {
+                        val next = allocation.copy(points = allocation.points +
+                            (ability to allocation.points.getValue(ability) + delta))
+                        if (reached.add(next)) {
+                            open.add(next)
+                        }
+                    }
+                }
+            }
+        }
+
+        assertTrue(reached.all { Progression.remainingPoints(it) >= 0 })
+        val spreads = reached.filter { Progression.validAllocation(it) }.map { allocation ->
+            Ability.entries.filter { it != Ability.STRENGTH }.map { allocation.points.getValue(it) }.sortedDescending()
+        }.toSet()
+        assertEquals(setOf(listOf(2, 2, 1, 0, 0), listOf(2, 1, 1, 1, 0), listOf(1, 1, 1, 1, 1), listOf(3, 2, 1, 0, -1),
+            listOf(3, 1, 1, 1, -1), listOf(2, 2, 2, 0, -1), listOf(2, 2, 1, 1, -1)), spreads)
+    }
+
+    @Test fun anOverspentAllocationCanOnlyBeLowered() {
+        val over = AbilityAllocation(ChoiceSlotId("fighter", "main", 0), Ability.STRENGTH,
+            mapOf(Ability.STRENGTH to 4, Ability.DEXTERITY to 2, Ability.CONSTITUTION to 2, Ability.WISDOM to 2))
+
+        assertTrue(Ability.entries.none { Progression.canAdjustAbility(over, it, 1) })
+        assertTrue(Progression.canAdjustAbility(over, Ability.WISDOM, -1))
     }
 
     @Test fun steppersEnforceSinglePairedTradeoff() {

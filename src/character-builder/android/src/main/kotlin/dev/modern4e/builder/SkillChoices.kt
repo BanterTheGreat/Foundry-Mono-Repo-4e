@@ -23,8 +23,8 @@ internal data class SkillPickRow(val skill: Skill, val rank: SkillRank, val chos
 internal data class PickTally(val title: String, val subtitle: String, val total: Int, val used: Int) {
     val left: Int get() = total - used
 
-    /** The header read as one sentence. */
-    val description: String get() = "$title, $left of $total left"
+    /** The header read as one sentence. A refunded point can leave more than [total], which then goes unnamed. */
+    val description: String get() = if (left > total) "$title, $left left" else "$title, $left of $total left"
 }
 
 /**

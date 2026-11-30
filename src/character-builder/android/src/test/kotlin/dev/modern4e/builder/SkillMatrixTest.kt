@@ -147,6 +147,11 @@ class SkillMatrixTest {
         assertEquals("2 of 3 spent · 1 cannot be used", stuck.spendingSummary())
     }
 
+    @Test fun cardChipsNameTheSkillWithoutItsNewRank() {
+        assertEquals(listOf("Stealth", "Athletics"),
+            listOf(raise(Skill.STEALTH, SkillRank.NOVICE), raise(Skill.ATHLETICS, SkillRank.EXPERT)).map { it.chipLabel() })
+    }
+
     @Test fun theHeaderCountsTheMilestonePointsAndNamesItsTier() {
         val tally = matrix(document(), 14, listOf(raise(Skill.STEALTH, SkillRank.TRAINED))).step.tally(planned = false)
         assertEquals(PickTally("Level 14 skill points", "Paragon · up to Adept", total = 5, used = 3), tally)

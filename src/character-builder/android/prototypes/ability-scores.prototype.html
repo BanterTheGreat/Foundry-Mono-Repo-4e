@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ability scores prototype</title>
+<!--
+  PROTOTYPE (throwaway). Question: how should level 1 ability allocation and the 2.0 ability boosts look in Android Levels?
+  Three structurally different variants on the Levels tab (bottom bar, arrow keys, or ?variant=A|B|C):
+    A  Ledger : one row per ability. Steppers at level 1; press-to-boost rows with a before -> after line later.
+    B  Tiles  : a 2x3 character sheet. Level 1 picks one of the 7 legal spreads and places it; boosts toggle tiles.
+    C  Chart  : grids like the skill matrix. Ability x value at level 1; ability x milestone (the whole career) later.
+  All three use the skill pickers' PickTallyHeader.
+  Level 1 rules are the current AbilityAllocation.hasValidPoints(). Boost rules come from
+  src/modern4e/upcoming/2.0/ABILITY_SCORE_OVERHAUL.md. Style comes from android/STYLE.md. In memory only.
+  Deep link: ?variant=B&scene=l14&open=14
+  Saved model assumed here: the level 1 allocation plus three abilities per chosen milestone. Banked boosts and
+  totals are always derived by replaying the milestones, never stored.
+-->
+<style>
+:root{--paper:#f3eddf;--ink:#322b25;--dim:#71675c;--line:#c9bda7;--accent:#863f36;--wash:#e8ddcb;--ok:#386327;--err:#b3261e;--sans:Calibri,'Segoe UI',sans-serif;--serif:'Noto Serif',Cambria,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px 16px 90px;font-family:var(--sans);color:var(--ink);background:#d9d0bf}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;text-align:left;background:none;border:0;padding:0}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start}
+.num{font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums}
+/* ---------- phone ---------- */
+.phone{position:relative;width:100%;max-width:400px;height:760px;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 35px #0002}
+.topbar{flex:none;height:62px;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:1px solid var(--line)}
+.topbar b{font:normal 22px var(--serif)}.topbar small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.viewport{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--accent) var(--wash)}
+.page{padding:10px 20px 28px}
+.strip{height:42px;display:flex;align-items:center;gap:6px;padding:0 16px;background:var(--wash);border-left:3px solid var(--accent);font-size:13px}.strip b{color:var(--accent)}.strip button{margin-left:auto;color:var(--accent);font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:var(--dim);text-align:center;padding:10px 0 12px;border-top:1px solid var(--line)}.tabs .on{color:var(--accent);font-weight:700;box-shadow:0 3px 0 var(--accent)}
+/* ---------- Levels tab ---------- */
+.lh{display:flex;align-items:center;gap:10px;margin-top:20px;min-height:40px}.lh:first-child{margin-top:0}.lh b{font:normal 30px var(--serif)}.lh small{font-size:10px;letter-spacing:2px;color:var(--dim)}.lh hr{flex:1;border:0;border-top:1px solid var(--line)}.lh.here b{color:var(--accent)}.lh.up b{color:var(--dim)}
+.lh em{font-style:normal;font-size:11px;color:var(--dim)}.lh em.n{color:var(--accent);font-weight:700}.lh em.ok{color:var(--ok);font-weight:700;font-size:14px}
+.lh .go{border:1px solid var(--accent);border-radius:3px;color:var(--accent);font-size:12px;font-weight:600;padding:2px 10px}
+.card{display:block;width:100%;border:1px solid var(--line);border-radius:2px;padding:6px 12px;margin-top:6px;background:var(--paper)}
+.card .k{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);line-height:14px}.card .v{display:block;font:normal 16px/20px var(--serif)}
+.card.empty{background:transparent;border:1px dashed var(--accent)}.card.empty .v{font:600 14px/20px var(--sans);color:var(--accent)}.card.empty.up{border-color:var(--line)}.card.empty.up .v{color:var(--dim)}
+.card.mock{opacity:.6}.card.up{opacity:.75}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.chip{display:inline-flex;align-items:center;gap:5px;background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:1px 8px;font:normal 14px var(--serif)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #c9bda780;padding:2px 0}.line:first-of-type{border-top:0}.line .v{font-size:15px}.line span:last-child{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim);white-space:nowrap}.line span:last-child b{font:normal 15px var(--serif);color:var(--accent)}
+.strip6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 2px}
+.strip6>span{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);border-radius:2px;padding:2px 0 3px}
+.strip6 small{font-size:9px;letter-spacing:1px;color:var(--dim)}.strip6 b{font:normal 17px/20px var(--serif)}
+.strip6 .hit{background:var(--wash);border:2px solid var(--accent);padding:1px 0 2px}.strip6 .hit b{color:var(--accent)}
+/* the banked-boost gauge: two halves of the next +1; one filled half = a banked boost */
+.bank{display:inline-flex;gap:1px;flex:none;vertical-align:middle}.bank i{width:7px;height:5px;border:1px solid var(--accent);border-radius:1px}.bank i.on{background:var(--accent)}
+.bank.none{visibility:hidden}.bank.inv i{border-color:var(--paper)}.bank.inv i.on{background:var(--paper)}
+/* ---------- picker sheet ---------- */
+.overlay{position:absolute;inset:0;z-index:5;background:#322b2566;display:flex;align-items:flex-end}
+.sheet{width:100%;height:91%;display:flex;flex-direction:column;background:var(--paper);border-radius:6px 6px 0 0;padding:6px 20px 10px}
+.grab{flex:none;width:32px;height:4px;border-radius:2px;background:#71675c66;margin:2px auto 10px}
+.scroll{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--accent) var(--wash)}
+/* PickTallyHeader */
+.tally{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:5px 12px}
+.tally .grow{flex:1;min-width:0}.tally h2{margin:0;font:normal 16px/18px var(--serif)}.tally p{margin:0;font-size:11px;line-height:13px;color:var(--dim)}
+.pips{display:flex;gap:2px}.pip{width:8px;height:9px;border:1px solid var(--accent);border-radius:2px}.pip.used{background:var(--accent)}
+.count{font:normal 13px var(--serif);white-space:nowrap}.count b{font:normal 24px var(--serif);color:var(--accent);margin-right:3px}
+.msg{flex:none;min-height:36px;display:flex;align-items:center;font-size:12px;line-height:15px;color:var(--dim);padding:3px 0}.msg.err{color:var(--err)}.msg.say{color:var(--ink)}
+.actions{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.tbtn{color:var(--accent);font-size:14px;font-weight:600;padding:10px}.tbtn.lead{margin-right:auto;margin-left:-10px}.tbtn:disabled{opacity:.4}
+.fbtn{background:var(--accent);color:var(--paper);border:1px solid var(--accent);border-radius:3px;min-height:40px;padding:0 22px;font-size:14px;font-weight:600;text-align:center}.fbtn:disabled{background:#322b251f;border-color:transparent;color:#322b2561}
+.fbtn.out{background:transparent;color:var(--accent);flex:1}.fbtn.fill{flex:1}
+.group{font:600 14px var(--serif);color:var(--accent);margin:8px 0 4px;display:flex;align-items:center;gap:8px}.group:after{content:'';flex:1;border-top:1px solid var(--line)}.group:before{content:'';width:14px;border-top:2px solid var(--accent)}
+.tag{display:inline-block;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:2px;padding:0 4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.tag.main{color:var(--paper);background:var(--accent);border-color:var(--accent)}
+/* ---------- A: ledger ---------- */
+.mains{display:flex;gap:8px;margin-bottom:6px}
+.arow{display:flex;align-items:center;gap:6px;min-height:56px;border-bottom:1px solid var(--line)}
+.arow .nm{flex:1;min-width:0}.arow .nm b{display:block;font:normal 17px/20px var(--serif)}.arow .nm .tag{margin-left:0}
+.arow .val{width:44px;text-align:center;font:normal 26px var(--serif);color:var(--accent)}
+.arow.main{background:var(--wash);border:1px solid var(--line);border-radius:2px;padding:0 12px;margin:2px 0}
+.step{width:48px;height:48px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);font-size:24px;text-align:center;flex:none}.step:disabled{border-color:#322b251f;color:#322b2561}
+.brow{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;border:1px solid var(--line);border-radius:2px;padding:5px 13px;margin-bottom:4px}
+.brow.on{background:var(--wash);border:2px solid var(--accent);padding:4px 12px}
+.brow:disabled{opacity:.5}
+.brow .nm{flex:1;min-width:0}.brow .nm b{display:block;font:normal 16px/20px var(--serif)}.brow .nm span{display:block;font-size:11px;line-height:14px;color:var(--dim)}
+.brow .res{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:normal 20px/22px var(--serif);white-space:nowrap}.brow .res .was{color:var(--dim);font-size:15px}.brow .res strong{font-weight:400;color:var(--accent)}
+/* ---------- B: tiles ---------- */
+.spreads{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.spread{grid-column:span 2;display:flex;justify-content:space-between;align-items:center;min-height:36px;border:1px solid var(--line);border-radius:2px;padding:0 9px;font:normal 14px var(--serif)}
+.spread.wide{grid-column:span 3;padding:0 22px}
+.spread.on{background:var(--wash);border:2px solid var(--accent);padding:0 8px}.spread.wide.on{padding:0 21px}
+.spread i{font-style:normal}
+.tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+.token{height:42px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);font:normal 20px var(--serif);text-align:center}
+.token.armed{background:var(--accent);color:var(--paper);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--accent)}
+.token.gone{border:1px dashed var(--line);color:var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:92px;border:1px solid var(--line);border-radius:2px;text-align:center;padding:4px}
+.tile .nm{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+.tile .big{font:normal 32px/36px var(--serif)}.tile .big .was{font-size:18px;color:var(--dim)}.tile .big strong{font-weight:400;color:var(--accent)}
+.tile .sub{font-size:11px;line-height:13px;color:var(--dim);min-height:13px}
+.tile.on{background:var(--wash);border:2px solid var(--accent);padding:3px}.tile.on .sub{color:var(--accent);font-weight:700}
+.tile.on:after{content:'✓';position:absolute;top:3px;right:7px;color:var(--accent);font-weight:700}
+.tile.locked{background:var(--wash)}.tile.locked .big{color:var(--accent)}
+.tile.slot{border:1px dashed var(--accent)}.tile.slot .big{font-size:14px;color:var(--accent);font-family:var(--sans);font-weight:600}
+.tile:disabled:not(.locked){opacity:.55}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:1px}
+.attack{display:flex;justify-content:space-between;align-items:center;margin-top:8px;border:1px solid var(--line);border-radius:2px;padding:6px 12px;font-size:12px;color:var(--dim)}.attack b{font:normal 18px var(--serif);color:var(--accent)}
+/* ---------- C: chart ---------- */
+.sheet.wide{padding-left:8px;padding-right:8px}.sheet.wide .tally,.sheet.wide .msg,.sheet.wide .actions,.sheet.wide .mains{margin-left:4px;margin-right:4px}
+.grid{display:grid;align-items:stretch;padding:0 4px}
+.grid.alloc{grid-template-columns:104px repeat(6,1fr)}
+.grid.career{grid-template-columns:88px repeat(5,1fr)}
+.ghead{flex:none;padding-top:7px;padding-bottom:4px;border-bottom:1px solid var(--line);font-size:10px;line-height:12px;text-align:center;color:var(--dim);align-items:end}.ghead>div:first-child{text-align:left}
+.ghead button{font-size:10px;line-height:12px;text-align:center;color:var(--dim)}.ghead .cur{color:var(--accent);font-weight:700}
+.gr{height:54px;border-bottom:1px solid #c9bda780}
+.gr.alloc{height:52px}
+.name{align-self:center;font:normal 14px/16px var(--serif);min-width:0}.name small{display:block;font:normal 10px/12px var(--sans);color:var(--dim)}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;gap:3px}
+.cell>i{font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px}
+.cell.sel>i{width:calc(100% - 6px);height:32px;border-radius:3px;background:var(--accent);color:var(--paper);font-weight:700;font-size:15px;font-family:var(--serif)}
+.cell.sel.fixed>i{background:#8d8274}
+.cell.buy>i{width:calc(100% - 6px);height:32px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);font-size:12px;font-weight:700}
+.cell.poor>i{width:4px;height:4px;border-radius:50%;background:var(--line)}
+.cell.val>i{font:normal 16px/18px var(--serif);color:var(--dim)}
+.cell.val.hit>i{color:var(--ink);width:calc(100% - 8px);height:34px;background:var(--wash);border:1px solid var(--line);border-radius:3px}
+.cell.val.moved>i{outline:1px dashed var(--accent);outline-offset:1px;color:var(--accent)}
+.cell.col{background:#e8ddcb99}
+.cell.pick>i,.cell.picked>i{width:calc(100% - 4px);height:44px;border:1px solid var(--accent);border-radius:3px;color:var(--accent)}
+.cell.picked>i{background:var(--accent);color:var(--paper)}
+.cell>i b{font:normal 17px/18px var(--serif)}.cell>i u{text-decoration:none;font:700 9px/10px var(--sans);letter-spacing:.3px}
+.cell.pending>i{color:#71675c80}
+.gr.atk{height:36px;border-bottom:0;border-top:1px solid var(--line)}.gr.atk .name{font:11px/13px var(--sans);color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--dim);padding:8px 4px 0;align-items:center}.legend span{display:flex;gap:4px;align-items:center}
+/* ---------- prototype chrome (not part of the design) ---------- */
+.side{width:100%;max-width:430px;font-size:12px;line-height:1.5;color:#3d362e}
+.side h1{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px}
+.side .box{background:#fff8;border:1px dashed #71675c;border-radius:6px;padding:10px 12px;margin-top:10px}
+.side .box>b{display:block;margin-bottom:5px}
+.side .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.side .row button{border:1px solid #71675c;border-radius:4px;padding:4px 10px;background:var(--paper)}.side .row button.on{background:#3d362e;color:#fff}
+.side table{width:100%;border-collapse:collapse;font-size:11px}.side th,.side td{border-bottom:1px solid #71675c44;padding:1px 3px;text-align:center}.side th:first-child,.side td:first-child{text-align:left}.side td.ch{color:var(--accent);font-weight:700}
+.side pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font-size:11px}
+.switcher{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:999px;padding:6px 8px;box-shadow:0 6px 24px #0007;font:13px system-ui}.switcher button{width:34px;height:34px;border-radius:50%;background:#ffffff26;color:#fff;font-size:18px;text-align:center}.switcher span{min-width:120px;text-align:center}
+</style></head><body>
+<div class="layout">
+  <div class="phone">
+    <header class="topbar"><b>Idrani Vell</b><small id="sub"></small></header>
+    <main class="viewport" id="screen"></main>
+    <div><div class="strip" id="strip"></div><nav class="tabs"><span>Overview</span><span class="on">Levels</span><span>Stats</span></nav></div>
+    <div id="layer"></div>
+  </div>
+  <aside class="side">
+    <h1>Prototype controls: ability scores</h1>
+    <div id="blurb"></div>
+    <div class="box"><b>Scenarios</b><div class="row" id="scenes"></div></div>
+    <div class="box"><b>Class (Cleric has two main abilities)</b><div class="row" id="classes"></div></div>
+    <div class="box"><b>Character level</b><div class="row">
+      <button data-act="lvl" data-d="-1">− Lower</button><strong id="lvlnow"></strong><button data-act="lvl" data-d="1">+ Raise</button>
+      <button data-act="jump" data-l="1">Open 1</button><button data-act="jump" data-l="8">Open 8</button><button data-act="jump" data-l="14">Open 14</button><button data-act="jump" data-l="28">Open 28</button>
+    </div></div>
+    <div class="box"><b>Derived totals after each milestone (• = banked boost)</b><div id="state"></div><pre id="json"></pre></div>
+  </aside>
+</div>
+<div class="switcher"><button data-act="cycle" data-d="-1" aria-label="Previous variant">‹</button><span id="vlabel"></span><button data-act="cycle" data-d="1" aria-label="Next variant">›</button></div>
+<script>
+/* ---------- rules ---------- */
+const AB=['Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'],SHORT={Strength:'STR',Dexterity:'DEX',Constitution:'CON',Intelligence:'INT',Wisdom:'WIS',Charisma:'CHA'};
+const CLASSES={Fighter:{main:['Strength'],sec:['Constitution','Dexterity','Wisdom']},Cleric:{main:['Strength','Wisdom'],sec:['Intelligence','Charisma']}};
+const MILES=[8,14,21,28],PICKED=[8,14,28],BUDGET=5;
+/** Every legal multiset for the five non-main abilities; the page's self-check proves this list is complete. */
+const SPREADS=[[2,2,1,0,0],[2,1,1,1,0],[1,1,1,1,1],[3,2,1,0,-1],[3,1,1,1,-1],[2,2,2,0,-1],[2,2,1,1,-1]];
+const sign=n=>n>0?`+${n}`:n<0?`−${-n}`:'0';
+const key=v=>[...v].sort((a,b)=>b-a).join();
+const others=a=>AB.filter(x=>x!==a.main);
+const val=(a,x)=>x===a.main?4:(a.pts[x]??0);
+const spent=a=>others(a).reduce((s,x)=>s+(a.pts[x]??0),0);
+/** The shape limits of the allocation, ignoring the budget. Returns why the values are illegal, or ''. */
+function shapeProblem(v){const neg=v.filter(n=>n<0).length,three=v.filter(n=>n>2).length;
+  if(v.some(n=>n<-1||n>3))return 'Scores run from −1 to +3.';
+  if(neg>1)return 'Only one ability can be −1.';
+  if(three>1)return 'Only one ability can be +3.';
+  if(three&&!neg)return '+3 needs another ability at −1.';
+  return ''}
+const validAlloc=a=>{const v=others(a).map(x=>a.pts[x]??0);return !shapeProblem(v)&&spent(a)===BUDGET};
+/** What one boost does to an ability at `v` with or without a banked boost. */
+const boost=(v,b)=>v<4?{kind:'raise',from:v,to:v+1,bank:false}:b?{kind:'cash',from:v,to:v+1,bank:false}:{kind:'bank',from:v,to:v,bank:true};
+const picksAt=(m,s)=>m===21?AB:(s.boosts[m]||[]);
+/** Replay the allocation and every milestone up to and including `upto`. */
+function replay(s,upto){const v={},b={},fx={};for(const x of AB){v[x]=val(s.alloc,x);b[x]=false}
+  for(const m of MILES){if(m>upto)break;fx[m]={};for(const x of picksAt(m,s)){const e=boost(v[x],b[x]);fx[m][x]=e;v[x]=e.to;b[x]=e.bank}}
+  return {v,b,fx}}
+const before=(s,L)=>replay(s,L-1);
+const attackAt=L=>L>=21?2:L>=8?1:0;
+const effectWords=e=>e.kind==='raise'?`Raises ${sign(e.from)} → ${sign(e.to)}`:e.kind==='bank'?`Banks a boost, stays ${sign(e.to)}`:`Uses the banked boost, ${sign(e.from)} → ${sign(e.to)}`;
+const shortWords=e=>e.kind==='raise'?'Raises':e.kind==='bank'?'Banks':'Bank pays out';
+/* ---------- self-check ---------- */
+(function check(){const found=new Set;
+  (function walk(v){if(v.length===5){if(!shapeProblem(v)&&v.reduce((a,b)=>a+b)===BUDGET)found.add(key(v));return}for(let n=-1;n<=3;n++)walk([...v,n])})([]);
+  console.assert(found.size===SPREADS.length&&SPREADS.every(s=>found.has(key(s))),'spread list is incomplete');
+  const three=['Strength','Constitution','Wisdom'],ex={alloc:{main:'Strength',pts:{Constitution:3,Wisdom:2,Dexterity:1,Intelligence:0,Charisma:-1}},boosts:{8:three,14:three,28:three}};
+  const r=replay(ex,28),got=three.map(x=>r.v[x]+(r.b[x]?'b':'')).join();
+  console.assert(got==='6,5b,5','overhaul example mismatch: '+got)})();
+/* ---------- state ---------- */
+const pts=(o={})=>Object.fromEntries(AB.map(x=>[x,o[x]??null]));
+const DONE={Strength:null,Constitution:3,Wisdom:2,Dexterity:1,Intelligence:0,Charisma:-1};
+const THREE=['Strength','Constitution','Wisdom'];
+const SCENES={
+  fresh:{label:'New character',level:1,done:false,boosts:{},open:1},
+  l8:{label:'First boost (8)',level:8,done:true,boosts:{},open:8},
+  l14:{label:'A bank waiting (14)',level:14,done:true,boosts:{8:THREE},open:14},
+  l28:{label:'Doc example (28)',level:28,done:true,boosts:{8:THREE,14:THREE},open:28},
+  full:{label:'All saved (30)',level:30,done:true,boosts:{8:THREE,14:THREE,28:THREE}}};
+const VARS={
+  A:['Ledger','<b>A · Ledger.</b> The closest to today. One row per ability. Level 1 keeps the steppers, but <i>+</i> stops at the budget, so you can never overspend. A boost sheet is six press rows, and each says in words what the boost will do.'],
+  B:['Tiles','<b>B · Tiles.</b> The sheet looks like the six boxes on a character sheet. Level 1 has no point arithmetic: pick one of the <b>7 legal spreads</b>, then press abilities to place its values from high to low. Press a value to place it first, or a placed ability to take it back. Boost sheets toggle the same tiles. A dot marks a class secondary ability.'],
+  C:['Chart','<b>C · Chart.</b> The skill matrix idea. Level 1 is ability × score, and each box shows the points it costs (or gives back). Boost sheets show the whole career: ability × milestone, with only this level\'s column pressable. Later columns update live, and a dashed ring marks a saved result your draft changes. Press another column heading to switch level.']};
+const copy=o=>JSON.parse(JSON.stringify(o));
+const params=new URLSearchParams(location.search);
+let variant=VARS[params.get('variant')]?params.get('variant'):'A';
+let scene=SCENES[params.get('scene')]?params.get('scene'):'l14';
+let cls='Fighter',level,saved,edit=null; /* edit = {L, draft, msg, spread, armed} */
+function load(name){scene=name;const S=SCENES[name];level=S.level;
+  const main=CLASSES[cls].main[0];
+  const p=S.done?pts(DONE):pts();
+  p[main]=null;saved={alloc:{main,pts:p},boosts:copy(S.boosts)};edit=null}
+function open(L){const draft=copy(saved);edit={L,draft,msg:null,spread:null,armed:null};
+  if(L===1){const v=others(draft.alloc).map(x=>draft.alloc.pts[x]);if(v.every(n=>n!==null)){const i=SPREADS.findIndex(s=>key(s)===key(v));if(i>=0)edit.spread=i}}}
+/** Move the main ability; the new one hands its score to the old one. */
+function setMain(a,x){if(x===a.main)return;const old=a.main;a.pts[old]=a.pts[x];a.pts[x]=null;a.main=x}
+const $=s=>document.querySelector(s);
+const gauge=(v,b,cls='')=>`<span class="bank ${v<4?'none ':''}${cls}" ${v<4?'aria-hidden="true"':`aria-label="${b?'one banked boost':'no banked boost'}"`}><i class="${b?'on':''}"></i><i></i></span>`;
+const role=(a,x)=>x===a.main?'<span class="tag main">Main</span>':CLASSES[cls].sec.includes(x)?'<span class="tag">Secondary</span>':'';
+const needs=L=>L>level?0:L===1?(validAlloc(saved.alloc)?0:1):PICKED.includes(L)?((saved.boosts[L]||[]).length===3?0:1):0;
+/* ---------- Levels tab ---------- */
+function strip6(v,b,hits){return `<span class="strip6">${AB.map(x=>`<span class="${hits.includes(x)?'hit':''}"><small>${SHORT[x]}</small><b>${sign(v[x])}</b>${gauge(v[x],b[x])}</span>`).join('')}</span>`}
+function allocCard(){const a=saved.alloc,ok=validAlloc(a),act=`data-act="open" data-l="1" aria-label="Edit ability scores"`;
+  if(!ok)return `<button class="card empty" ${act}><span class="k">Ability scores</span><span class="v">+ Choose…</span></button>`;
+  const r=replay(saved,1);
+  if(variant==='A')return `<button class="card" ${act}><span class="k">Ability scores</span><span class="v">${[...AB].sort((x,y)=>r.v[y]-r.v[x]).map(x=>`${SHORT[x]} ${sign(r.v[x])}`).join(' · ')}</span></button>`;
+  if(variant==='B')return `<button class="card" ${act}><span class="k">Ability scores</span>${strip6(r.v,r.b,[a.main])}</button>`;
+  return `<button class="card" ${act}><span class="k">Ability scores</span><span class="chips">${AB.map(x=>`<span class="chip">${SHORT[x]} ${sign(r.v[x])}</span>`).join('')}</span></button>`}
+function boostCard(L){const up=L>level,picks=picksAt(L,saved),auto=L===21;
+  const label=auto?'Ability boosts · all six, automatic':'Ability boosts';
+  const attrs=`data-act="open" data-l="${L}" aria-label="${auto?'View':'Edit'} level ${L} ability boosts"`;
+  const tag=auto&&variant!=='C'?'div':'button',act=tag==='button'?attrs:'';
+  if(!picks.length)return `<button class="card empty${up?' up':''}" ${attrs}><span class="k">Ability boosts · choose 3</span><span class="v">+ Choose…</span></button>`;
+  const prior=before(saved,L),after=replay(saved,L),fx=after.fx[L];
+  const list=AB.filter(x=>picks.includes(x));
+  let body;
+  if(variant==='A'){const rows=list.map(x=>{const e=fx[x];return `<span class="line"><span class="v">${x}</span><span>${e.kind==='bank'?`banked ${gauge(e.to,true)} <b>${sign(e.to)}</b>`:`${sign(e.from)} → <b>${sign(e.to)}</b>`}</span></span>`});
+    body=rows.join('')}
+  if(variant==='B')body=strip6(after.v,after.b,auto?[]:list);
+  if(variant==='C')body=`<span class="chips">${list.map(x=>{const e=fx[x];return `<span class="chip">${auto?SHORT[x]:x} ${e.kind==='bank'?gauge(e.to,true):`▲ ${sign(e.to)}`}</span>`}).join('')}</span>`;
+  return `<${tag} class="card${up?' up':''}" ${act}><span class="k">${label}</span>${body}</${tag}>`}
+const MOCK={1:['Class|Fighter','Class skill|Athletics','Free skills|✓','Theme skill|Culture'],2:['Utility power|Boundless Endurance'],4:['Feat|Toughness'],8:['Feat|Durable'],11:['Paragon path|Iron Vanguard'],14:['Feat|Weapon Focus'],21:['Epic destiny|Demigod'],28:['Feat|Power Attack']};
+function levelsPage(){let h='';
+  for(const L of [1,2,4,8,11,14,21,28,30]){const up=L>level,n=needs(L);
+    const status=up?'<em>Upcoming</em>':n?`<em class="n">${n} to choose</em>`:'<em class="ok">✓</em>';
+    h+=`<div class="lh${L===level?' here':''}${up?' up':''}" id="lv${L}"><b>${L}</b><small>LEVEL</small><hr>${status}</div>`;
+    if(L===1)h+=allocCard();
+    if(L===8||L===21)h+=`<div class="card${up?' up':''}"><span class="k">Automatic · Attack bonus</span><span class="v">+${attackAt(L)} to all attack rolls</span></div>`;
+    if(MILES.includes(L))h+=boostCard(L);
+    h+=(MOCK[L]||[]).map(m=>{const [k,v]=m.split('|');return `<div class="card mock"><span class="k">${k}</span><span class="v">${up?'+ Choose…':v}</span></div>`}).join('')}
+  return h}
+/* ---------- shared editor pieces ---------- */
+/** The skill pickers' PickTallyHeader. */
+function tally(title,sub,total,used){const left=total-used;
+  return `<div class="tally" aria-label="${title}, ${left} of ${total} left"><div class="grow"><h2>${title}</h2><p>${sub}</p></div><div class="pips">${Array.from({length:total},(_,i)=>`<i class="pip${i<used?' used':''}"></i>`).join('')}</div><span class="count"><b>${left}</b>left</span></div>`}
+const allocTally=()=>tally('Ability points',`Share 5 among your other abilities`,BUDGET,Math.max(0,Math.min(BUDGET,spent(edit.draft.alloc))));
+const boostTally=()=>{const L=edit.L,n=(edit.draft.boosts[L]||[]).length;
+  return tally(`Level ${L} ability boosts`,`Choose 3 different abilities${L>level?' · planned':''}`,3,n)};
+/** The first later saved result this draft changes. */
+function impact(){const d=edit.draft;
+  for(const m of MILES){if(m<=edit.L)continue;if(m===21?!(level>=21||picksAt(28,saved).length):!picksAt(m,saved).length)continue;
+    const was=replay(saved,m).fx[m]||{},now=replay(d,m).fx[m]||{};
+    const hit=AB.filter(x=>was[x]&&now[x]&&(was[x].kind!==now[x].kind||was[x].to!==now[x].to));
+    if(hit.length){const x=hit[0];return `Saving changes level ${m}: ${x} ${effectWords(now[x]).replace(/^./,c=>c.toLowerCase())}${hit.length>1?`, and ${hit.length-1} more`:''}.`}}
+  return ''}
+function message(fallback){const m=edit.msg,i=!m&&impact();
+  return `<div class="msg${m?' say':''}" role="status">${m||i||fallback}</div>`}
+const boostHelp='Below +4 a boost adds 1. From +4, two boosts add 1; the first is banked.';
+function allocHelp(){const a=edit.draft.alloc,left=BUDGET-spent(a);
+  if(left===0&&validAlloc(a))return 'All points placed.';
+  if(others(a).some(x=>a.pts[x]===3)&&!others(a).some(x=>a.pts[x]===-1))return '+3 needs another ability at −1.';
+  return 'Each gets 0 to +2. Drop one to −1 to free a point and allow one +3.'}
+const dirty=()=>JSON.stringify(edit.draft)!==JSON.stringify(saved);
+function canSave(){if(edit.L===1)return dirty()&&validAlloc(edit.draft.alloc);const n=(edit.draft.boosts[edit.L]||[]).length;return dirty()&&(n===3||n===0)}
+function actions(){if(edit.L===21)return `<div class="actions"><button class="tbtn" data-act="cancel">Close</button></div>`;
+  const a=edit.draft.alloc,has=edit.L===1?others(a).some(x=>a.pts[x]!==null):(edit.draft.boosts[edit.L]||[]).length;
+  return `<div class="actions"><button class="tbtn lead" data-act="clear" ${has?'':'disabled'}>Clear</button><button class="tbtn" data-act="cancel">Cancel</button><button class="fbtn" data-act="save" ${canSave()?'':'disabled'}>Save</button></div>`}
+const sheet=(inner,cls='')=>`<div class="overlay"><div class="sheet ${cls}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div></div>`;
+function mainButtons(){const a=edit.draft.alloc,list=CLASSES[cls].main;if(list.length<2)return '';
+  return `<div class="group" style="margin-left:4px">Main ability · starts at +4</div><div class="mains">${list.map(x=>`<button class="fbtn ${x===a.main?'fill':'out'}" aria-pressed="${x===a.main}" data-act="main" data-a="${x}">${x}</button>`).join('')}</div>`}
+/** One boost sheet row or tile: what pressing does, whether it is chosen, and whether it can be. */
+function boostView(x){const L=edit.L,picks=picksAt(L,edit.draft),prior=before(edit.draft,L),on=picks.includes(x);
+  return {on,full:!on&&picks.length>=3,v:prior.v[x],b:prior.b[x],e:boost(prior.v[x],prior.b[x])}}
+/* ---------- A: ledger ---------- */
+function allocA(){const a=edit.draft.alloc,left=BUDGET-spent(a);
+  const rows=AB.map(x=>{if(x===a.main)return `<div class="arow main"><div class="nm"><b>${x}</b>${role(a,x)}</div><span class="val">+4</span></div>`;
+    const n=a.pts[x]??0,may=d=>{const v=others(a).map(y=>y===x?n+d:(a.pts[y]??0));
+      /* Lowering is always allowed unless it strands a +3; raising also has to fit the budget. */
+      return !shapeProblem(v)&&(d<0||left>0)};
+    return `<div class="arow"><div class="nm"><b>${x}</b>${role(a,x)}</div><button class="step" aria-label="Lower ${x}" data-act="step" data-a="${x}" data-d="-1" ${may(-1)?'':'disabled'}>−</button><span class="val">${sign(n)}</span><button class="step" aria-label="Raise ${x}" data-act="step" data-a="${x}" data-d="1" ${may(1)?'':'disabled'}>+</button></div>`}).join('');
+  return sheet(allocTally()+`<div class="scroll" data-keep>${mainButtons()}<div style="margin-top:6px">${rows}</div></div>${message(allocHelp())}${actions()}`)}
+function boostA(){const auto=edit.L===21;
+  const rows=AB.map(x=>{const q=boostView(x),on=q.on||auto,show=!q.full;
+    const sub=q.full?(q.b?'Has a banked boost':q.v>=4?'No banked boost':'All 3 boosts used'):effectWords(q.e);
+    const res=on?(q.e.kind==='bank'?`<strong>${sign(q.v)}</strong>`:`<span><span class="was">${sign(q.v)} → </span><strong>${sign(q.e.to)}</strong></span>`):`<span>${sign(q.v)}</span>`;
+    return `<button class="brow${on?' on':''}" aria-pressed="${on}" data-act="boost" data-a="${x}" ${q.full||auto?'disabled':''} ${auto?'style="opacity:1"':''}><span class="nm"><b>${on?'✓ ':''}${x}</b><span>${sub}</span></span><span class="res">${res}${gauge(on?q.e.to:q.v,on?q.e.bank:q.b)}</span></button>`}).join('');
+  const head=auto?tally('Level 21 ability boosts','Every ability gets one, automatically',6,6):boostTally();
+  return sheet(head+`<div class="scroll" data-keep style="padding-top:8px">${rows}</div>${message(boostHelp)}${actions()}`)}
+/* ---------- B: tiles ---------- */
+/** Values of the chosen spread not yet on an ability, as a mask over its five positions. */
+function tray(){if(edit.spread===null)return [];const a=edit.draft.alloc,pool=others(a).map(x=>a.pts[x]).filter(n=>n!==null);
+  return SPREADS[edit.spread].map(n=>{const i=pool.indexOf(n);if(i<0)return {n,used:false};pool.splice(i,1);return {n,used:true}})}
+function allocB(){const a=edit.draft.alloc,t=tray(),placed=others(a).filter(x=>a.pts[x]!==null).length;
+  let armed=edit.armed!==null&&t[edit.armed]&&!t[edit.armed].used?edit.armed:t.findIndex(k=>!k.used);edit.armed=armed<0?null:armed;
+  const chip=(s,i)=>`<button class="spread${i>2?' wide':''}${edit.spread===i?' on':''}" aria-pressed="${edit.spread===i}" aria-label="Spread ${s.map(sign).join(' ')}" data-act="spread" data-i="${i}">${s.map(n=>`<i>${sign(n)}</i>`).join('')}</button>`;
+  const spreads=`<div class="group">1 · Pick a spread</div><div class="spreads">${SPREADS.slice(0,3).map(chip).join('')}</div><div style="font-size:11px;color:var(--dim);margin:5px 0 3px">Take a −1 to reach higher</div><div class="spreads">${SPREADS.slice(3).map((s,i)=>chip(s,i+3)).join('')}</div>`;
+  const tokens=edit.spread===null?'':`<div class="tray">${t.map((k,i)=>`<button class="token${k.used?' gone':i===armed?' armed':''}" data-act="arm" data-i="${i}" ${k.used?'disabled':''} aria-label="Place ${sign(k.n)} next">${sign(k.n)}</button>`).join('')}</div>`;
+  const tiles=AB.map(x=>{const dot=CLASSES[cls].sec.includes(x)?'<span class="dot" title="Class secondary"></span>':'';
+    if(x===a.main)return `<button class="tile locked" disabled><span class="nm">${x}</span><span class="big">+4</span><span class="sub">Main ability</span></button>`;
+    const n=a.pts[x];
+    if(n!==null)return `<button class="tile" aria-label="${x} ${sign(n)}, press to take back" data-act="take" data-a="${x}"><span class="nm">${x}${dot}</span><span class="big">${sign(n)}</span><span class="sub">Press to take back</span></button>`;
+    const next=armed>=0?t[armed].n:null;
+    return `<button class="tile${next===null?'':' slot'}" data-act="place" data-a="${x}" ${next===null?'disabled':''}><span class="nm">${x}${dot}</span><span class="big">${next===null?'—':`+ Place ${sign(next)}`}</span><span class="sub"></span></button>`}).join('');
+  const hint=edit.spread===null?'Start with a spread. Your main ability is already +4.':placed===5?'All values placed.':'Press an ability to give it the highlighted value.';
+  return sheet(tally('Starting abilities','Place a value on each other ability',5,placed)+`<div class="scroll" data-keep>${mainButtons().replaceAll('margin-left:4px','margin-left:0')}${spreads}<div class="group">2 · Place it</div>${tokens}<div class="tiles">${tiles}</div></div>${message(hint)}${actions()}`)}
+function boostB(){const L=edit.L,auto=L===21;
+  const tiles=AB.map(x=>{const q=boostView(x),on=q.on||auto;
+    const big=on&&q.e.kind!=='bank'?`<span class="was">${sign(q.v)} → </span><strong>${sign(q.e.to)}</strong>`:sign(q.v);
+    const sub=on?shortWords(q.e):q.full?(q.b?'Banked':''):`Boost: ${q.e.kind==='bank'?'banks':sign(q.e.to)}`;
+    return `<button class="tile${on?' on':''}" style="min-height:112px${auto?';opacity:1':''}" aria-pressed="${on}" aria-label="${x}, ${effectWords(q.e)}" data-act="boost" data-a="${x}" ${q.full||auto?'disabled':''}><span class="nm">${x}</span><span class="big">${big}</span>${gauge(on?q.e.to:q.v,on?q.e.bank:q.b)}<span class="sub">${sub}</span></button>`}).join('');
+  const head=auto?tally('Level 21 ability boosts','Every ability gets one, automatically',6,6):boostTally();
+  const was=attackAt(L-1),now=attackAt(L);
+  const atk=now>was?`<div class="attack"><span>Also at this level: attack rolls</span><b>+${was} → +${now}</b></div>`:'';
+  return sheet(head+`<div class="scroll" data-keep style="padding-top:8px"><div class="tiles">${tiles}</div>${atk}</div>${message(boostHelp)}${actions()}`)}
+/* ---------- C: chart ---------- */
+const COLS=[-1,0,1,2,3,4];
+function allocC(){const a=edit.draft.alloc,left=BUDGET-spent(a);
+  const head=`<div class="grid alloc ghead"><div>Ability</div>${COLS.map(n=>`<div>${n===4?'Main<br>+4':sign(n)}</div>`).join('')}</div>`;
+  const rows=AB.map(x=>{const isMain=x===a.main,n=a.pts[x]??0;
+    const cells=COLS.map(c=>{const label=`${x} ${sign(c)}`;
+      const btn=(k,inner,attrs,al=label)=>`<button class="cell ${k}" aria-label="${al}" ${attrs}><i>${inner}</i></button>`;
+      const why=(k,inner,text)=>btn(k,inner,`data-act="why" data-t="${text}"`,`${label}: ${text}`);
+      if(c===4){if(isMain)return why('sel fixed','✓',CLASSES[cls].main.length>1?'Press the other +4 box to move your main ability.':`${cls}s start with ${x} as their main ability.`);
+        if(CLASSES[cls].main.includes(x))return btn('buy','set',`data-act="main" data-a="${x}"`,`Make ${x} your main ability`);
+        return why('poor','',`Only ${CLASSES[cls].main.join(' or ')} can be a ${cls}’s main ability.`)}
+      if(isMain)return `<span class="cell"></span>`;
+      if(c===n)return why('sel','✓',`${x} is ${sign(n)}.`);
+      const shape=shapeProblem(others(a).map(y=>y===x?c:(a.pts[y]??0))),cost=c-n;
+      if(shape)return why('poor','',shape);
+      if(cost>left)return why('poor','',`${label} costs ${cost} points. You have ${left} left.`);
+      return btn('buy',cost>0?`${cost} pt`:`↩ ${-cost}`,`data-act="set" data-a="${x}" data-v="${c}"`,cost>0?`Set ${label} for ${cost} points`:`Set ${label}, returns ${-cost} points`)}).join('');
+    const sub=isMain?'Main':CLASSES[cls].sec.includes(x)?'Secondary':'&nbsp;';
+    return `<div class="grid alloc gr"><div class="name">${x}<small>${sub}</small></div>${cells}</div>`}).join('');
+  const legend=`<div class="legend"><span><b style="color:var(--accent)">2 pt</b> costs 2</span><span><b style="color:var(--accent)">↩ 1</b> gives 1 back</span><span>· not allowed, press to ask why</span></div>`;
+  return sheet(allocTally()+`<div class="scroll" data-keep>${head}${rows}${legend}</div>${message(allocHelp())}${actions()}`,'wide')}
+function boostC(){const L=edit.L,d=edit.draft,auto=L===21,cols=[1,...MILES];
+  const head=`<div class="grid career ghead"><div>Ability</div>${cols.map(m=>m===1?'<div>Start</div>':`<button class="${m===L?'cur':''}" data-act="column" data-l="${m}" aria-label="Show level ${m}">Level<br>${m}</button>`).join('')}</div>`;
+  /* A later column is only certain once every earlier chosen milestone has its picks. */
+  const open=m=>PICKED.includes(m)&&!picksAt(m,d).length;
+  const rows=AB.map(x=>{const cells=cols.map(m=>{
+      const r=replay(d,m),e=r.fx[m]&&r.fx[m][x],col=m===L?' col':'';
+      if(m===L&&!auto){const q=boostView(x);
+        if(q.full)return `<button class="cell val col" data-act="why" data-t="All 3 boosts are used. Press a filled box to take one back."><i>${sign(q.v)}${gauge(q.v,q.b)}</i></button>`;
+        const inner=`<b>${sign(q.e.to)}</b>${q.e.kind==='bank'?gauge(q.e.to,true,q.on?'inv':'')+'<u>BANK</u>':`<u>${q.on?'✓':'▲ +1'}</u>`}`;
+        return `<button class="cell col ${q.on?'picked':'pick'}" aria-pressed="${q.on}" aria-label="${x}: ${effectWords(q.e)}" data-act="boost" data-a="${x}"><i>${inner}</i></button>`}
+      const kept=m===21?level>=21||picksAt(28,saved).length>0:picksAt(m,saved).length>0;
+      const moved=m>L&&kept&&dirty()&&(()=>{const s=replay(saved,m);return s.v[x]!==r.v[x]||s.b[x]!==r.b[x]})();
+      const pending=m>L&&open(m)&&!e;
+      const text=e?`Level ${m}: ${x} ${effectWords(e).replace(/^./,c=>c.toLowerCase())}.`:m===1?`${x} starts at ${sign(r.v[x])}.`:open(m)?`No boosts chosen at level ${m} yet.`:`No boost for ${x} at level ${m}.`;
+      return `<button class="cell val${col}${e?' hit':''}${moved?' moved':''}${pending?' pending':''}" data-act="why" data-t="${text}" aria-label="${text}"><i>${sign(r.v[x])}${r.b[x]?gauge(r.v[x],true):''}</i></button>`}).join('');
+    const sub=x===d.alloc.main?'Main':CLASSES[cls].sec.includes(x)?'Secondary':'&nbsp;';
+    return `<div class="grid career gr"><div class="name">${x}<small>${sub}</small></div>${cells}</div>`}).join('');
+  const atk=`<div class="grid career gr atk"><div class="name">All attack<br>rolls</div>${cols.map(m=>`<span class="cell val${m===L?' col':''}"><i>+${attackAt(m)}</i></span>`).join('')}</div>`;
+  const legend=`<div class="legend"><span><b class="num" style="background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--ink)">+4</b> boosted</span><span>${gauge(4,true)} banked: next boost adds 1</span></div>`;
+  const spentHere=auto?6:picksAt(L,d).length;
+  const head2=auto?tally('Level 21 ability boosts','Every ability gets one, automatically',6,spentHere):boostTally();
+  return sheet(head2+`<div class="scroll" data-keep>${head}${rows}${atk}${legend}</div>${message(boostHelp)}${actions()}`,'wide')}
+const EDITORS={A:[allocA,boostA],B:[allocB,boostB],C:[allocC,boostC]};
+/* ---------- shell ---------- */
+function statePanel(){const s=edit?edit.draft:saved,cols=[1,...MILES];
+  $('#state').innerHTML=`<table class="num"><tr><th>Ability</th>${cols.map(m=>`<th>${m}</th>`).join('')}</tr>${AB.map(x=>`<tr><td>${x}</td>${cols.map(m=>{const r=replay(s,m),hit=r.fx[m]&&r.fx[m][x];return `<td class="${hit?'ch':''}">${sign(r.v[x])}${r.b[x]?'•':''}</td>`}).join('')}</tr>`).join('')}<tr><td>Attack</td>${cols.map(m=>`<td>+${attackAt(m)}</td>`).join('')}</tr></table>`;
+  const a=s.alloc;
+  $('#json').textContent=(edit?'DRAFT (not saved)\n':'SAVED\n')+`main: ${a.main}\npoints: ${others(a).map(x=>`${SHORT[x]} ${a.pts[x]??'–'}`).join(', ')}  (${spent(a)}/5, ${validAlloc(a)?'valid':'incomplete'})\n`+PICKED.map(m=>`L${m}: ${(s.boosts[m]||[]).map(x=>SHORT[x]).join(', ')||'–'}`).join('\n')}
+function render(){const keep=[...$('#layer').querySelectorAll('[data-keep]')].map(e=>e.scrollTop),top=$('#screen').scrollTop;
+  $('#screen').innerHTML=`<div class="page">${levelsPage()}</div>`;$('#screen').scrollTop=top;
+  $('#layer').innerHTML=edit?EDITORS[variant][edit.L===1?0:1]():'';
+  $('#layer').querySelectorAll('[data-keep]').forEach((e,i)=>{if(keep[i])e.scrollTop=keep[i]});
+  const n=[1,...PICKED].reduce((a,m)=>a+needs(m),0);
+  $('#strip').style.display=n?'flex':'none';
+  $('#strip').innerHTML=`<b>${n}</b> required choice${n===1?'':'s'} left<button data-act="continue">Continue ›</button>`;
+  $('#sub').textContent=`Level ${level} · ${cls}`;$('#lvlnow').textContent=level;
+  $('#vlabel').textContent=`${variant} · ${VARS[variant][0]}`;$('#blurb').innerHTML=VARS[variant][1];
+  $('#scenes').innerHTML=Object.entries(SCENES).map(([k,s])=>`<button class="${k===scene?'on':''}" data-act="scene" data-v="${k}">${s.label}</button>`).join('');
+  $('#classes').innerHTML=Object.keys(CLASSES).map(k=>`<button class="${k===cls?'on':''}" data-act="class" data-v="${k}">${k}</button>`).join('');
+  statePanel();
+  try{const u=new URL(location.href);u.searchParams.set('variant',variant);u.searchParams.set('scene',scene);history.replaceState(null,'',u)}catch(e){}}
+function focusLevel(L){const el=$('#lv'+L),sc=$('#screen');if(el)sc.scrollTop=el.offsetTop-sc.offsetTop-12}
+const firstOpen=()=>[1,...PICKED].find(needs);
+function cycle(d){const keys=Object.keys(VARS);variant=keys[(keys.indexOf(variant)+d+keys.length)%keys.length];
+  if(edit){edit.msg=null;edit.armed=null;if(edit.L===1){const v=others(edit.draft.alloc).map(x=>edit.draft.alloc.pts[x]);const i=v.every(n=>n!==null)?SPREADS.findIndex(s=>key(s)===key(v)):-1;if(i>=0)edit.spread=i}}render()}
+function fits(a,i){const pool=[...SPREADS[i]];return others(a).every(x=>{const n=a.pts[x];if(n===null)return true;const at=pool.indexOf(n);if(at<0)return false;pool.splice(at,1);return true})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const act=t.dataset.act,x=t.dataset.a;
+  if(edit)edit.msg=null;
+  const a=edit&&edit.draft.alloc;
+  if(act==='why')edit.msg=t.dataset.t;
+  else if(act==='open')open(+t.dataset.l);
+  else if(act==='jump'){const L=+t.dataset.l;open(L)}
+  else if(act==='column'){const L=+t.dataset.l;if(L!==edit.L){if(dirty()&&edit.L!==21)edit.msg='Save or cancel this level before switching.';else open(L)}}
+  else if(act==='step')a.pts[x]=(a.pts[x]??0)+ +t.dataset.d;
+  else if(act==='set')a.pts[x]=+t.dataset.v;
+  else if(act==='main')setMain(a,x);
+  else if(act==='spread'){edit.spread=+t.dataset.i;edit.armed=null;if(!fits(a,edit.spread))for(const y of AB)a.pts[y]=null}
+  else if(act==='arm')edit.armed=+t.dataset.i;
+  else if(act==='place'){const k=tray()[edit.armed];if(k){a.pts[x]=k.n;edit.armed=null;
+      /* When only one kind of value remains, there is nothing left to decide. */
+      const rest=tray().filter(q=>!q.used).map(q=>q.n),free=others(a).filter(y=>a.pts[y]===null);
+      if(rest.length>1&&new Set(rest).size===1){free.forEach(y=>a.pts[y]=rest[0]);edit.msg=`The last ${rest.length} values were all ${sign(rest[0])}, so they are placed.`}}}
+  else if(act==='take'){const n=a.pts[x];a.pts[x]=null;if(edit.spread===null)for(const y of AB)a.pts[y]=null;else edit.armed=tray().findIndex(q=>!q.used&&q.n===n)}
+  else if(act==='boost'){const list=edit.draft.boosts[edit.L]||[];edit.draft.boosts[edit.L]=list.includes(x)?list.filter(y=>y!==x):list.length<3?AB.filter(y=>y===x||list.includes(y)):list;if(!edit.draft.boosts[edit.L].length)delete edit.draft.boosts[edit.L]}
+  else if(act==='clear'){if(edit.L===1){for(const y of AB)a.pts[y]=null;edit.spread=null;edit.armed=null}else delete edit.draft.boosts[edit.L]}
+  else if(act==='cancel')edit=null;
+  else if(act==='save'){saved=edit.draft;
+    /* A and C treat an untouched ability as 0; store it that way once the allocation is complete. */
+    if(edit.L===1&&validAlloc(saved.alloc))for(const y of others(saved.alloc))saved.alloc.pts[y]??=0;edit=null}
+  else if(act==='lvl')level=Math.max(1,Math.min(30,level+ +t.dataset.d));
+  else if(act==='continue'){const L=firstOpen();render();focusLevel(L);return}
+  else if(act==='cycle'){cycle(+t.dataset.d);return}
+  else if(act==='class'){cls=t.dataset.v;load(scene);render();focusLevel(SCENES[scene].open||1);return}
+  else if(act==='scene'){load(t.dataset.v);render();focusLevel(SCENES[scene].open||1);return}
+  render()});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;
+  if(e.key==='ArrowLeft')cycle(-1);if(e.key==='ArrowRight')cycle(1);if(e.key==='Escape'){edit=null;render()}});
+load(scene);
+if([1,...MILES].includes(+params.get('open')))open(+params.get('open'));
+render();focusLevel(SCENES[scene].open||1);
+</script></body></html>

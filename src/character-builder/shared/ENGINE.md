@@ -66,9 +66,12 @@ required, filled and listing fields are not serialized. No platform math is requ
 
 The builder evaluates the full progression schedule through level 20 and ability
 advancement through level 30. Starting allocation stays separate from earned
-increases. At levels 8, 14 and 28 each decision grants +1 to two distinct abilities.
-The same pair can recur at multiple milestones, and either pick can be the main
-ability. Level 21 automatically grants +1 to all six abilities. Invalid or missing
+increases. At levels 8, 14 and 28 each decision boosts three distinct abilities, any
+of which may be the main ability; level 21 boosts all six. `AbilityBoosts` replays
+them in order: below +4 a boost adds 1, and from +4 the first boost is banked and the
+next one adds the point. Banked boosts are never saved. A record with one or two
+boosts, such as a pair saved before this rule, still applies but reports
+`engine.missingAdvancement`. Invalid or missing
 earned decisions make dependent totals unavailable. Known previews retain valid
 earned points. Historical prerequisite snapshots use only increases earned by that
 level, and future ability choices remain in the save when the level is lowered.
@@ -290,11 +293,11 @@ and is acquired at the current level.
 
 `AdvancementRules.schedule` is the one advancement schedule for levels 1–30. Each
 `AdvancementLevel` holds the powers offered (kind and class, path or destiny source),
-whether a feat is gained, the ability increase (two chosen abilities or all six), the
+whether a feat is gained, the ability boosts (three chosen abilities or all six), the
 replacement (daily or encounter), the path or destiny selected and the path or
 destiny features granted. Levels 21–30 are `previewOnly`: shown for planning, and
 their ability advancement is the only part the engine applies or opens a root slot
-for. The engine reads automatic all-ability increases, paired decision levels, daily
+for. The engine reads automatic all-ability boosts, chosen boost levels, daily
 replacement levels and root categories from it, and
 `AdvancementRules.rootSlots(level)` gives the root slot identities and categories of
 each level (`classSlot`/`ancestrySlot` serve document readers).
@@ -311,7 +314,7 @@ Each carries its `category` (`SlotCategory.Entry`, `AbilityIncrease` or
 candidates are never evaluated during `evaluate` and come only from
 `BuilderOptionListing` when asked for, so the prepared feat fast path and progressive
 feat listing are untouched. `filled` is true when the slot holds a saved decision;
-an ability increase counts only when it is a valid pair of distinct +1 increases, a replacement
+an ability milestone counts only with three distinct boosts, a replacement
 milestone when a progression replacement is recorded at its level. Inner entry,
 proficiency and value offers are required unless optional; the main-ability offer is
 filled by the allocation and is not required. An unfilled root entry or replacement

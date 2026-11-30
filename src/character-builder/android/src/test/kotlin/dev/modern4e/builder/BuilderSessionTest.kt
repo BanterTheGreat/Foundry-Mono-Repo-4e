@@ -398,12 +398,12 @@ class BuilderSessionTest {
         store.save(document, SaveMode.CREATE)
         val model = session()
         model.load(document.id)
-        val pair = mapOf(Ability.WISDOM to 1, Ability.STRENGTH to 1)
-        val advancement = AbilityAdvancement(AdvancementRules.abilitySlot(8), pair)
-        val epic = AbilityAdvancement(AdvancementRules.abilitySlot(28), pair)
+        val boosts = mapOf(Ability.WISDOM to 1, Ability.STRENGTH to 1, Ability.CONSTITUTION to 1)
+        val advancement = AbilityAdvancement(AdvancementRules.abilitySlot(8), boosts)
+        val epic = AbilityAdvancement(AdvancementRules.abilitySlot(28), boosts)
         val starting = model.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM)
         model.edit(BuilderEdit.Advancement(8, advancement))
-        model.edit(BuilderEdit.Advancement(14, AbilityAdvancement(AdvancementRules.abilitySlot(14), pair)))
+        model.edit(BuilderEdit.Advancement(14, AbilityAdvancement(AdvancementRules.abilitySlot(14), boosts)))
         model.edit(BuilderEdit.Advancement(28, epic))
         assertTrue(model.errors.isEmpty())
         assertEquals(starting + 1, model.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
@@ -414,13 +414,14 @@ class BuilderSessionTest {
         val levels = reopened.current!!.document.levels
         assertEquals(advancement, levels.single { it.level == 8 }.abilityAdvancements.single())
         assertEquals(epic, levels.single { it.level == 28 }.abilityAdvancements.single())
+        val boostedFourTimes = (1..4).fold(AbilityScore(starting)) { score, _ -> score.boosted() }.points
         reopened.edit(BuilderEdit.Level(28))
-        assertEquals(starting + 4, reopened.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
+        assertEquals(boostedFourTimes, reopened.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
         reopened.edit(BuilderEdit.Level(7))
         assertEquals(starting, reopened.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
         assertEquals(epic, reopened.current!!.document.levels.single { it.level == 28 }.abilityAdvancements.single())
         reopened.edit(BuilderEdit.Level(28))
-        assertEquals(starting + 4, reopened.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
+        assertEquals(boostedFourTimes, reopened.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
     }
 
     @Test fun reachingParagonEnablesBundledPathsWithoutChangingSavedSuppliersOrOverrideOrder() = runBlocking {

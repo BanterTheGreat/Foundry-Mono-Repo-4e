@@ -6,8 +6,8 @@ enum class ScheduledPowerKind { AT_WILL, ENCOUNTER, DAILY, UTILITY }
 /** One power a level offers. [source] is the class unless a paragon path or epic destiny supplies it. */
 data class ScheduledPower(val kind: ScheduledPowerKind, val source: EntryCategory = EntryCategory.CLASS)
 
-/** Which abilities an earned increase raises by 1: two chosen abilities or all six. */
-enum class AbilityIncreaseKind { CHOOSE_TWO, ALL }
+/** Which abilities a milestone boosts: three chosen abilities or all six. */
+enum class AbilityIncreaseKind { CHOOSE_THREE, ALL }
 
 /** The usage of the earlier class attack power a progression replacement swaps. */
 enum class ReplacementUsage { DAILY, ENCOUNTER }
@@ -36,7 +36,7 @@ data class AdvancementLevel(
     val skillPoints: SkillPointPool? = null,
 )
 
-/** What a slot offer decides: an entry of one category, a pair of ability increases, skill points or a power replacement. */
+/** What a slot offer decides: an entry of one category, a set of ability boosts, skill points or a power replacement. */
 sealed class SlotCategory {
     data class Entry(val category: EntryCategory) : SlotCategory()
     data object AbilityIncrease : SlotCategory()
@@ -75,14 +75,14 @@ object AdvancementRules {
         AdvancementLevel(5, listOf(daily)),
         AdvancementLevel(6, listOf(utility), feat = true),
         AdvancementLevel(7, listOf(encounter)),
-        AdvancementLevel(8, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_TWO, skillPoints = heroicPoints),
+        AdvancementLevel(8, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE, skillPoints = heroicPoints),
         AdvancementLevel(9, replacement = ReplacementUsage.DAILY),
         AdvancementLevel(10, listOf(utility), feat = true),
         AdvancementLevel(11, listOf(power(ScheduledPowerKind.ENCOUNTER, path)), feat = true, pathSelection = path,
             features = ScheduledFeatures(path, several = true), skillPoints = paragonPoints),
         AdvancementLevel(12, listOf(power(ScheduledPowerKind.UTILITY, path)), feat = true),
         AdvancementLevel(13, listOf(encounter)),
-        AdvancementLevel(14, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_TWO, skillPoints = paragonPoints),
+        AdvancementLevel(14, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE, skillPoints = paragonPoints),
         AdvancementLevel(15, replacement = ReplacementUsage.DAILY),
         AdvancementLevel(16, feat = true, features = ScheduledFeatures(path)),
         AdvancementLevel(17, listOf(utility, encounter), feat = true),
@@ -97,7 +97,7 @@ object AdvancementRules {
         AdvancementLevel(25, replacement = ReplacementUsage.DAILY),
         AdvancementLevel(26, listOf(power(ScheduledPowerKind.UTILITY, destiny)), feat = true),
         AdvancementLevel(27, listOf(encounter)),
-        AdvancementLevel(28, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_TWO, skillPoints = epicPoints),
+        AdvancementLevel(28, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE, skillPoints = epicPoints),
         AdvancementLevel(29, replacement = ReplacementUsage.DAILY),
         AdvancementLevel(30, feat = true, features = ScheduledFeatures(destiny)),
     )
@@ -171,21 +171,28 @@ object AdvancementRules {
     fun rootCategory(level: Int, slot: ChoiceSlotId): EntryCategory? =
         rootsBySlot[slot]?.takeIf { it.level == level }?.let { (it.category as? SlotCategory.Entry)?.category }
 
-    /** Whether [level] grants two distinct player-chosen increases. */
+    /** Whether [level] grants three distinct player-chosen ability boosts. */
     fun choosesAbilityIncrease(level: Int): Boolean =
-        schedule.getOrNull(level - 1)?.abilityIncrease == AbilityIncreaseKind.CHOOSE_TWO
+        schedule.getOrNull(level - 1)?.abilityIncrease == AbilityIncreaseKind.CHOOSE_THREE
+
+    /** Whether [level] boosts all six abilities without a choice. */
+    fun boostsEveryAbility(level: Int): Boolean =
+        schedule.getOrNull(level - 1)?.abilityIncrease == AbilityIncreaseKind.ALL
 
     /** Whether level [level] replaces one earlier class daily attack power. */
     fun replacesDailyAttack(level: Int): Boolean = enforcedLevel(level)?.replacement == ReplacementUsage.DAILY
 
-    /** Number of automatic all-ability increases earned by [level]. */
-    fun automaticAbilityIncreases(level: Int): Int =
-        schedule.count { it.level <= level && it.abilityIncrease == AbilityIncreaseKind.ALL }
-
-    /** A committed pair must identify the milestone and raise each distinct ability by one. */
-    fun validAdvancement(level: Int, value: AbilityAdvancement): Boolean =
+    /**
+     * A record that boosts the milestone's own slot, each ability once and no more than three. One with fewer than
+     * three, such as a former pair, still applies but leaves the milestone unfinished.
+     */
+    fun usableAdvancement(level: Int, value: AbilityAdvancement): Boolean =
         choosesAbilityIncrease(level) && value.slot == abilitySlot(level) &&
-            value.increases.size == 2 && value.increases.values.all { it == 1 }
+            value.increases.size in 1..AbilityBoosts.PICKS && value.increases.values.all { it == 1 }
+
+    /** A committed record must identify the milestone and boost three distinct abilities once each. */
+    fun validAdvancement(level: Int, value: AbilityAdvancement): Boolean =
+        usableAdvancement(level, value) && value.increases.size == AbilityBoosts.PICKS
 
     /** Preserve former advancement records in saves without applying them to 2.0 totals. */
     fun isLegacyAdvancement(level: Int, value: AbilityAdvancement): Boolean =

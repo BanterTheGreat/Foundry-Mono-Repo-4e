@@ -69,7 +69,7 @@ text is title case, a verb or short verb phrase ("Save", "Import"), not
 | Dialog / sheet / card action | `FolioButton(compact = true)` | 40 dp min, 14 sp | The primary action of a dialog, sheet or card (Save, Create, Confirm, Learn). Filled unless it is one of several alternatives, then outlined |
 | Destructive action | `FolioButton(destructive = true)` | Error colour instead of Accent | Anything that deletes data (Delete). Never style a destructive action like an ordinary one |
 | Dismiss / back out | `FolioTextButton` | Text only, 14 sp | Cancel and Close; also inline links such as "Show defense breakdown" |
-| Stepper | `FolioStepper` | 48 dp square, 1 dp Accent border, 24 sp symbol | − / + on a number (level, ability points). One size everywhere |
+| Stepper | `FolioStepper` | 48 dp square, 1 dp Accent border (faded when disabled), 24 sp symbol | − / + on a number (level, ability points). One size everywhere |
 | Icon-only | `FolioIconButton` | 48 dp touch target, hand-drawn 24 dp icon | Back, the character menu, Settings, delete. Always gives a content description |
 | Tab | `FolioTab` / the footer | Accent when selected, Dim otherwise, with a 2–3 dp Accent underline | Switching between sibling views. Selection is shown by colour and underline together, never colour alone |
 
@@ -120,6 +120,14 @@ text is title case, a verb or short verb phrase ("Save", "Import"), not
   required, Line and Dim when optional or upcoming. An illegal saved choice keeps the red fill.
 - Same-kind powers at one level are ordinary choices laid out in a row of two (the two At-Wills,
   the two Dailies); a kind with one slot is full width. Never squeeze more than two powers into one row.
+
+## Ability sheets
+
+- Every text starts on the header's 12 dp inset. Names use 17 sp serif with a small boxed MAIN (filled Accent) or
+  SECONDARY (outlined) tag underneath; there is no shaded row for the main ability.
+- A boost row shows one value. From +4 a two-part bank marker sits under it, with the first part filled while a boost
+  is banked. A chosen row has the 2 dp Accent border, Wash fill and a tick beside the value, never before the name.
+- Explanations stay below the list, above the footer.
 
 ## Skill increase matrix
 

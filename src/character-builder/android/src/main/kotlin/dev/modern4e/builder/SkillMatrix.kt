@@ -205,6 +205,9 @@ internal fun SkillIncreaseStep.tally(planned: Boolean): PickTally {
         total = pool, used = spent)
 }
 
+/** A chip on a Levels card with saved increases: the skill alone, without the rank it was raised to. */
+internal fun SkillIncrease.chipLabel(): String = (skill.current ?: skill).title
+
 /** The right-hand summary of a Levels card with saved increases. */
 internal fun SkillIncreaseStep.spendingSummary(): String = when {
     issues.isNotEmpty() -> "$spent of $pool spent"

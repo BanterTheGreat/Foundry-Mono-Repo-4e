@@ -103,7 +103,8 @@ class BuilderOperationsTest {
         val plannedPower = select(ops, plannedFeat, 2, utilitySlot, power.id, "utility")
         val training = ProficiencyChoice(ChoiceSlotId("fighter", "skill", 0), Skill.ACROBATICS)
         val language = ValueChoice(ChoiceSlotId("fighter", "language", 0), "elven")
-        val increase = AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.DEXTERITY to 1, Ability.STRENGTH to 1))
+        val increase = AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.DEXTERITY to 1, Ability.STRENGTH to 1,
+            Ability.CONSTITUTION to 1))
         val planned = ops.apply(plannedPower, BuilderEdit.Batch(listOf(
             BuilderEdit.Proficiency(4, training), BuilderEdit.Value(4, language), BuilderEdit.Advancement(8, increase))))
         assertTrue(planned.applied, planned.diagnostics.toString())
@@ -166,7 +167,8 @@ class BuilderOperationsTest {
         val ops = operations()
         var document = create(ops, 19)
         document = select(ops, document, 1, ChoiceSlotId("creation", "class", 0), "fighter", "fighter")
-        val increase = AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.DEXTERITY to 1, Ability.STRENGTH to 1))
+        val increase = AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.DEXTERITY to 1, Ability.STRENGTH to 1,
+            Ability.CONSTITUTION to 1))
         val changed = ops.apply(document, BuilderEdit.Advancement(8, increase))
         assertTrue(changed.applied)
         assertEquals(listOf(increase), changed.state.document.levels.single { it.level == 8 }.abilityAdvancements)

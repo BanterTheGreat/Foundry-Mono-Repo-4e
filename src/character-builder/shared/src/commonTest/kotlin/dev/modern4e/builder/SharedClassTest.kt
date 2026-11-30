@@ -73,7 +73,8 @@ class SharedClassTest {
             }
             val progressed = doc.copy(level = level, levels = doc.levels +
                 (1..level).filter(AdvancementRules::choosesAbilityIncrease).map { at -> LevelDecisions(at,
-                    abilityAdvancements = listOf(AbilityAdvancement(AdvancementRules.abilitySlot(at), mapOf(Ability.WISDOM to 1, Ability.INTELLIGENCE to 1)))) },
+                    abilityAdvancements = listOf(AbilityAdvancement(AdvancementRules.abilitySlot(at), mapOf(Ability.WISDOM to 1, Ability.INTELLIGENCE to 1,
+                        Ability.CHARISMA to 1)))) },
                 manualAdjustments = adjustments)
             val result = evaluate(progressed)
             fun points(ability: Ability) = assertIs<ContractResult.Available<CalculatedValue>>(result.ability(ability)).value.total
@@ -175,7 +176,7 @@ class SharedClassTest {
         val original = character("combat-superiority")
         val doc = original.copy(level = 8, levels = original.levels + LevelDecisions(8,
             abilityAdvancements = listOf(AbilityAdvancement(AdvancementRules.abilitySlot(8),
-                mapOf(Ability.DEXTERITY to 1, Ability.STRENGTH to 1)))))
+                mapOf(Ability.DEXTERITY to 1, Ability.STRENGTH to 1, Ability.WISDOM to 1)))))
         val result = evaluate(doc, listOf(updated))
         assertEquals(78, calculation(result, Statistic.HIT_POINTS).total)
         assertTrue(result.entries.any { it.instanceId == ModernCreation.grantInstance("fighter", "late-five") })
