@@ -115,17 +115,25 @@ For this playtest, compare the check total to the task's DC to determine the out
 A natural 1 gives failure by default. A natural 20 gives a critical success
 (success with bonus). These results override the check total.
 
-Both charts use the Skill Points with Novice ranks, a main ability that starts
-at +4 and increases at levels 8, 14, 21, and 28, and a Normal check against a
-challenge of the character's level. For this test, add +1 to the baseline Normal
-DC at levels 1–3, +2 at levels 4–20, and +3 at levels 21–30. This keeps
-Normal DC at 15 at level 3, so Trained holds at 70% until Expert unlocks.
+Both charts use the Skill Points with Novice ranks, the main ability track in
+the [Ability Score Overhaul](ABILITY_SCORE_OVERHAUL.md), and a check against a
+challenge of the character's level. The main ability starts at +4, reaches +5
+at level 14, and reaches +6 at level 28.
+
+| Levels | Normal DCs in level order |
+| --- | --- |
+| 1–10 | 14, 15, 15, 17, 17, 18, 18, 19, 19, 20 |
+| 11–20 | 21, 22, 22, 24, 24, 25, 25, 26, 26, 27 |
+| 21–30 | 28, 29, 29, 30, 30, 31, 31, 33, 33, 34 |
+
+DC 15 at level 3 keeps Trained at 70% until Expert unlocks. At level 8 the
+Normal DC rises by one, matching the increase from half level.
 
 For Very Easy, Easy, Hard, and Extreme checks, adjust the Normal DC by −6, −3, +3, and +6, respectively.
 The outcome thresholds use the selected difficulty's DC.
 
 On Normal checks, a skill promoted at the first opportunity goes from 70% Trained at level 1 to
-75% Expert at level 4 and 80% Adept at level 11. Taking Master at level 21 keeps it at 80%,
+75% Expert at level 4 and 80% Adept at level 11. Taking Master at level 21 raises it to 85%,
 where it stays through level 30. At each of these benchmarks, success with consequences is 45%.
 
 Average Rolled is the mean numeric total: 10.5 from the d20, plus half level
