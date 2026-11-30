@@ -2,7 +2,7 @@
 
 Character Builder 2.0 Skill Points: from `src/character-builder`, run `.\gradlew.bat :shared:jvmTest :shared:jsNodeTest :android:testDebugUnitTest`. `SkillAdvancementTest` covers pools, prices, rank caps, pooled and over-budget spending, expiry, repricing after earlier changes, plans above the character's level, Trained prerequisites, editing and export. `SkillMatrixTest` covers the picker cells, presses, explanations, warnings and card text, and saving and reopening reached and upcoming levels. The picker's layout is checked by hand on a device (see FEATURES.md); device UI tests remain opt-in.
 
-Modern 4e utility cards: run `python -X utf8 -m unittest discover -s src/modern4e/scripts -p test_utility_content.py`. The suite checks the authored skill ranks, preserves other prerequisites, and validates the shared utility catalog.
+Modern 4e utility cards: run `python -X utf8 -m unittest discover -s src/modern4e/scripts -p test_utility_content.py`. The suite checks that each general card's printed skill and rank match its data, rejects retired skills and ranks below the level's minimum, and validates the shared utility catalog. For the Character Builder's rank checks, also run `python -X utf8 -m unittest discover -s src/character-builder/content -p test_utility_runtime.py` and, from `src/character-builder`, `.gradlew.bat :shared:jvmTest :shared:jsNodeTest :android:testDebugUnitTest`; `SkillAdvancementTest` covers rank at the selection level and `PowerRequirementsTest` the picker wording.
 
 Modern 4e rules PDF: run `npm run typst:compile` for the development PDF or `npm run typst:release` for the versioned PDF. With Typst 0.15 or newer on PATH (or set `TYPST_BIN`), run `node --test scripts/test/modern4e-rules.test.mjs` to verify which chapters appear, the ability and Skill Point milestones, the armor table, and the sample DCs.
 
@@ -91,7 +91,7 @@ Striker tests additionally cover all option packages, Warlock's disabled standar
 at-will slot, shared Channel Divinity usage, local damage tables, Barbarian class
 access/levels, pre-attack movement and distinct secondary attack geometry.
 
-Shared utility authoring (1,046 definitions):
+Shared utility authoring (1,045 definitions):
 
 ```sh
 python3 src/modern4e/scripts/utility_content.py

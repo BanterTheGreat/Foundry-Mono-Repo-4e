@@ -160,6 +160,10 @@ unaffordable rank. The right column shows one total, bold once the draft raises 
 
 ## Screen layout and feedback
 
+- While the saved characters are read, at launch and after Return to main menu, Home keeps its emblem and
+  wordmark but shows a 160 dp progress bar over "Loading characters…" in place of the ledger. The cog and the
+  top progress bar are hidden meanwhile, so no button appears or changes before the read ends. If it fails, the
+  Characters row reads "Couldn't load", never "None yet".
 - Overview's Level and Portrait panels have equal heights. Speed and right-aligned
   Size share a row.
 - Overview's Level panel opens the Change level dialog instead of navigating: 38 sp serif

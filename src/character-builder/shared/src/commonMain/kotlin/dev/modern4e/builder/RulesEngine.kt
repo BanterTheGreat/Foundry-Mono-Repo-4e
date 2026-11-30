@@ -1594,13 +1594,13 @@ private class Evaluation(
                 if (skill == null) {
                     // The content still names a removed skill, so the requirement waits for review instead of failing.
                     val review = Prerequisite.Unadapted(
-                        "Trained in ${prerequisite.skill.title}, which is not a 2.0 skill")
+                        "${prerequisite.rank.title} in ${prerequisite.skill.title}, which is not a 2.0 skill")
                     incomplete = true
                     errors += diagnostic("retiredSkill", DiagnosticKind.INCOMPLETE_AUTOMATION,
                         "Prerequisite needs adaptation: ${review.sourceText}", slot, entry.id)
                     unmet += UnmetCondition.Unadapted(review)
                     null
-                } else if (skill in proficiencies) {
+                } else if (finalRank(skill) >= prerequisite.rank) {
                     true
                 } else if (factBlockers.isNotEmpty()) {
                     unresolved = true

@@ -34,7 +34,7 @@ test("Modern 4e 2.0 uses the new advancement, armor, and DCs", (t) => {
       tableAcIncreases: rows.enumerate()
         .filter(((_, row)) => repr(row.at(2)).contains("+1 AC"))
         .map(((index, _)) => index + 1),
-      normalDcs: (1, 3, 4, 11, 21, 30).map(level => revised.normalDcs.at(level - 1)),
+      normalDcs: (1, 3, 4, 11, 20, 21, 30).map(level => revised.normalDcs.at(level - 1)),
       classTraining: ("rogue", "wizard").map(name => {
         let class = classes.entry("modern4e.class." + name)
         repr(classes.classReference(class))
@@ -55,7 +55,7 @@ test("Modern 4e 2.0 uses the new advancement, armor, and DCs", (t) => {
   assert.deepEqual(revised.skillPoints, { 4: 3, 8: 3, 11: 5, 14: 5, 18: 5, 21: 8, 24: 8, 28: 8 });
   assert.deepEqual(revised.extraArmor, [5, 9, 13, 17, 19, 25, 27, 29]);
   assert.deepEqual(revised.tableAcIncreases, revised.extraArmor);
-  assert.deepEqual(revised.normalDcs, [14, 16, 17, 22, 30, 36]);
+  assert.deepEqual(revised.normalDcs, [14, 16, 17, 22, 28, 31, 37]);
   assert.match(revised.classTraining[0], /strong\(body: \[Skills\]\).*?\[Stealth, Finesse or Deception\]/s);
   assert.match(revised.classTraining[1], /strong\(body: \[Skills\]\).*?\[Arcana\]/s);
 });

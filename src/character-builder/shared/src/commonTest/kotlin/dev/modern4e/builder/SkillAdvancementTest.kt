@@ -2,6 +2,7 @@ package dev.modern4e.builder
 
 import kotlin.coroutines.*
 import kotlin.test.*
+import kotlinx.serialization.json.Json
 
 /** 2.0 Skill Points: pools, prices, rank caps, expiry, replay after earlier changes and the saved decisions. */
 class SkillAdvancementTest {
@@ -142,7 +143,8 @@ class SkillAdvancementTest {
         EntryChoice(instance, slot, SavedSelection(entry.id, entry.id, "standard", ContractCodec.fingerprint(entry)))
 
     /** A Warlord with Command, three free Trained skills and optionally a feat taken at [featLevel]. */
-    private fun character(level: Int, increases: Map<Int, List<SkillIncrease>> = emptyMap(), featLevel: Int? = null) =
+    private fun character(level: Int, increases: Map<Int, List<SkillIncrease>> = emptyMap(), featLevel: Int? = null,
+        feat: ContentEntry = schooled) =
         CharacterDocument(
             id = "points", savedAt = "2026-11-28T10:00:00Z", identity = CharacterIdentity("Points"), packages = emptyList(),
             level = level,
@@ -154,7 +156,7 @@ class SkillAdvancementTest {
                     entries = listOfNotNull(
                         selected(warlord, "class", AdvancementRules.classSlot).takeIf { number == 1 },
                         featLevel?.takeIf { it == number }?.let {
-                            selected(schooled, "feat", requireNotNull(AdvancementRules.rootSlot(it, EntryCategory.FEAT)))
+                            selected(feat, "feat", requireNotNull(AdvancementRules.rootSlot(it, EntryCategory.FEAT)))
                         }),
                     proficiencies = if (number == 1) {
                         listOf(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH).mapIndexed { index, skill ->
@@ -166,8 +168,8 @@ class SkillAdvancementTest {
                     skillIncreases = increases[number].orEmpty())
             })
 
-    private fun evaluate(document: CharacterDocument): EngineResult {
-        val all = listOf(warlord, schooled).associateBy { it.id }
+    private fun evaluate(document: CharacterDocument, feat: ContentEntry = schooled): EngineResult {
+        val all = listOf(warlord, feat).associateBy { it.id }
         return RulesEngine.evaluate(document, RulesContent(all.mapValues { ContractResult.Available(resolved(it.value)) },
             document.levels.flatMap { it.entries }.associate { it.selection to
                 ContractResult.Available(resolved(all.getValue(it.selection.entryId))) }))
@@ -234,6 +236,40 @@ class SkillAdvancementTest {
         val upcoming = SkillAdvancement.replay(result.skillGrants, lowered.skillIncreaseDecisions()).at(11)
         assertEquals(5, upcoming.spent)
         assertEquals(emptyList(), upcoming.issues)
+    }
+
+    @Test
+    fun advancedRankPrerequisitesNeedThatRankByTheSelectionLevel() {
+        val required = Prerequisite.Proficiency(Skill.ARCANA, SkillRank.EXPERT)
+        val expert = entry("expert", EntryCategory.FEAT, Mechanics(version = 2, prerequisites = listOf(required)))
+        fun eligibility(level: Int, featLevel: Int, vararg increases: Pair<Int, SkillRank>) = evaluate(
+            character(level, increases.associate { (at, rank) -> at to listOf(raise(Skill.ARCANA, rank)) }, featLevel, expert),
+            expert).entryEligibility.getValue("feat")
+
+        // Arcana is only Trained here.
+        val trained = eligibility(6, featLevel = 6)
+        assertEquals(Eligibility.INELIGIBLE, trained.status)
+        assertEquals(listOf<UnmetCondition>(UnmetCondition.Failed(required)), trained.unmet)
+        assertEquals(Eligibility.ELIGIBLE, eligibility(6, 6, 4 to SkillRank.EXPERT).status)
+        // A higher rank also meets the requirement.
+        assertEquals(Eligibility.ELIGIBLE, eligibility(12, 12, 4 to SkillRank.EXPERT, 11 to SkillRank.ADEPT).status)
+        // A rank bought after the selection does not reach back to it.
+        assertEquals(Eligibility.INELIGIBLE, eligibility(8, 6, 8 to SkillRank.EXPERT).status)
+        assertEquals(Eligibility.INELIGIBLE, eligibility(8, 2, 4 to SkillRank.EXPERT).status)
+    }
+
+    @Test
+    fun prerequisiteRanksDefaultToTrainedAndCannotBeLower() {
+        fun encode(prerequisite: Prerequisite) = Json.encodeToString(Prerequisite.serializer(), prerequisite)
+        val trained = """{"type":"proficiency","skill":"NATURE"}"""
+        assertEquals(trained, encode(Prerequisite.Proficiency(Skill.NATURE)))
+        assertEquals(Prerequisite.Proficiency(Skill.NATURE), Json.decodeFromString(Prerequisite.serializer(), trained))
+        val master = Prerequisite.Proficiency(Skill.NATURE, SkillRank.MASTER)
+        assertEquals("""{"type":"proficiency","skill":"NATURE","rank":"MASTER"}""", encode(master))
+        assertEquals(master, Json.decodeFromString(Prerequisite.serializer(), encode(master)))
+        for (rank in listOf(SkillRank.UNTRAINED, SkillRank.NOVICE)) {
+            assertFailsWith<IllegalArgumentException> { Prerequisite.Proficiency(Skill.NATURE, rank) }
+        }
     }
 
     @Test

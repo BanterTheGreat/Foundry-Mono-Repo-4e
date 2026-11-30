@@ -274,7 +274,7 @@ sentence comes from them. The same shared file defines subsequent GAIN power slo
 Initial IDs are retained, and subsequent IDs persist independently of display
 labels. Later utility slots have no inferred usage restriction: the source table
 leaves usage unresolved, and only adapted candidates with explicit power facts
-can match. Levels 11?30 and general replacement/retraining allowances remain
+can match. Levels 11–30 and general replacement/retraining allowances remain
 incomplete (#20); no complete level-30 engine is claimed.
 
 A feature's `selectionModifiers` targets an existing `choiceId` and declares a

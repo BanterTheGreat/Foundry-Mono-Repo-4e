@@ -43,6 +43,79 @@ class BuilderSessionTest {
         store = AndroidCharacterStore(context)
     }
 
+    @Test fun startupEndsOnlyOnceTheSavedCharactersAreRead() = runBlocking {
+        quietSession().create()
+        val entered = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val slow = object : CharacterStore by store {
+            override suspend fun list(): ContractResult<List<CharacterSummary>> {
+                entered.complete(Unit)
+                gate.await()
+                return store.list()
+            }
+        }
+        val model = quietSession(slow)
+        assertTrue(model.loadingCharacters)
+        val loading = launch { model.loadCharacters() }
+        try {
+            entered.await()
+            assertTrue(model.loadingCharacters)
+            assertTrue("The startup read holds the session", model.busy)
+            // A recreated screen cancels the first caller and starts again; the read in flight still finishes startup.
+            loading.cancel()
+            model.loadCharacters()
+            assertTrue(model.loadingCharacters)
+        } finally {
+            // The read cannot be cancelled, so a failed assertion must release it or the test never ends.
+            gate.complete(Unit)
+        }
+        loading.join()
+        assertFalse(model.loadingCharacters)
+        assertEquals(1, model.characters.size)
+    }
+
+    @Test fun startupEndsWhenTheSavedCharactersCannotBeRead() = runBlocking {
+        val faulty = object : CharacterStore by store {
+            override suspend fun list(): ContractResult<List<CharacterSummary>> =
+                ContractResult.Unavailable(listOf(Diagnostic("store.list", DiagnosticKind.IO_FAILURE, "Disk unavailable")))
+        }
+        val model = quietSession(faulty)
+        model.loadCharacters()
+        assertFalse(model.loadingCharacters)
+        assertTrue(model.libraryNeedsRefresh)
+        assertEquals("Disk unavailable", model.errors.single().message)
+    }
+
+    @Test fun returningHomeAfterAnErrorReadsTheCharactersAgain() = runBlocking {
+        val model = quietSession()
+        model.create()
+        model.loadCharacters()
+        model.returnHomeAfterError()
+        assertTrue("Home waits instead of listing none", model.loadingCharacters)
+        model.loadCharacters()
+        assertFalse(model.loadingCharacters)
+        assertFalse(model.libraryNeedsRefresh)
+        assertEquals(1, model.characters.size)
+    }
+
+    @Test fun aFailedReadAfterAnErrorDoesNotRaiseTheDialogAgain() = runBlocking {
+        val faulty = object : CharacterStore by store {
+            override suspend fun list(): ContractResult<List<CharacterSummary>> =
+                ContractResult.Unavailable(listOf(Diagnostic("store.list", DiagnosticKind.IO_FAILURE, "Disk unavailable")))
+        }
+        val model = quietSession(faulty)
+        model.loadCharacters()
+        model.returnHomeAfterError()
+        model.loadCharacters()
+        assertFalse(model.loadingCharacters)
+        assertTrue(model.errors.isEmpty())
+        assertTrue("Home still knows the list was not read", model.libraryNeedsRefresh)
+        // Asking for the list is where the failure is reported again.
+        model.run { openLibrary() }
+        assertEquals("Disk unavailable", model.errors.single().message)
+        assertEquals("home", model.page)
+    }
+
     @Test fun classAndAncestryRowsAreNeverEligibilityCheckedAndAncestriesListTheirFeatures() = runBlocking {
         val model = session()
         model.create()

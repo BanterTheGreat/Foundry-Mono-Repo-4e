@@ -347,89 +347,6 @@
       "flavor": "You twist your weapon or adjust your aim, hurting your foe a little more than usual."
     },
     {
-      "id": "modern4e.power.utility-class-rogue-power2495",
-      "title": "Double Take",
-      "description": "Suspecting something is hidden, you concentrate your will on spotting it.",
-      "access": {
-        "type": "entry",
-        "entryId": "modern4e.class.rogue"
-      },
-      "prerequisites": {
-        "type": "allOf",
-        "conditions": [
-          {
-            "type": "level",
-            "minimum": 2
-          },
-          {
-            "type": "proficiency",
-            "skill": "PERCEPTION"
-          }
-        ]
-      },
-      "selection": {
-        "maximum": 1,
-        "constraints": []
-      },
-      "coverage": {
-        "status": "UNIMPLEMENTED",
-        "limitations": [
-          "Runtime utility effects are unimplemented; literal rules, secondary actions, sustain, costs and conditional benefits require manual resolution."
-        ]
-      },
-      "rulesProfile": "MODERN4E",
-      "source": {
-        "entryId": "power2495",
-        "publication": "Published in Martial Power, page(s) 75."
-      },
-      "keywords": [
-        "MARTIAL"
-      ],
-      "choices": [],
-      "activations": [
-        {
-          "id": "use",
-          "availability": "ENTRY",
-          "action": "MINOR",
-          "usage": {
-            "frequency": "ENCOUNTER",
-            "limits": [
-              {
-                "period": "ENCOUNTER",
-                "maximum": {
-                  "base": 1
-                }
-              }
-            ],
-            "costs": [],
-            "rules": []
-          },
-          "bindings": {},
-          "blocks": [
-            {
-              "id": "rule-1",
-              "type": "effect",
-              "label": "Prerequisite",
-              "text": "You must be proficient in Perception."
-            },
-            {
-              "id": "rule-2",
-              "type": "effect",
-              "label": "Effect",
-              "text": "Make a Perception check with a bonus equal to your Charisma."
-            }
-          ],
-          "range": {
-            "type": "PERSONAL"
-          }
-        }
-      ],
-      "level": 2,
-      "powerKind": "UTILITY",
-      "subtitle": "2",
-      "flavor": "Suspecting something is hidden, you concentrate your will on spotting it."
-    },
-    {
       "id": "modern4e.power.utility-class-rogue-power1038",
       "title": "Fleeting Ghost",
       "description": "You are stealthy and fleet of foot at the same time.",
@@ -3575,17 +3492,8 @@
         "entryId": "modern4e.class.rogue"
       },
       "prerequisites": {
-        "type": "allOf",
-        "conditions": [
-          {
-            "type": "level",
-            "minimum": 10
-          },
-          {
-            "type": "proficiency",
-            "skill": "PERCEPTION"
-          }
-        ]
+        "type": "level",
+        "minimum": 10
       },
       "selection": {
         "maximum": 1,
@@ -3626,12 +3534,6 @@
           },
           "bindings": {},
           "blocks": [
-            {
-              "id": "rule-1",
-              "type": "effect",
-              "label": "Prerequisite",
-              "text": "You must be proficient in Perception."
-            },
             {
               "id": "rule-2",
               "type": "effect",

@@ -23,7 +23,7 @@ class UtilityRuntimeTest(unittest.TestCase):
         cls.sections = {power_id: section for section in cls.catalog["sections"] for power_id in section["powerIds"]}
 
     def test_package_contains_every_authored_utility_in_hundred_entry_chunks(self):
-        self.assertEqual(1046, len(self.powers))
+        self.assertEqual(1045, len(self.powers))
         self.assertEqual(set(self.powers), set(self.entries))
         entries = runtime_common.entries_of(self.assets)
         self.assertEqual(len(self.powers), len(entries))
@@ -38,7 +38,7 @@ class UtilityRuntimeTest(unittest.TestCase):
             self.assertEqual(1, len({row.get("classId") for row in rows if row["chunkId"] == chunk}), chunk)
         self.assertEqual(19, len({row["classId"] for row in rows if "classId" in row}))
         self.assertTrue(all(len(self.assets[f"modern4e.utilities/{name}.json"]["entries"]) <= 100 for name in manifest["chunks"]))
-        self.assertEqual(1046, len(self.assets["modern4e.utilities/index.json"]["entries"]))
+        self.assertEqual(1045, len(self.assets["modern4e.utilities/index.json"]["entries"]))
         self.assertTrue(all(entry["category"] == "POWER" for entry in entries))
 
     def test_output_is_deterministic_and_contains_no_local_paths(self):
@@ -50,7 +50,7 @@ class UtilityRuntimeTest(unittest.TestCase):
 
     def test_available_sections_become_selectable_pool_members(self):
         available = [power_id for power_id, section in self.sections.items() if section["availability"] == "AVAILABLE"]
-        self.assertEqual(1046, len(available))
+        self.assertEqual(1045, len(available))
         for power_id in available:
             profile = self.entries[power_id]["mechanics"]["powerProfile"]
             self.assertEqual("UTILITY", profile["powerKind"])
@@ -117,6 +117,21 @@ class UtilityRuntimeTest(unittest.TestCase):
             else:
                 self.assertEqual("entry", mechanics["access"]["type"])
                 self.assertIn(mechanics["access"]["entryId"], self.class_ids)
+
+    def test_general_utilities_carry_their_current_skill_and_rank(self):
+        def skills(title):
+            entry = next(entry for entry in self.entries.values() if entry["sharedData"]["title"] == title
+                         and entry["sharedData"]["utilitySection"]["kind"] == "SKILL")
+            return [node for node in entry["mechanics"]["prerequisites"][0]["conditions"] if node["type"] == "proficiency"]
+        self.assertEqual([{"type": "proficiency", "skill": "DECEPTION"}], skills("Charming Rapscallion"))
+        self.assertEqual([{"type": "proficiency", "skill": "RELIGION", "rank": "EXPERT"}], skills("Theologian’s Knowledge"))
+        for power_id, section in self.sections.items():
+            if section["kind"] != "SKILL":
+                continue
+            for node in self.entries[power_id]["mechanics"]["prerequisites"][0]["conditions"]:
+                if node["type"] == "proficiency":
+                    self.assertNotIn(node["skill"], ("THIEVERY", "SOCIETY", "BLUFF", "INTIMIDATE", "PERCEPTION", "DIPLOMACY"))
+                    self.assertEqual("EXPERT" if self.powers[power_id]["level"] > 3 else None, node.get("rank"))
 
     def test_unresolved_prerequisites_remain_explicit(self):
         unresolved = [entry for entry in self.entries.values() if "unresolved" in json.dumps(entry["mechanics"]["prerequisites"])]

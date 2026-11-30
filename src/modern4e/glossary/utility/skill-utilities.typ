@@ -12,7 +12,7 @@
 #let generalUtilityPowers() = {
   theme.subPageTitle(title: "General Utility Powers")
   parbreak()
-  [Choose a power of your level or lower when you gain a utility power. Each card lists the skill rank you need. You need at least Trained for powers of levels 1?3, Expert for 4?10, Adept for 11?20, and Master for 21?30. Meet any other prerequisites on the card.]
+  [Choose a power of your level or lower when you gain a utility power. Each card lists the skill rank you need. You need at least Trained for powers of levels 1–3, Expert for 4–10, Adept for 11–20, and Master for 21–30. Meet any other prerequisites on the card.]
 
   for (index, level) in generalUtilities.map(power => power.level).dedup().sorted().enumerate() {
     if index > 0 {

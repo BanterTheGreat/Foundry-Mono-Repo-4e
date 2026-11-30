@@ -179,6 +179,6 @@ and `PowerProfile`) from collection validity (`SelectionSetResult`). Feature
 `SelectionModifier` counts must agree; additive constraints apply only to the
 targeted choice set. `PowerCollection` distinguishes learned, stored and prepared
 occurrences. Acquisitions mirror authored GAIN events through level 10; general
-retraining/progression timing and complete levels 1?30 remain incomplete (#20).
+retraining/progression timing and complete levels 1–30 remain incomplete (#20).
 Wizard preparation, extra unresolved technique choices and Tome distinctness use
 these shared data contracts rather than class-name branches.

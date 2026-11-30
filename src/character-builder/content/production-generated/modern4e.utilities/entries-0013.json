@@ -4827,150 +4827,6 @@
         "limitations": [],
         "status": "SUPPORTED"
       },
-      "id": "modern4e.power.utility-class-rogue-power2495",
-      "mechanics": {
-        "access": {
-          "entryId": "modern4e.class.rogue",
-          "type": "entry"
-        },
-        "choices": [],
-        "conditionalModifiers": [],
-        "grants": [],
-        "maximumSelections": 1,
-        "powerProfile": {
-          "keywords": [
-            "MARTIAL"
-          ],
-          "level": 2,
-          "pickKinds": [
-            "COMBAT"
-          ],
-          "powerKind": "UTILITY",
-          "usage": "ENCOUNTER"
-        },
-        "prerequisites": [
-          {
-            "conditions": [
-              {
-                "minimum": 2,
-                "type": "level"
-              },
-              {
-                "skill": "PERCEPTION",
-                "type": "proficiency"
-              }
-            ],
-            "type": "allOf"
-          }
-        ],
-        "unsupported": [],
-        "version": 2,
-        "weaponAbilities": {}
-      },
-      "presentation": {
-        "description": "Suspecting something is hidden, you concentrate your will on spotting it.\n\nENCOUNTER / MINOR\n\nPersonal\n\nPrerequisite: You must be proficient in Perception.\n\nEffect: Make a Perception check with a bonus equal to your Charisma.",
-        "title": "Double Take"
-      },
-      "sharedData": {
-        "access": {
-          "entryId": "modern4e.class.rogue",
-          "type": "entry"
-        },
-        "activations": [
-          {
-            "action": "MINOR",
-            "availability": "ENTRY",
-            "bindings": {},
-            "blocks": [
-              {
-                "id": "rule-1",
-                "label": "Prerequisite",
-                "text": "You must be proficient in Perception.",
-                "type": "effect"
-              },
-              {
-                "id": "rule-2",
-                "label": "Effect",
-                "text": "Make a Perception check with a bonus equal to your Charisma.",
-                "type": "effect"
-              }
-            ],
-            "id": "use",
-            "range": {
-              "type": "PERSONAL"
-            },
-            "usage": {
-              "costs": [],
-              "frequency": "ENCOUNTER",
-              "limits": [
-                {
-                  "maximum": {
-                    "base": 1
-                  },
-                  "period": "ENCOUNTER"
-                }
-              ],
-              "rules": []
-            }
-          }
-        ],
-        "category": "POWER",
-        "choices": [],
-        "coverage": {
-          "limitations": [
-            "Runtime utility effects are unimplemented; literal rules, secondary actions, sustain, costs and conditional benefits require manual resolution."
-          ],
-          "status": "UNIMPLEMENTED"
-        },
-        "description": "Suspecting something is hidden, you concentrate your will on spotting it.",
-        "flavor": "Suspecting something is hidden, you concentrate your will on spotting it.",
-        "id": "modern4e.power.utility-class-rogue-power2495",
-        "keywords": [
-          "MARTIAL"
-        ],
-        "level": 2,
-        "powerKind": "UTILITY",
-        "prerequisites": {
-          "conditions": [
-            {
-              "minimum": 2,
-              "type": "level"
-            },
-            {
-              "skill": "PERCEPTION",
-              "type": "proficiency"
-            }
-          ],
-          "type": "allOf"
-        },
-        "rulesProfile": "MODERN4E",
-        "selection": {
-          "constraints": [],
-          "maximum": 1
-        },
-        "source": {
-          "entryId": "power2495",
-          "publication": "Published in Martial Power, page(s) 75."
-        },
-        "subtitle": "2",
-        "title": "Double Take",
-        "utilitySection": {
-          "availability": "AVAILABLE",
-          "classId": "modern4e.class.rogue",
-          "id": "class-rogue",
-          "kind": "CLASS",
-          "pickKinds": [
-            "COMBAT"
-          ]
-        }
-      }
-    },
-    {
-      "category": "POWER",
-      "coverage": {
-        "limitations": [],
-        "status": "SUPPORTED"
-      },
       "id": "modern4e.power.utility-class-rogue-power365",
       "mechanics": {
         "access": {
@@ -6503,17 +6359,8 @@
         },
         "prerequisites": [
           {
-            "conditions": [
-              {
-                "minimum": 10,
-                "type": "level"
-              },
-              {
-                "skill": "PERCEPTION",
-                "type": "proficiency"
-              }
-            ],
-            "type": "allOf"
+            "minimum": 10,
+            "type": "level"
           }
         ],
         "unsupported": [],
@@ -6521,7 +6368,7 @@
         "weaponAbilities": {}
       },
       "presentation": {
-        "description": "You take a moment to find a weak point in your opponent's defenses.\n\nDAILY / MINOR\n\nPersonal\n\nPrerequisite: You must be proficient in Perception.\n\nEffect: Choose an enemy within 5 squares of you. You gain a +2 power bonus to attack rolls against that enemy until the end of the encounter.",
+        "description": "You take a moment to find a weak point in your opponent's defenses.\n\nDAILY / MINOR\n\nPersonal\n\nEffect: Choose an enemy within 5 squares of you. You gain a +2 power bonus to attack rolls against that enemy until the end of the encounter.",
         "title": "Gap in the Armor"
       },
       "sharedData": {
@@ -6535,12 +6382,6 @@
             "availability": "ENTRY",
             "bindings": {},
             "blocks": [
-              {
-                "id": "rule-1",
-                "label": "Prerequisite",
-                "text": "You must be proficient in Perception.",
-                "type": "effect"
-              },
               {
                 "id": "rule-2",
                 "label": "Effect",
@@ -6584,17 +6425,8 @@
         "level": 10,
         "powerKind": "UTILITY",
         "prerequisites": {
-          "conditions": [
-            {
-              "minimum": 10,
-              "type": "level"
-            },
-            {
-              "skill": "PERCEPTION",
-              "type": "proficiency"
-            }
-          ],
-          "type": "allOf"
+          "minimum": 10,
+          "type": "level"
         },
         "rulesProfile": "MODERN4E",
         "selection": {

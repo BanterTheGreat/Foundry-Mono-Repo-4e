@@ -22,6 +22,8 @@ CURRENT_SKILLS = "ATHLETICS ACROBATICS ENDURANCE STEALTH FINESSE ARCANA OCCULTIS
 # Retired by the 2.0 list; content that has not been adapted yet may still name these.
 RETIRED_SKILLS = "THIEVERY SOCIETY BLUFF INTIMIDATE PERCEPTION DIPLOMACY".split()
 SKILLS = CURRENT_SKILLS + RETIRED_SKILLS
+# Ranks a proficiency prerequisite may author above its Trained default.
+ADVANCED_RANKS = "EXPERT ADEPT MASTER".split()
 STATISTICS = "ABILITY_POINTS SKILL_CHECK HIT_POINTS HEALING_SURGES AC FORTITUDE REFLEX WILL ATTACK DAMAGE SPEED".split()
 
 
@@ -129,7 +131,7 @@ def validate_mechanics(value, where):
         kind = p.get("type")
         fields = {"level": ["minimum"], "entry": ["entryId"], "abilityPoints": ["ability", "minimum"], "proficiency": ["skill"], "unadapted": ["sourceText"]}
         enum(kind, fields, loc)
-        object_fields(p, ["type"] + fields[kind], [], loc)
+        object_fields(p, ["type"] + fields[kind], ["rank"] if kind == "proficiency" else [], loc)
         if kind == "level":
             integer(p["minimum"], loc, 1, 30)
         elif kind == "abilityPoints":
@@ -137,6 +139,8 @@ def validate_mechanics(value, where):
             integer(p["minimum"], loc, -1)
         elif kind == "proficiency":
             enum(p["skill"], SKILLS, loc)
+            if "rank" in p:
+                enum(p["rank"], ADVANCED_RANKS, loc)
         elif kind == "entry":
             string(p["entryId"], loc)
             refs.append(p["entryId"])

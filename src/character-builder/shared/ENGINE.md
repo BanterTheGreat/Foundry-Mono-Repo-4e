@@ -157,7 +157,12 @@ later increases. An over-budget milestone is invalid but its ranks still count, 
 later milestones keep their own results. An increase to a held rank costs nothing, and
 a rank above the cap is not applied; both are invalid. An increase that reaches Trained
 joins `proficiencies` from its level, which Trained prerequisites and distinct training
-choices see. Skill utility prerequisites above Trained are not evaluated.
+choices see.
+
+A `proficiency` prerequisite means Trained or better unless it authors `rank` (`EXPERT`,
+`ADEPT` or `MASTER`). The engine compares that with the rank held at the selection's
+level, so a later increase does not qualify an earlier pick. The field is omitted for
+Trained.
 
 `EngineResult.skillGrants` lists the granted ranks by level and `skillIncreases` holds
 the reached milestones. Editors replay `skillGrants` with every saved decision to price

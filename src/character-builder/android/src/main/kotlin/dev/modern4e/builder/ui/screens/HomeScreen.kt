@@ -23,10 +23,13 @@ import dev.modern4e.builder.R
 import dev.modern4e.builder.ui.theme.*
 import dev.modern4e.builder.ui.components.*
 
-/** Renders the home cover: emblem and wordmark above a numbered ledger of Continue and Characters. */
+/**
+ * Renders the home cover: emblem and wordmark above a numbered ledger of Continue and Characters.
+ * While the saved characters are being read, a loading indicator stands in for the ledger.
+ */
 @Composable
 internal fun HomeScreen(model: BuilderSession, task: (suspend BuilderSession.() -> Unit) -> Unit) {
-    val rows = model.characters.homeRows()
+    val rows = model.characters.homeRows(read = !model.libraryNeedsRefresh)
     Column(Modifier.fillMaxSize().folioScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(12.dp))
@@ -34,25 +37,38 @@ internal fun HomeScreen(model: BuilderSession, task: (suspend BuilderSession.() 
         Text("Modern 4e", fontFamily = FontFamily.Serif, fontSize = 50.sp, color = Ink, modifier = Modifier.padding(top = 18.dp))
         Text("CHARACTER BUILDER", color = Dim, fontSize = 14.sp, letterSpacing = 2.sp, modifier = Modifier.padding(top = 10.dp))
         Text("❖", color = Accent, fontSize = 14.sp, modifier = Modifier.padding(vertical = 26.dp))
-        Column(Modifier.fillMaxWidth()) {
-            HorizontalDivider(color = Line)
-            rows.forEach { row ->
-                HomeLedgerRow(row, !model.busy) {
-                    when (row.action) {
-                        HomeAction.Continue -> row.characterId?.let { id -> task { load(id) } }
-                        HomeAction.Characters -> if (model.libraryNeedsRefresh) {
-                            task { openLibrary() }
-                        } else {
-                            model.page = "library"
+        if (model.loadingCharacters) {
+            HomeLoading()
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                HorizontalDivider(color = Line)
+                rows.forEach { row ->
+                    HomeLedgerRow(row, !model.busy) {
+                        when (row.action) {
+                            HomeAction.Continue -> row.characterId?.let { id -> task { load(id) } }
+                            HomeAction.Characters -> if (model.libraryNeedsRefresh) {
+                                task { openLibrary() }
+                            } else {
+                                model.page = "library"
+                            }
                         }
                     }
+                    HorizontalDivider(color = Line)
                 }
-                HorizontalDivider(color = Line)
             }
         }
         Spacer(Modifier.weight(1f))
         Text(stringResource(R.string.app_build_time), color = Dim, fontSize = 12.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 24.dp))
+    }
+}
+
+/** Stands in for the ledger while the saved characters are being read. */
+@Composable
+private fun HomeLoading() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        LinearProgressIndicator(Modifier.width(160.dp))
+        Text("Loading characters…", color = Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
     }
 }
 

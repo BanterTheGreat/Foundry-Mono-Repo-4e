@@ -3139,7 +3139,7 @@
                 "type": "level"
               },
               {
-                "skill": "DIPLOMACY",
+                "skill": "COMMAND",
                 "type": "proficiency"
               }
             ],
@@ -3151,7 +3151,7 @@
         "weaponAbilities": {}
       },
       "presentation": {
-        "description": "Your leadership experience lets you enable nearby allies to move safely through combat.\n\nENCOUNTER / MOVE\n\nClose burst 2\n\nTarget: Each ally in the burst\n\nPrerequisite: You must be proficient in Diplomacy.\n\nEffect: Each target can shift 1 square as a free action.",
+        "description": "Your leadership experience lets you enable nearby allies to move safely through combat.\n\nENCOUNTER / MOVE\n\nClose burst 2\n\nTarget: Each ally in the burst\n\nPrerequisite: You must be proficient in Command.\n\nEffect: Each target can shift 1 square as a free action.",
         "title": "Battle Leader"
       },
       "sharedData": {
@@ -3173,7 +3173,7 @@
               {
                 "id": "rule-1",
                 "label": "Prerequisite",
-                "text": "You must be proficient in Diplomacy.",
+                "text": "You must be proficient in Command.",
                 "type": "effect"
               },
               {
@@ -3227,7 +3227,7 @@
               "type": "level"
             },
             {
-              "skill": "DIPLOMACY",
+              "skill": "COMMAND",
               "type": "proficiency"
             }
           ],

@@ -48,7 +48,8 @@
   } else if kind == "abilityPoints" {
     str(node.minimum) + " " + upper(node.ability.first()) + lower(node.ability.slice(1))
   } else if kind == "proficiency" {
-    upper(node.skill.first()) + lower(node.skill.slice(1))
+    let rank = if "rank" in node { upper(node.rank.first()) + lower(node.rank.slice(1)) + " " } else { "" }
+    rank + upper(node.skill.first()) + lower(node.skill.slice(1))
   } else if kind == "equipmentProficiency" {
     "Proficiency with " + equipmentNames.at(node.equipment)
   } else if kind == "entry" {

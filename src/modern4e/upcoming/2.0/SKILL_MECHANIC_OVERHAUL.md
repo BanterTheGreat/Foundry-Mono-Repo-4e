@@ -10,31 +10,6 @@ At level 1, start Trained in one skill from your class and choose three other sk
 
 > **TODO before enabling homebrew themes in Character Builder or any other 2.0 character creation tool:** Assign each homebrew theme a Novice skill and add those grants to the theme data.
 
-### Background utility playtest
-
-Choose one Environment and one Upbringing. Each opens two options. You can spend your first utility pick on one of those four powers. Treat them as non-combat utilities for this choice. Your background supplies class, power-source, and skill-rank eligibility for this pick. Use the original frequency, effects, and requirements for using the power, including equipment or ritual requirements. For Old War Buddy, the contact comes from your Militaristic upbringing. Only As Good as Their Tools is a level 6 source power offered early through Labor for this playtest.
-
-The IDs below refer to the printed cards in the [archived Non-Combat Utility Powers catalog](../../content/reference/non-combat-utility-powers.json).
-
-| Environment | First power | Second power |
-| --- | --- | --- |
-| Nomadic | Mind for Maps (`warlord-2-mind-for-maps`) | Setup Camp Quickly (`warlord-2-setup-camp-quickly`) |
-| Rural | Calming Rider (`ranger-2-calming-rider`) | Natural Leader (`warlord-2-natural-leader`) |
-| Wilderness | Favored Terrain (`ranger-2-favored-terrain`) | Forage for Magical Herbs (`ranger-2-forage-for-magical-herbs`) |
-| Urban | Charming Rapscallion (`rogue-2-charming-rapscallion`) | Investigative Mind (`rogue-2-investigative-mind`) |
-| Secluded | Bird Calls (`warlord-2-bird-calls`) | Specialty Ritual (`wizard-2-specialty-ritual`) |
-
-| Upbringing | First power | Second power |
-| --- | --- | --- |
-| Academic | Focused Detect Magic (`wizard-2-focused-detect-magic`) | Fiend Hunter’s Knowledge (`paladin-2-fiend-hunter-s-knowledge`) |
-| Militaristic | Old War Buddy (`fighter-2-old-war-buddy`) | Running Cadence (`warlord-2-running-cadence`) |
-| Lawless | Improvised Distraction (`warlord-2-improvised-distraction`) | Looming Thug (`rogue-2-looming-thug`) |
-| Labor | Only As Good as Their Tools (`fighter-6-only-as-good-as-their-tools`) | Up We Go (Fighter) (`fighter-2-up-we-go-fighter`) |
-| Spiritual | Friendly Pastor (`cleric-2-friendly-pastor`) | Lesser Religious Rites (`cleric-2-lesser-religious-rites`) |
-| Creative | Preacher Power (`cleric-2-preacher-power`) | Are You Not Entertained?! (`fighter-2-are-you-not-entertained`) |
-
-The archived cards use older skill names and check rules. Resolve those references against the 2.0 skill list and check rules when playtesting.
-
 Spend Skill Points to raise a skill one rank at a time. The rank bonus is the total bonus from proficiency.
 
 | Rank | Bonus | Cost from previous rank |
@@ -143,14 +118,15 @@ A natural 1 gives failure by default. A natural 20 gives a critical success
 Both charts use the Skill Points with Novice ranks, a main ability that starts
 at +4 and increases at levels 8, 14, 21, and 28, and a Normal check against a
 challenge of the character's level. For this test, add +1 to the baseline Normal
-DC at levels 1–2 and 11–20, and +2 at levels 3–10 and 21–30.
+DC at levels 1–3, +2 at levels 4–20, and +3 at levels 21–30. This keeps
+Normal DC at 15 at level 3, so Trained holds at 70% until Expert unlocks.
 
 For Very Easy, Easy, Hard, and Extreme checks, adjust the Normal DC by −6, −3, +3, and +6, respectively.
 The outcome thresholds use the selected difficulty's DC.
 
 On Normal checks, a skill promoted at the first opportunity goes from 70% Trained at level 1 to
-75% Expert at level 4, 80% Adept at level 11, and 85% Master at level 21.
-Master stays at 85% through level 30. At each of these benchmarks, success with consequences is 45%.
+75% Expert at level 4 and 80% Adept at level 11. Taking Master at level 21 keeps it at 80%,
+where it stays through level 30. At each of these benchmarks, success with consequences is 45%.
 
 Average Rolled is the mean numeric total: 10.5 from the d20, plus half level
 rounded down, the main ability modifier, and the rank bonus. The dashed line

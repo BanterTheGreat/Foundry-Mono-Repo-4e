@@ -7,6 +7,14 @@ import class_content as shared
 import power_content
 
 CONTENT = Path(__file__).resolve().parents[1] / "content"
+RANKS = ["TRAINED"] + shared.shared.ADVANCED_RANKS
+# The highest power level each minimum rank covers for general utilities.
+RANK_LEVELS = ((3, "TRAINED"), (10, "EXPERT"), (20, "ADEPT"), (30, "MASTER"))
+
+
+def minimum_rank(level):
+    """The lowest skill rank a general utility of this level may require."""
+    return next(rank for highest, rank in RANK_LEVELS if level <= highest)
 
 
 def load(content=CONTENT):
@@ -71,7 +79,11 @@ def load(content=CONTENT):
             required = prerequisites["conditions"] if prerequisites["type"] == "allOf" else [prerequisites]
             shared.require({"type": "level", "minimum": power["level"]} in required, eid, "missing minimum-level prerequisite")
             if section["kind"] == "SKILL":
-                shared.require(any(node["type"] == "proficiency" for node in required), eid, "missing skill proficiency prerequisite")
+                skills = [node for node in required if node["type"] == "proficiency"]
+                shared.require(skills, eid, "missing skill proficiency prerequisite")
+                for node in skills:
+                    shared.require(node["skill"] in shared.shared.CURRENT_SKILLS, eid, "skill utility must name a current skill")
+                    shared.require(RANKS.index(node.get("rank", "TRAINED")) >= RANKS.index(minimum_rank(power["level"])), eid, "skill rank is below the minimum for this level")
             if section["kind"] == "CLASS" and section["classId"]:
                 shared.require(power["access"] == {"type": "entry", "entryId": section["classId"]}, eid, "class access mismatch")
             if section["kind"] == "SOURCE":

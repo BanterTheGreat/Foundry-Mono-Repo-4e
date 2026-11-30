@@ -27,9 +27,22 @@ internal data class PickTally(val title: String, val subtitle: String, val total
     val description: String get() = "$title, $left of $total left"
 }
 
-/** The free skill picker's header for [picked] draft picks. */
-internal fun freeSkillTally(picked: Int): PickTally = PickTally("Free skills",
-    "Choose ${ModernCreation.FREE_SKILL_COUNT} to start Trained", total = ModernCreation.FREE_SKILL_COUNT, used = picked)
+/**
+ * The header of the class, free or theme skill picker.
+ *
+ * @param slots the slots the picker fills.
+ * @param picked how many skills its draft holds.
+ * @return null for other skill choices, which have no header.
+ */
+internal fun skillPickTally(slots: List<ChoiceSlotId>, picked: Int): PickTally? {
+    val (title, start) = when {
+        slots == freeSkillSlots -> "Free skills" to "to start Trained"
+        slots.single().choiceId == ModernCreation.CLASS_SKILL_CHOICE -> "Class skill" to "to start Trained"
+        slots.single().choiceId == ModernCreation.THEME_SKILL_CHOICE -> "Theme skill" to "to start at Novice"
+        else -> return null
+    }
+    return PickTally(title, "Choose ${slots.size} $start", total = slots.size, used = picked)
+}
 
 /** The free Trained skill slots, in order. */
 internal val freeSkillSlots: List<ChoiceSlotId>

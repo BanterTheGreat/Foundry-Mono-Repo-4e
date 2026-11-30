@@ -17,9 +17,9 @@ including replacing their Martial keyword and Martial Practice designation
 where assigned to Primal. Source totals: Arcane 34, Martial 35, Primal 21, Divine 23.
 Mount-related, named, specific-weapon, and Renown exclusions are recorded in
 `EXCLUDED_POWERS` in the importer. Shield-compatible powers remain. Charming
-Rapscallion is now a level 2 Diplomacy skill utility in
-`glossary/utility/utility-charisma.typ`, with Diplomacy proficiency required and
-no Martial source restriction.
+Rapscallion is now a level 2 Deception skill utility in
+`content/utilities/general.json`, requiring Trained in Deception, with no
+Martial source restriction.
 
 Local skill names, proficiency terminology, direct ability points, and Normal
 DC terminology replace source terminology. Other printed DCs, costs, durations,
@@ -41,8 +41,11 @@ higher powers are excluded from both generated lists by the importer.
 source lists and their required skills. After filtering out levels 16 and higher, the importer writes 41 of these to
 `content/skill-utilities.json`; `glossary/utility/skill-utilities.typ` assembles
 them with the existing Charming Rapscallion card. Each migrated power requires
-proficiency in its assigned skill and retains its minimum level, other
-prerequisites, and costs, without a power-source restriction. Optional
+its card's skill at the rank for its level (see the
+[utility authoring contract](content/utilities/README.md)) and retains its minimum
+level, other prerequisites, and costs, without a power-source restriction. The
+importer's reference output predates these skills and ranks; the content files are
+authoritative. Optional
 class-feature riders still require the named feature.
 
 Of the original 84 reviewed candidates, 26 were retained in their source lists because they

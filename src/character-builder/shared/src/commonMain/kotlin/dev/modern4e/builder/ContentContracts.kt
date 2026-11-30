@@ -145,7 +145,13 @@ sealed class Prerequisite {
     @Serializable @SerialName("abilityPoints")
     data class AbilityPoints(val ability: Ability, val minimum: Int) : Prerequisite()
     @Serializable @SerialName("proficiency")
-    data class Proficiency(val skill: Skill) : Prerequisite()
+    data class Proficiency(val skill: Skill,
+        /** The lowest rank that meets the requirement. Only Skill Points reach Expert and above. */
+        @EncodeDefault(EncodeDefault.Mode.NEVER) val rank: SkillRank = SkillRank.TRAINED) : Prerequisite() {
+        init {
+            require(rank >= SkillRank.TRAINED)
+        }
+    }
     /** Text is never interpreted as a vanilla score or an executable expression. */
     @Serializable @SerialName("unadapted")
     data class Unadapted(val sourceText: String) : Prerequisite()

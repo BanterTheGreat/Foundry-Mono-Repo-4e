@@ -42,7 +42,12 @@ fun BuilderApp(
         }
     }
     fun task(action: suspend BuilderSession.() -> Unit) { scope.launch { model.run(action) } }
-    LaunchedEffect(Unit) { model.run { refresh() } }
+    // Runs at launch and again whenever returning from an error asks for another read.
+    LaunchedEffect(model, model.loadingCharacters) {
+        if (model.loadingCharacters) {
+            model.loadCharacters()
+        }
+    }
     LaunchedEffect(model) { model.preloadHomePickers() }
     val drawerState = remember { DrawerState(DrawerValue.Closed) }
     fun closeMenu() {
@@ -76,8 +81,10 @@ fun BuilderApp(
                         if (model.page == "home") {
                             Row(Modifier.fillMaxWidth().height(62.dp).padding(end = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                                 buildChannelNotice()?.let { DebugBuildBadge(it) } ?: Spacer(Modifier)
-                                FolioIconButton("Main menu", enabled = !model.busy, action = { scope.launch { drawerState.open() } }) {
-                                    CogIcon()
+                                if (!model.loadingCharacters) {
+                                    FolioIconButton("Main menu", enabled = !model.busy, action = { scope.launch { drawerState.open() } }) {
+                                        CogIcon()
+                                    }
                                 }
                             }
                         } else {
@@ -101,7 +108,8 @@ fun BuilderApp(
                         }
                         // The slot is always reserved, so the content below never shifts when the bar appears or goes away.
                         Box(Modifier.fillMaxWidth().height(4.dp)) {
-                            if (model.busy || model.saving) { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                            // The loading cover has its own indicator.
+                            if (!model.loadingCharacters && (model.busy || model.saving)) { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                         }
                         AnimatedContent(if (model.page in CharacterTabs) "character" else model.page, modifier = Modifier.weight(1f), label = "Screen transition", transitionSpec = {
                             val order = listOf("home", "library", "recovery", "import", "character")

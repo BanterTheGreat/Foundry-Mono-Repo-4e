@@ -52,6 +52,9 @@ class BuilderSession(
         private set
     var current by mutableStateOf<BuilderState?>(null)
     var characters by mutableStateOf(emptyList<CharacterSummary>())
+    /** True while Home waits for the saved characters, at launch and after an error; [characters] says nothing until then. */
+    var loadingCharacters by mutableStateOf(true)
+        private set
     var recoveries by mutableStateOf<List<RecoverySummary>?>(null)
     var preview by mutableStateOf<ImportPreview?>(null)
     /** Why the chosen file was not imported; shown in a dismissible dialog and does not block the session. */
@@ -309,17 +312,45 @@ class BuilderSession(
         changeUnsaved(-1)
     }
 
+    /**
+     * Read the saved characters for Home and end [loadingCharacters], however the read ends. The first read reports a
+     * failure in the error dialog. A re-read after [returnHomeAfterError] fails quietly, leaving [libraryNeedsRefresh]
+     * set: reporting it again would loop back through that dialog and keep the user from Recovery Copies. The read
+     * outlives its caller, so a screen recreated mid-load cannot leave Home waiting forever. Call on Main.
+     */
+    suspend fun loadCharacters() {
+        // While busy, the call already in flight ends the loading.
+        if (busy) {
+            return
+        }
+        withContext(NonCancellable) {
+            // Qualified, because a bare run here is the standard library's: no busy flag and no error dialog.
+            this@BuilderSession.run {
+                val afterError = libraryNeedsRefresh
+                refresh()
+                if (afterError && libraryNeedsRefresh) {
+                    errors = emptyList()
+                }
+            }
+            loadingCharacters = false
+        }
+    }
+
     suspend fun refresh() {
         when (val result = withContext(Dispatchers.IO) { store.list() }) {
             is ContractResult.Available -> {
                 characters = result.value
                 libraryNeedsRefresh = false
             }
-            is ContractResult.Unavailable -> errors = result.diagnostics
+            is ContractResult.Unavailable -> {
+                // Whatever is listed now is unconfirmed, so Home must not report it as the saved characters.
+                libraryNeedsRefresh = true
+                errors = result.diagnostics
+            }
         }
     }
 
-    /** Drop all active workflow state; the next library visit reloads committed data. */
+    /** Drop all active workflow state and ask for the saved characters to be read again; see [loadCharacters]. */
     fun returnHomeAfterError() {
         if (busy) {
             return
@@ -350,6 +381,7 @@ class BuilderSession(
         description = null
         characters = emptyList()
         libraryNeedsRefresh = true
+        loadingCharacters = true
         errors = emptyList()
         errorTrace = null
     }

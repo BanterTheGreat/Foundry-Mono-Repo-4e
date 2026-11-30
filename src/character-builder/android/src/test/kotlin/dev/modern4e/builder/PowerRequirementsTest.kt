@@ -31,6 +31,14 @@ class PowerRequirementsTest {
         assertFalse(preview.requirements!!.contains("modern4e"))
     }
 
+    @Test fun requirementsAboveTrainedNameTheirRank() {
+        val skill = Prerequisite.Proficiency(Skill.ARCANA, SkillRank.EXPERT)
+        val preview = powerRequirementPreview(row(Mechanics(version = 2, prerequisites = listOf(skill),
+            powerProfile = PowerProfile(6, "ENCOUNTER", "UTILITY")), listOf(UnmetCondition.Failed(skill))), emptyMap())
+        assertEquals("Expert in Arcana", preview.requirements)
+        assertEquals(listOf("Expert in Arcana"), preview.unmet)
+    }
+
     @Test fun groupedRequirementsPreserveAlternativeAndCombinedRoutes() {
         val access = Prerequisite.AnyOf(listOf(Prerequisite.ClassPowerSource("ARCANE"),
             Prerequisite.AllOf(listOf(Prerequisite.Entry("class.druid"), Prerequisite.Proficiency(Skill.NATURE)))))

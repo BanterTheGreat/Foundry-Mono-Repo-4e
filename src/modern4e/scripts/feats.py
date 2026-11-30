@@ -9,6 +9,8 @@ import unicodedata
 CONTENT = Path(__file__).resolve().parents[1] / "content"
 ABILITIES = "STRENGTH CONSTITUTION DEXTERITY INTELLIGENCE WISDOM CHARISMA".split()
 CURRENT_SKILLS = "ATHLETICS ACROBATICS ENDURANCE STEALTH FINESSE ARCANA OCCULTISM CRAFTING MEDICINE NATURE CULTURE RELIGION INSIGHT STREETWISE DECEPTION COMMAND".split()
+# Ranks a proficiency condition may author above its Trained default.
+ADVANCED_RANKS = "EXPERT ADEPT MASTER".split()
 # Retired by the 2.0 list; content that has not been adapted yet may still name these.
 RETIRED_SKILLS = "THIEVERY SOCIETY BLUFF INTIMIDATE PERCEPTION DIPLOMACY".split()
 SKILLS = CURRENT_SKILLS + RETIRED_SKILLS
@@ -74,7 +76,7 @@ def validate_condition(node, references, feat_ids, where, depth=0):
         "unresolved": ["text", "reason"],
     }
     require(isinstance(kind, str) and kind in variants, where, f"unknown condition type {kind}")
-    fields(node, ["type"] + variants[kind], [], where)
+    fields(node, ["type"] + variants[kind], ["rank"] if kind == "proficiency" else [], where)
     if kind in ("allOf", "anyOf"):
         require(isinstance(node["conditions"], list) and len(node["conditions"]) >= 2, where, "groups need at least two conditions")
         require(len({json.dumps(n, sort_keys=True) for n in node["conditions"]}) == len(node["conditions"]), where, "duplicate conditions")
@@ -87,6 +89,7 @@ def validate_condition(node, references, feat_ids, where, depth=0):
             require(node["ability"] in ABILITIES, where, "unknown ability")
     elif kind == "proficiency":
         require(node["skill"] in SKILLS, where, "unknown Modern 4e skill")
+        require("rank" not in node or node["rank"] in ADVANCED_RANKS, where, "rank must be above Trained; omit it for Trained")
     elif kind == "equipmentProficiency":
         require(node["equipment"] in EQUIPMENT, where, "unknown equipment proficiency")
     elif kind == "entry":
@@ -125,7 +128,8 @@ def condition_text(node, references, feat_titles, nested=False):
     if kind == "abilityPoints":
         return f"{node['minimum']} {node['ability'].title()}"
     if kind == "proficiency":
-        return node["skill"].title()
+        rank = node["rank"].title() + " " if "rank" in node else ""
+        return rank + node["skill"].title()
     if kind == "equipmentProficiency":
         return "Proficiency with " + EQUIPMENT_NAMES[node["equipment"]]
     if kind == "entry":

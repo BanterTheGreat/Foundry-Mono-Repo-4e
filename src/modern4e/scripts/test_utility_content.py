@@ -48,7 +48,7 @@ class UtilityContentTest(unittest.TestCase):
                 self.assertEqual(digest, goldens[eid])
 
     def test_complete_sections_withheld_entries_and_variant_identity(self):
-        self.assertEqual(len(self.entries), 1046)
+        self.assertEqual(len(self.entries), 1045)
         order = json.loads((BOOK / "scripts/fixtures/utilities/section-order-sha256.json").read_text())
         self.assertEqual({section["id"]: hashlib.sha256(json.dumps(section["powerIds"]).encode()).hexdigest() for section in self.catalog["sections"]}, order)
         sections = {s["id"]: s for s in self.catalog["sections"]}
@@ -56,7 +56,7 @@ class UtilityContentTest(unittest.TestCase):
         self.assertTrue(all(s["availability"] == "AVAILABLE" for s in sections.values()))
         self.assertEqual(len(sections["skill"]["powerIds"]), 41)
         self.assertEqual(sum(len(sections[s]["powerIds"]) for s in ("arcane", "martial", "divine", "primal")), 113)
-        self.assertEqual(sum(len(s["powerIds"]) for s in sections.values() if s["kind"] == "CLASS" and s["availability"] == "AVAILABLE"), 826)
+        self.assertEqual(sum(len(s["powerIds"]) for s in sections.values() if s["kind"] == "CLASS" and s["availability"] == "AVAILABLE"), 825)
         variants = [p for p in self.entries.values() if p["source"]["entryId"] == "power4938"]
         self.assertEqual(len(variants), 2)
         self.assertNotEqual(variants[0]["id"], variants[1]["id"])
@@ -67,7 +67,7 @@ class UtilityContentTest(unittest.TestCase):
         self.assertEqual([p["level"] for p in cleric], sorted(p["level"] for p in cleric))
         self.assertIn("modern4e.power.utility-class-deferred-power7643", sections["class-artificer"]["powerIds"])
         self.assertTrue(all(len(p["coverage"]["limitations"]) == 1 for i, p in self.entries.items() if "class-deferred" in i))
-        removed = {"Prescient Knowledge", "Wolf Trip", "Eldritch Tactics", "Circle of Battle", "Project Vitality", "Verdant Surge"}
+        removed = {"Prescient Knowledge", "Wolf Trip", "Eldritch Tactics", "Circle of Battle", "Project Vitality", "Verdant Surge", "Double Take"}
         self.assertFalse(removed & {p["title"] for p in self.entries.values()})
 
     def test_skill_prerequisites_pick_types_and_unresolved_requirements(self):
@@ -105,11 +105,39 @@ class UtilityContentTest(unittest.TestCase):
                     self.assertIn(skill, skills)
                     self.assertEqual(level, f"Level {power['level']}")
                     rank = {2: "Trained", 6: "Expert", 10: "Expert"}[power["level"]]
+                    # The data the builder reads names the same skill and rank as the printed card.
+                    expected = {"type": "proficiency", "skill": skill.upper()}
+                    if rank != "Trained":
+                        expected["rank"] = rank.upper()
+                    self.assertEqual([expected], [node for node in power["prerequisites"]["conditions"] if node["type"] == "proficiency"])
                     for activation in power["activations"]:
                         self.assertIn(
                             ["Prerequisite", f"You must be at least {rank} in {skill}."],
                             rows(activation["blocks"]),
                         )
+
+    def test_minimum_skill_rank_follows_power_level(self):
+        expected = {1: "TRAINED", 3: "TRAINED", 4: "EXPERT", 10: "EXPERT", 11: "ADEPT", 20: "ADEPT", 21: "MASTER", 30: "MASTER"}
+        self.assertEqual(expected, {level: content.minimum_rank(level) for level in expected})
+
+    def test_general_cards_with_a_low_rank_or_retired_skill_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "content"
+            shutil.copytree(content.CONTENT, root, ignore=shutil.ignore_patterns("compendium"))
+            path = root / "skill-utilities.json"
+            original = json.loads(path.read_text(encoding="utf-8"))
+            index = next(i for i, power in enumerate(original["powers"]) if power["level"] == 6)
+            for change, message in ((lambda node: node.pop("rank"), "below the minimum"),
+                                    (lambda node: node.update(rank="TRAINED"), "above Trained"),
+                                    (lambda node: node.update(rank="NOVICE"), "above Trained"),
+                                    (lambda node: node.update(skill="DIPLOMACY"), "current skill")):
+                with self.subTest(message=message):
+                    data = copy.deepcopy(original)
+                    conditions = data["powers"][index]["prerequisites"]["conditions"]
+                    change(next(node for node in conditions if node["type"] == "proficiency"))
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        content.load(root)
 
     def test_invalid_inventory_and_power_data_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

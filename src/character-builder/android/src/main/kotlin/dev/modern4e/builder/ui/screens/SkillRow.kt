@@ -19,8 +19,8 @@ import dev.modern4e.builder.*
 import dev.modern4e.builder.ui.theme.*
 
 /**
- * The list behind the class, free and theme skill tiles. The free skills have several picks, so a header above the
- * scrolling list counts the ones left.
+ * The list behind the class, free and theme skill tiles and other skill choices. For the three tiles, a header above
+ * the scrolling list counts the picks left.
  *
  * @param slots the slots this list fills.
  * @param free whether these are the free skills, which offer the whole catalog.
@@ -34,9 +34,7 @@ internal fun SkillPickList(state: BuilderState, level: Int, slots: List<ChoiceSl
     val granted = offer?.skillRank ?: SkillRank.TRAINED
     var picks by remember { mutableStateOf(savedSkillPicks(state.document, slots, offered)) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (free) {
-            PickTallyHeader(freeSkillTally(picks.size))
-        }
+        skillPickTally(slots, picks.size)?.let { PickTallyHeader(it) }
         Column(Modifier.weight(1f).fillMaxWidth().folioScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (offered.isEmpty()) {

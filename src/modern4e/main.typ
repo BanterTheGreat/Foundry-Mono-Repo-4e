@@ -13,7 +13,6 @@
 #import "glossary/utility.typ";
 #import "glossary/creation_&_advancement.typ" as creationAndAdvancement;
 #import "glossary/skills.typ" as skills;
-#import "glossary/background_utilities.typ" as backgroundUtilities;
 #import "glossary/negotiation.typ" as negotiation;
 #import "glossary/rituals.typ" as rituals;
 #import "glossary/balance_changes.typ" as balanceChanges;
@@ -123,7 +122,6 @@
     ..if config.isZeitgeistBuild { (zeitgeistPaths.zeitgeistPathsPage(),) } else { () },
     feats.featsPage(),
     utility.utilityPage(),
-    backgroundUtilities.backgroundUtilitiesPage(),
     rituals.ritualsPage(),
     skills.skillsPage(),
     negotiation.negotiationPage(),

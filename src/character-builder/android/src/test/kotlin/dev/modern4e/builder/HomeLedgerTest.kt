@@ -20,6 +20,13 @@ class HomeLedgerTest {
     }
 
     @Test
+    fun anUnreadLibraryDoesNotClaimThereAreNoCharacters() {
+        val rows = emptyList<CharacterSummary>().homeRows(read = false)
+        assertEquals(listOf(HomeAction.Characters), rows.map { it.action })
+        assertEquals("Couldn't load", rows.single().detail)
+    }
+
+    @Test
     fun continueOpensTheMostRecentlySavedCharacter() {
         val rows = listOf(sera, mara).homeRows()
         val cont = rows.first()

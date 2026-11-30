@@ -167,11 +167,23 @@ class SkillChoicesTest {
     }
 
     @Test fun theFreeSkillHeaderCountsTheDraftPicksLeft() {
-        val empty = freeSkillTally(0)
-        assertEquals("Free skills", empty.title)
-        assertEquals("Choose 3 to start Trained", empty.subtitle)
-        assertEquals(listOf(3, 2, 1, 0), (0..3).map { freeSkillTally(it).left })
-        assertEquals("Free skills, 2 of 3 left", freeSkillTally(1).description)
+        fun header(picked: Int) = skillPickTally(freeSkillSlots, picked)!!
+        assertEquals(PickTally("Free skills", "Choose 3 to start Trained", total = 3, used = 0), header(0))
+        assertEquals(listOf(3, 2, 1, 0), (0..3).map { header(it).left })
+        assertEquals("Free skills, 2 of 3 left", header(1).description)
+    }
+
+    @Test fun theClassAndThemeSkillHeadersCountTheirSinglePick() {
+        val classSlot = ChoiceSlotId("fighter", ModernCreation.CLASS_SKILL_CHOICE, 0)
+        val themeSlot = ChoiceSlotId("docker", ModernCreation.THEME_SKILL_CHOICE, 0)
+
+        assertEquals(PickTally("Class skill", "Choose 1 to start Trained", total = 1, used = 0),
+            skillPickTally(listOf(classSlot), 0))
+        assertEquals(PickTally("Theme skill", "Choose 1 to start at Novice", total = 1, used = 1),
+            skillPickTally(listOf(themeSlot), 1))
+        assertEquals("Theme skill, 0 of 1 left", skillPickTally(listOf(themeSlot), 1)!!.description)
+        // Other skill choices, such as a feat's added training, keep a plain list.
+        assertNull(skillPickTally(listOf(ChoiceSlotId("feat", "modern4e.choice.skill-training.skills", 0)), 0))
     }
 
     @Test fun pickerDraftsDropUnofferedSavedPicksAndRespectTheSlotCount() {

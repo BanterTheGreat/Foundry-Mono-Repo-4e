@@ -8,7 +8,7 @@ The chosen list has 16 skills. It adds Occultism and Streetwise and renames Soci
 
 ### Physical
 
-| Skill | What it?s for |
+| Skill | What it’s for |
 | --- | --- |
 | Athletics | Climb, jump, swim, or vault over obstacles. |
 | Acrobatics | Keep your balance, tumble, or slip free of a restraint. |
@@ -16,29 +16,29 @@ The chosen list has 16 skills. It adds Occultism and Streetwise and renames Soci
 
 ### Intrigue
 
-| Skill | What it?s for |
+| Skill | What it’s for |
 | --- | --- |
 | Stealth | Move quietly, stay out of sight, or spot someone who is trying to avoid detection. |
 | Finesse | Pick locks, pick pockets, or use careful hand movements to disable traps. |
 
 ### Expertise
 
-| Skill | What it?s for |
+| Skill | What it’s for |
 | --- | --- |
 | Arcana | Recognize arcane magic and work out how spells, wards, and enchanted devices function. |
 | Occultism | Interpret omens, curses, possessions, and hauntings. Use it to understand why a spirit is bound to a place or to contact it through a rite. |
 | Crafting | Make, repair, or examine objects, structures, and mechanisms. Use it to work out how something was built or spot signs of a hidden mechanism. |
 | Medicine | Treat injuries, identify illnesses, and recognize physical traces like blood or signs of a wound. |
 | Nature | Read terrain and weather, follow tracks, or recognize plants and animals. This includes reading natural features and hazards underground. |
-| Culture | Know the history, customs, laws, and institutions of peoples and nations. Use it to recall a foreign capital, recognize a regiment?s badge, or understand the rules of a royal court. |
+| Culture | Know the history, customs, laws, and institutions of peoples and nations. Use it to recall a foreign capital, recognize a regiment’s badge, or understand the rules of a royal court. |
 | Religion | Recognize gods, religious symbols, rites, and beliefs. Use it to identify undead, recall their traits, or determine which funerary rite might lay them to rest. |
 
 ### Social
 
-| Skill | What it?s for |
+| Skill | What it’s for |
 | --- | --- |
 | Insight | Read someone’s emotions or intentions from what they say and do. Use it to pick up on hesitation, discomfort, or where their attention keeps going. |
-| Streetwise | Find people and information through informal local networks. Use it to work out where to ask or whom to approach, even in a settlement you?ve just arrived in. |
+| Streetwise | Find people and information through informal local networks. Use it to work out where to ask or whom to approach, even in a settlement you’ve just arrived in. |
 | Deception | Get someone to act on a false belief through a lie, a cover story, or a misleading impression. |
 | Command | Get someone to act right away through authority, resolve, or a credible threat. Use it to direct people in a crisis, rally them, or demand immediate compliance. |
 
