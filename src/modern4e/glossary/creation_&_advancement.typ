@@ -20,7 +20,7 @@
       align: left,
       fill: theme.defaultTableStyleWithFirstColumnHeaders(),
       inset: 5pt,
-      [*Level*], [*Ability Increases*], [*Powers and Features*], [*Feats*], [*Total Powers (A/E/D/U)*],
+      [*Level*], [*Ability Boosts*], [*Powers and Features*], [*Feats*], [*Total Powers (A/E/D/U)*],
       ..creation.tableCells(),
     )
   ]

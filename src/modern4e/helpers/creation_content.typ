@@ -11,10 +11,15 @@
   let cells = ()
   for row in rules.levels {
     let features = row.events.map(eventText)
-    let increases = if row.level != 1 {
-      revised.abilityIncrease(row.level)
-    } else {
+    let increases = if row.abilityIncrease.type == "CLASS" {
       "See class"
+    } else if row.abilityIncrease.type == "CHOOSE" {
+      "Boost " + str(row.abilityIncrease.amount) + " different abilities"
+    } else if row.abilityIncrease.type == "ALL" {
+      "Boost all six abilities"
+    } else { "—" }
+    if row.level > 1 and row.playerAttackBonus > rules.levels.at(row.level - 2).playerAttackBonus {
+      features.push("player attack bonus +" + str(row.playerAttackBonus) + " total")
     }
     if str(row.level) in revised.skillIncreases {
       let points = revised.skillIncreases.at(str(row.level))

@@ -45,7 +45,7 @@
 
       == Intrinsic bonuses
       #theme.quoteBox(["What, another magic item? Add it to the pile"])
-      By default, add only *+TIER to attack rolls, Fortitude, Reflex, and Will* (+1/+2/+3 by tier). This is the baseline bonus above; apply it only once.
+      By default, add *+TIER to attack rolls, Fortitude, Reflex, and Will* (+1/+2/+3 by tier). Apply this baseline bonus once. With either progression, player characters also add +1 to attack rolls from level 8, increasing to +2 at level 21.
 
       *Items still provide their normal bonuses* to attack, damage, AC, defenses, and critical-hit damage.
 

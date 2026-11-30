@@ -4,7 +4,7 @@ Character Builder 2.0 Skill Points: from `src/character-builder`, run `.\gradlew
 
 Modern 4e utility cards: run `python -X utf8 -m unittest discover -s src/modern4e/scripts -p test_utility_content.py`. The suite checks that each general card's printed skill and rank match its data, rejects retired skills and ranks below the level's minimum, and validates the shared utility catalog. For the Character Builder's rank checks, also run `python -X utf8 -m unittest discover -s src/character-builder/content -p test_utility_runtime.py` and, from `src/character-builder`, `.gradlew.bat :shared:jvmTest :shared:jsNodeTest :android:testDebugUnitTest`; `SkillAdvancementTest` covers rank at the selection level and `PowerRequirementsTest` the picker wording.
 
-Modern 4e rules PDF: run `npm run typst:compile` for the development PDF or `npm run typst:release` for the versioned PDF. With Typst 0.15 or newer on PATH (or set `TYPST_BIN`), run `node --test scripts/test/modern4e-rules.test.mjs` to verify which chapters appear, the ability and Skill Point milestones, the armor table, and the sample DCs.
+Modern 4e rules PDF: run `npm run typst:compile` for the development PDF or `npm run typst:release` for the versioned PDF. With Typst 0.15 or newer on PATH (or set `TYPST_BIN`), run `node --test scripts/test/modern4e-rules.test.mjs` to verify which chapters appear, the ability boost and player attack milestones, Skill Points, the armor table, and all 30 skill DCs.
 
 Power card keywords: from `src/character-builder`, run `.\gradlew.bat :android:testDebugUnitTest --tests "dev.modern4e.builder.PowerBlockTest"`. `PowerBlockTest` checks that keywords show for header-style descriptions, multi-activation powers and powers with no keywords.
 

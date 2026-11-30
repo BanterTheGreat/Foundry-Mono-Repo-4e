@@ -23,13 +23,62 @@ class CreationContentTest(unittest.TestCase):
                          ['ancestry', 'class', 'equipment', 'skills', 'theme', 'feat'])
         self.assertEqual(rules['steps'][3]['title'], 'Choose four Trained skills')
         for row, original in zip(rules['levels'], golden['rows']):
-            kind = row['abilityIncrease']['type']
-            ability = {'CLASS': 'See class', 'NONE': '\u2014', 'MAIN': '+1 to main', 'NON_MAIN': '+1 to non-main', 'ALL': '+1 to all'}[kind]
             events = '; '.join(e['target'] if e['operation'] == 'GRANT_FEATURES' else f"{e['operation'].lower()} {e['count']} {e['target']}" for e in row['events'])
-            self.assertEqual(ability, original['ability'])
             self.assertEqual(events, original['features'].rstrip(';'))
             self.assertEqual(row['featTotal'], original['feats'])
             self.assertEqual('/'.join(str(row['powerTotals'][k]) for k in ['atWill', 'encounter', 'daily', 'utility']), original['totals'])
+
+    def test_boost_and_attack_milestones(self):
+        rows = content.validate(self.rules)['levels']
+        for row in rows:
+            level = row['level']
+            with self.subTest(level=level):
+                kind, count = ('NONE', 0)
+                if level == 1:
+                    kind, count = ('CLASS', 0)
+                elif level in (8, 14, 28):
+                    kind, count = ('CHOOSE', 3)
+                elif level == 21:
+                    kind, count = ('ALL', 6)
+                self.assertEqual(row['abilityIncrease'], {'type': kind, 'amount': count})
+                self.assertEqual(row['playerAttackBonus'], int(level >= 8) + int(level >= 21))
+
+    def check_boost_progression(self, choices, expected):
+        rules = content.validate(self.rules)
+        boost = rules['abilityBoostRules']
+        scores = [4, 3, 2, 1, 0, -1]
+        banked = [0] * len(scores)
+        for row in rules['levels']:
+            level = row['level']
+            grant = row['abilityIncrease']
+            if grant['type'] in ('ALL', 'CHOOSE'):
+                picks = range(len(scores)) if grant['type'] == 'ALL' else choices[level]
+                self.assertEqual(len(set(picks)), grant['amount'])
+                for index in picks:
+                    if scores[index] >= boost['threshold']:
+                        banked[index] += 1
+                        if banked[index] < boost['boostsPerIncreaseAtThreshold']:
+                            continue
+                        banked[index] = 0
+                    scores[index] += 1
+            if level in expected:
+                saved = [i for i, count in enumerate(banked) if count]
+                self.assertEqual((scores, saved), expected[level], f'Level {level}')
+
+    def test_worked_example_and_level_21_pairs(self):
+        self.check_boost_progression(dict.fromkeys((8, 14, 28), (0, 1, 2)), {
+            8: ([4, 4, 3, 1, 0, -1], [0]),
+            14: ([5, 4, 4, 1, 0, -1], [1]),
+            21: ([5, 5, 4, 2, 1, 0], [0, 2]),
+            28: ([6, 5, 5, 2, 1, 0], [1]),
+            30: ([6, 5, 5, 2, 1, 0], [1]),
+        })
+
+    def test_banked_boost_survives_skipped_milestone(self):
+        self.check_boost_progression({8: (0, 1, 2), 14: (1, 2, 3), 28: (0, 1, 2)}, {
+            14: ([4, 4, 4, 2, 0, -1], [0, 1]),
+            21: ([5, 5, 4, 3, 1, 0], [2]),
+        })
 
     def test_replacements_provisional_levels_and_optional_choices(self):
         rules = content.validate(self.rules)
@@ -46,6 +95,9 @@ class CreationContentTest(unittest.TestCase):
             lambda d: d.update(unexpected=True),
             lambda d: d.update(schemaVersion=True),
             lambda d: d['levels'].pop(),
+            lambda d: d['abilityBoostRules'].update(threshold=True),
+            lambda d: d['levels'][7]['abilityIncrease'].update(amount=2),
+            lambda d: d['levels'][20].update(playerAttackBonus=False),
             lambda d: d['levels'].reverse(),
             lambda d: d['levels'][10].update(status='AUTHORED'),
             lambda d: d['levels'][1].update(featTotal=99),

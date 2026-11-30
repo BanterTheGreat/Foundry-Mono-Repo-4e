@@ -1,6 +1,6 @@
 # Creation and advancement authoring
 
-`standard.json` supplies the seven creation steps, their original prose, structured
+`standard.json` supplies the six creation steps, their original prose, structured
 starting equipment/free-skill/feat rules, universal ability allocation, ritual
 acquisition and the complete printed level 1–30 progression table. Typst owns
 layout in `glossary/creation_&_advancement.typ` and `helpers/creation_content.typ`.
@@ -22,6 +22,15 @@ the events. They describe the standard progression, before class overrides.
 choice IDs remain the targets for class selection modifiers, and validation checks
 that its initial counts agree. Do not apply both descriptions as separate grants.
 
+Each level's `abilityIncrease.amount` counts how many different abilities receive
+one boost. `CLASS` uses the starting allocation. `NONE` grants no boosts.
+`CHOOSE` grants three picks at levels 8, 14 and 28. `ALL` grants all six at 21.
+Resolve each boost in level order. Below `abilityBoostRules.threshold`, add 1.
+At or above it, bank boosts on that ability until you have
+`boostsPerIncreaseAtThreshold`, then spend them to add 1. The same rule applies
+to automatic boosts. Each row's `playerAttackBonus` is the total extra bonus
+to player attack rolls at that level. Add it once alongside the tier bonus.
+
 Levels 11–30 remain `PROVISIONAL`, matching the original source warning. The
 level-17 encounter power retains an unresolved attack/utility kind. Generic utility
 events do not invent separate combat/non-combat counts or usage frequencies. The
@@ -39,7 +48,7 @@ npm run typst:compile
 
 For deterministic authoring export, pass `--output` with a path outside the
 rulebook tree; add `--check` to detect stale bytes. The exported kind is
-`modern4e.creation-authoring`, schema version 1, not a builder runtime package.
+`modern4e.creation-authoring`, schema version 2, not a builder runtime package.
 Tests compare all original steps and table rows with the source golden, check
 invalid records and boundaries, export/check behavior and actual Typst output
 when `typst` or `TYPST_BIN` is available. Visually inspect creation, advancement,

@@ -12,6 +12,7 @@
 // #import "glossary/bonds.typ" as bonds;
 #import "glossary/utility.typ";
 #import "glossary/creation_&_advancement.typ" as creationAndAdvancement;
+#import "glossary/ability_score_boosts.typ" as abilityBoosts;
 #import "glossary/skills.typ" as skills;
 #import "glossary/negotiation.typ" as negotiation;
 #import "glossary/rituals.typ" as rituals;
@@ -124,6 +125,7 @@
     utility.utilityPage(),
     rituals.ritualsPage(),
     skills.skillsPage(),
+    abilityBoosts.abilityBoostsPage(),
     negotiation.negotiationPage(),
     balanceChanges.balanceChangesPage(),
     rules.rulesPage(),

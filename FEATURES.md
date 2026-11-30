@@ -325,7 +325,7 @@ All 13 ancestry definitions, traits and powers are authored in shared JSON and r
 
 | Feature | Description | Access |
 | --- | --- | --- |
-| Character creation and advancement | in a centralized rulebook. | Players & GM |
+| Ability Score Boosts | Boost three different abilities at levels 8, 14, and 28, and all six at level 21. Below +4, one boost raises an ability by 1. From +4 onward, bank the first boost until that ability receives its next one. Player characters also gain +1 to attack rolls at levels 8 and 21, on top of their tier bonus. | Players & GM |
 | 12 active ancestries | and **19 classes**, grouped by combat role. | Players & GM |
 | Modern 4e 2.0 rules | The advancement table shows when characters gain ability points and extra AC. Equipment covers capped light-armor ability points and revised Fortitude, Reflex, and Will. Skills & Checks covers skill ranks, checks by approach, and five difficulties through level 30. | Players & GM |
 | 2.0 skill list | A 16-skill list grouped by what each skill covers. Arcana covers arcane spells, wards, and enchanted devices. Occultism covers omens, curses, possessions, and hauntings. Religion covers undead lore and religious rites. Athletics covers climbing, jumping, swimming, and vaulting. The check's approach determines the ability. Culture covers history, customs, laws, and institutions. Streetwise covers finding people and information through informal local networks. | Players & GM |

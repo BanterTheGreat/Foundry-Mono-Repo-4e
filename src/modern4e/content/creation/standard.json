@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "modern4e.creation-and-advancement.standard",
   "title": "Character Creation & Advancement",
   "creationIntroduction": "Follow these steps to create your character.",
@@ -136,7 +136,8 @@
         "encounter": 1,
         "daily": 2,
         "utility": 0
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 2,
@@ -172,7 +173,8 @@
         "encounter": 1,
         "daily": 2,
         "utility": 1
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 3,
@@ -200,14 +202,15 @@
         "encounter": 2,
         "daily": 2,
         "utility": 1
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 4,
       "status": "AUTHORED",
       "abilityIncrease": {
-        "type": "NON_MAIN",
-        "amount": 1
+        "type": "NONE",
+        "amount": 0
       },
       "events": [
         {
@@ -225,7 +228,8 @@
         "encounter": 2,
         "daily": 2,
         "utility": 1
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 5,
@@ -253,7 +257,8 @@
         "encounter": 2,
         "daily": 3,
         "utility": 1
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 6,
@@ -289,7 +294,8 @@
         "encounter": 2,
         "daily": 3,
         "utility": 2
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 7,
@@ -317,14 +323,15 @@
         "encounter": 3,
         "daily": 3,
         "utility": 2
-      }
+      },
+      "playerAttackBonus": 0
     },
     {
       "level": 8,
       "status": "AUTHORED",
       "abilityIncrease": {
-        "type": "MAIN",
-        "amount": 1
+        "type": "CHOOSE",
+        "amount": 3
       },
       "events": [
         {
@@ -342,7 +349,8 @@
         "encounter": 3,
         "daily": 3,
         "utility": 2
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 9,
@@ -370,7 +378,8 @@
         "encounter": 3,
         "daily": 3,
         "utility": 2
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 10,
@@ -406,7 +415,8 @@
         "encounter": 3,
         "daily": 3,
         "utility": 3
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 11,
@@ -449,14 +459,15 @@
         "encounter": 4,
         "daily": 3,
         "utility": 3
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 12,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "NON_MAIN",
-        "amount": 1
+        "type": "NONE",
+        "amount": 0
       },
       "events": [
         {
@@ -485,7 +496,8 @@
         "encounter": 4,
         "daily": 3,
         "utility": 4
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 13,
@@ -513,14 +525,15 @@
         "encounter": 5,
         "daily": 3,
         "utility": 4
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 14,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "NONE",
-        "amount": 0
+        "type": "CHOOSE",
+        "amount": 3
       },
       "events": [
         {
@@ -538,7 +551,8 @@
         "encounter": 5,
         "daily": 3,
         "utility": 4
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 15,
@@ -566,14 +580,15 @@
         "encounter": 5,
         "daily": 3,
         "utility": 4
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 16,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "ALL",
-        "amount": 1
+        "type": "NONE",
+        "amount": 0
       },
       "events": [
         {
@@ -598,7 +613,8 @@
         "encounter": 5,
         "daily": 3,
         "utility": 4
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 17,
@@ -645,7 +661,8 @@
         "encounter": 6,
         "daily": 3,
         "utility": 5
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 18,
@@ -670,7 +687,8 @@
         "encounter": 6,
         "daily": 3,
         "utility": 5
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 19,
@@ -698,14 +716,15 @@
         "encounter": 6,
         "daily": 3,
         "utility": 5
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 20,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "MAIN",
-        "amount": 1
+        "type": "NONE",
+        "amount": 0
       },
       "events": [
         {
@@ -734,14 +753,15 @@
         "encounter": 6,
         "daily": 4,
         "utility": 5
-      }
+      },
+      "playerAttackBonus": 1
     },
     {
       "level": 21,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "NONE",
-        "amount": 0
+        "type": "ALL",
+        "amount": 6
       },
       "events": [
         {
@@ -766,7 +786,8 @@
         "encounter": 6,
         "daily": 4,
         "utility": 5
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 22,
@@ -802,7 +823,8 @@
         "encounter": 6,
         "daily": 4,
         "utility": 6
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 23,
@@ -830,14 +852,15 @@
         "encounter": 6,
         "daily": 4,
         "utility": 6
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 24,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "NON_MAIN",
-        "amount": 1
+        "type": "NONE",
+        "amount": 0
       },
       "events": [
         {
@@ -862,7 +885,8 @@
         "encounter": 6,
         "daily": 4,
         "utility": 6
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 25,
@@ -890,7 +914,8 @@
         "encounter": 6,
         "daily": 4,
         "utility": 6
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 26,
@@ -926,7 +951,8 @@
         "encounter": 6,
         "daily": 4,
         "utility": 7
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 27,
@@ -954,14 +980,15 @@
         "encounter": 7,
         "daily": 4,
         "utility": 7
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 28,
       "status": "PROVISIONAL",
       "abilityIncrease": {
-        "type": "MAIN",
-        "amount": 1
+        "type": "CHOOSE",
+        "amount": 3
       },
       "events": [
         {
@@ -979,7 +1006,8 @@
         "encounter": 7,
         "daily": 4,
         "utility": 7
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 29,
@@ -1007,7 +1035,8 @@
         "encounter": 7,
         "daily": 4,
         "utility": 7
-      }
+      },
+      "playerAttackBonus": 2
     },
     {
       "level": 30,
@@ -1039,7 +1068,8 @@
         "encounter": 7,
         "daily": 4,
         "utility": 7
-      }
+      },
+      "playerAttackBonus": 2
     }
   ],
   "initialPowerChoices": "modern4e.advancement.standard",
@@ -1067,5 +1097,9 @@
       "DIVINE"
     ],
     "description": "At level 2 and every other even level after, you may gain a ritual. This ritual has to be of your level or lower."
+  },
+  "abilityBoostRules": {
+    "threshold": 4,
+    "boostsPerIncreaseAtThreshold": 2
   }
 }

@@ -34,8 +34,8 @@ def read(path):
 
 def validate(data, initial=None):
     """Reject missing levels, malformed events, false coverage and broken totals."""
-    fields(data, 'schemaVersion id title creationIntroduction steps creationRules advancementTitle advancementIntroduction coverage levels initialPowerChoices abilityAllocation techniqueAcquisition')
-    require(type(data['schemaVersion']) is int and data['schemaVersion'] == 1, 'Unsupported schema')
+    fields(data, 'schemaVersion id title creationIntroduction steps creationRules advancementTitle advancementIntroduction coverage levels initialPowerChoices abilityAllocation abilityBoostRules techniqueAcquisition')
+    require(type(data['schemaVersion']) is int and data['schemaVersion'] == 2, 'Unsupported schema')
     require(data['id'] == 'modern4e.creation-and-advancement.standard', 'Invalid identity')
     for key in ['title', 'creationIntroduction', 'advancementTitle', 'advancementIntroduction']:
         require(isinstance(data[key], str) and bool(data[key].strip()), 'Empty text: ' + key)
@@ -71,6 +71,11 @@ def validate(data, initial=None):
     tradeoff = allocation['tradeoff']
     fields(tradeoff, 'maximumPairs loweredValue increase raisedMaximum')
     require(tradeoff == {'maximumPairs': 1, 'loweredValue': -1, 'increase': 1, 'raisedMaximum': allocation['nonMainMaximum'] + 1}, 'Unsupported paired tradeoff')
+    boosts = data['abilityBoostRules']
+    fields(boosts, 'threshold boostsPerIncreaseAtThreshold')
+    for key in boosts:
+        integer(boosts[key], 1)
+    require(boosts == {'threshold': 4, 'boostsPerIncreaseAtThreshold': 2}, 'Invalid ability boost rules')
     technique = data['techniqueAcquisition']
     fields(technique, 'firstLevel everyLevels count optional maximumEntryLevel requiresMatchingPowerSource description')
     for key in ['firstLevel', 'everyLevels', 'count']:
@@ -82,14 +87,23 @@ def validate(data, initial=None):
     previous_feats = 0
     previous_powers = dict.fromkeys(['atWill', 'encounter', 'daily', 'utility'], 0)
     for row in data['levels']:
-        fields(row, 'level status abilityIncrease events featTotal powerTotals')
+        fields(row, 'level status abilityIncrease playerAttackBonus events featTotal powerTotals')
         integer(row['level'], 1)
         require(row['status'] == ('AUTHORED' if row['level'] <= 10 else 'PROVISIONAL'), 'Invalid level coverage')
         ability = row['abilityIncrease']
         fields(ability, 'type amount')
-        require(ability['type'] in ['CLASS', 'NONE', 'NON_MAIN', 'MAIN', 'ALL'], 'Unknown ability increase')
+        level = row['level']
+        expected = ('NONE', 0)
+        if level == 1:
+            expected = ('CLASS', 0)
+        elif level in (8, 14, 28):
+            expected = ('CHOOSE', 3)
+        elif level == 21:
+            expected = ('ALL', 6)
         integer(ability['amount'])
-        require(ability['amount'] == (1 if ability['type'] in ['NON_MAIN', 'MAIN', 'ALL'] else 0), 'Invalid increase amount')
+        require((ability['type'], ability['amount']) == expected, 'Invalid ability boost milestone')
+        integer(row['playerAttackBonus'])
+        require(row['playerAttackBonus'] == int(level >= 8) + int(level >= 21), 'Invalid player attack bonus')
         fields(row['powerTotals'], 'atWill encounter daily utility')
         calculated = previous_powers.copy()
         feat_gains = 0
@@ -142,7 +156,7 @@ def validate(data, initial=None):
 
 
 def catalog():
-    return {'schemaVersion': 1, 'kind': 'modern4e.creation-authoring', 'rules': validate(read(SOURCE))}
+    return {'schemaVersion': 2, 'kind': 'modern4e.creation-authoring', 'rules': validate(read(SOURCE))}
 
 
 def main():
