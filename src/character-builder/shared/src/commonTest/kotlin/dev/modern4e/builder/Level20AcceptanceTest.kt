@@ -101,10 +101,11 @@ class Level20AcceptanceTest {
         val nineteen = fixture.pathCharacter(19)
         val twenty = fixture.at(20, nineteen.document)
         val twentyOne = fixture.at(21, twenty.document)
-        assertEquals(6, nineteen.strength())
+        assertEquals(5, nineteen.strength())
         assertEquals(nineteen.rules.overviewAbilityTotals, twenty.rules.overviewAbilityTotals)
         for (ability in Ability.entries) {
-            assertEquals(twenty.rules.overviewAbilityTotals.getValue(ability) + 1,
+            // Strength is already above +4, so its level 21 boost is banked.
+            assertEquals(twenty.rules.overviewAbilityTotals.getValue(ability) + if (ability == Ability.STRENGTH) 0 else 1,
                 twentyOne.rules.overviewAbilityTotals.getValue(ability), ability.name)
         }
     }
@@ -117,7 +118,7 @@ class Level20AcceptanceTest {
             AbilityAdvancement(AdvancementRules.abilitySlot(20), mapOf(Ability.WISDOM to 1))))
         assertFalse(ability.applied)
         assertEquals(state.document, ability.state.document)
-        assertEquals(6, state.strength())
+        assertEquals(5, state.strength())
         val daily = state.rules.entries.first { !it.granted && it.definition.entry.mechanics.powerProfile?.usage == "DAILY" }
         val replacement = fixture.operations.apply(state.document,
             BuilderEdit.ReplacePower(20, daily.slot, daily.definition.entry.id, ReplacementKind.PROGRESSION))
@@ -156,7 +157,7 @@ class Level20AcceptanceTest {
         assertEquals("Epic feats, powers and destinies remain unavailable.", unsupported.message)
         // The all-ability increase is automatic, so level 21 opens only its Skill Points.
         assertEquals(listOf(SkillAdvancement.slot(21)), state.rules.choices.filter { it.acquisitionLevel == 21 }.map { it.slot })
-        assertEquals(7, state.strength(), "the level 21 boost raises Strength immediately")
+        assertEquals(5, state.strength(), "the level 21 boost to Strength is banked")
         assertTrue(state.owns(dailyId))
         // Direct creation covers 1..20 and nothing beyond.
         assertFailsWith<IllegalArgumentException> {
@@ -204,13 +205,13 @@ class Level20AcceptanceTest {
         val filled = fixture.operations.apply(twenty.document, BuilderEdit.Entry(20, featSlot, feat.id, "level20-feat"))
             .also { assertTrue(it.applied, it.diagnostics.toString()) }.state
         assertTrue(filled.owns(dailyId))
-        assertEquals(6, filled.strength())
+        assertEquals(5, filled.strength())
 
         val lowered = fixture.at(19, filled.document)
         assertEquals(filled.document.levels, lowered.document.levels, "choices are kept for the way back up")
         assertEquals(feat.id, lowered.document.levels.single { it.level == 20 }.entries.single { it.slot == featSlot }.selection.entryId)
         assertFalse(lowered.owns(dailyId))
-        assertEquals(6, lowered.strength())
+        assertEquals(5, lowered.strength())
         assertTrue(lowered.rules.choices.none { it.slot == featSlot }, "level 20 slot is no longer offered")
         assertTrue(lowered.rules.entries.none { it.slot == featSlot })
         assertFalse(lowered.rules.diagnostics.any { it.slot == featSlot })
@@ -220,7 +221,7 @@ class Level20AcceptanceTest {
         val raised = fixture.at(20, lowered.document)
         assertEquals(filled.document.levels, raised.document.levels)
         assertTrue(raised.owns(dailyId))
-        assertEquals(6, raised.strength())
+        assertEquals(5, raised.strength())
         assertTrue(raised.rules.choices.single { it.slot == featSlot }.filled)
     }
 

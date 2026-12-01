@@ -68,7 +68,8 @@ The builder evaluates the full progression schedule through level 20 and ability
 advancement through level 30. Starting allocation stays separate from earned
 increases. At levels 8, 14 and 28 each decision boosts three distinct abilities, any
 of which may be the main ability; level 21 boosts all six. `AbilityBoosts` replays
-them in order, adding one point for each boost. A record with one or two
+them in order: below +4 a boost adds 1, and from +4 the first boost is banked and the
+next one adds the point. Banked boosts are never saved. A record with one or two
 boosts, such as a pair saved before this rule, still applies but reports
 `engine.missingAdvancement`. Invalid or missing
 earned decisions make dependent totals unavailable. Known previews retain valid

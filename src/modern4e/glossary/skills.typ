@@ -15,7 +15,7 @@
   (auto, 1fr, 1fr, 1fr, 1fr, 1fr),
   ("Level", "Very Easy", "Easy", "Normal", "Hard", "Very Hard"),
   range(start, start + 10).map(level => {
-    let normal = revised.skillNormalDcs.at(level - 1)
+    let normal = revised.normalDcs.at(level - 1)
     (level, ..(-6, -3, 0, 3, 6).map(offset => normal + offset))
   }),
 )
@@ -25,9 +25,7 @@
 
   #columns(2)[
     = Making a check
-    Tell the GM what you want to do and how you plan to do it. If the result is uncertain, the GM chooses the skill that fits the task and the ability that fits your approach. Roll *1d20 + half your level (rounded down) + your skill rank bonus*. Add half your ability points, rounded down, and any other bonuses or penalties that apply. If the ability is at −1, take a −2 penalty instead. If the ability is at −2 or lower, use the full penalty.
-
-    When no skill fits, make an ability check. Roll *1d20 + half your level (rounded down) + your full ability points*, along with any other bonuses or penalties that apply.
+    Tell the GM what you want to do and how you plan to do it. If the result is uncertain, the GM chooses the skill that fits the task and the ability that fits your approach. Roll *1d20 + half your level (rounded down) + your ability points + your skill rank bonus*. Add any other bonuses or penalties that apply. When no skill fits, make an ability check with the same formula and skip the rank bonus.
 
     You might roll Dexterity with Stealth to slip past a lookout, or Wisdom with Stealth to spot a lookout who's hiding. You could use Charisma with Command to give an order, or Strength with Command to back up a threat by bending the bars of a gate.
 
@@ -106,12 +104,11 @@
 
     A natural 1 is a failure. A natural 20 is a critical success, which gives you an extra benefit. Use the die result in either case, regardless of your total.
 
-    Say you’re level 4 and you try to pick a Normal level 4 lock. You add +2 for half your level, +2 for half your Dexterity of +4, and +5 for Expert Finesse. That’s +9 against DC 14. Roll a 5 and you open the lock with a complication. Roll a 14 and it opens without trouble.
+    For example, a level 4 character with Dexterity +4 and Expert Finesse adds 11 to the roll. Picking a Normal level 4 lock has DC 17. A roll of 6 opens it with a consequence. A roll of 15 gives a perfect success.
 
     #colbreak();
 
-    == Skill check DCs
-    For an ability check, add 3 to the listed DC.
+    == Difficulty Classes
 
     #dcTable(1),
 

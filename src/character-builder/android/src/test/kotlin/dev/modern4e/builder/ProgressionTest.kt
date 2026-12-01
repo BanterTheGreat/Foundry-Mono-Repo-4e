@@ -41,7 +41,7 @@ class ProgressionTest {
                 AbilityAdvancement(AdvancementRules.abilitySlot(at), three.associateWith { 1 }))) })
         val scores = AbilityBoosts.scores(points, document.levels, level)
         return BuilderState(document, EngineResult(emptyMap(), emptyList(), emptyList(), emptyMap(), emptyMap(), emptyList(),
-            overviewAbilityTotals = scores))
+            overviewAbilityTotals = scores.mapValues { it.value.points }))
     }
 
     @Test fun boostRowsShowOneCurrentValueAndLetTheMainAbilityBeChosen() {
@@ -50,12 +50,15 @@ class ProgressionTest {
 
         assertEquals(AbilityRole.MAIN, open.getValue(Ability.STRENGTH).role)
         assertTrue(open.getValue(Ability.STRENGTH).enabled)
-        assertEquals(5, open.getValue(Ability.STRENGTH).points)
+        assertEquals(4, open.getValue(Ability.STRENGTH).points)
+        assertEquals(AbilityScore(4, banked = true), open.getValue(Ability.STRENGTH).score)
+        assertTrue(open.getValue(Ability.STRENGTH).showsBank)
+        assertFalse(open.getValue(Ability.WISDOM).showsBank)
 
         val drafted = abilityBoostRows(state, 14, setOf(Ability.STRENGTH, Ability.CONSTITUTION, Ability.WISDOM))
             .associateBy { it.ability }
-        assertEquals(6, drafted.getValue(Ability.STRENGTH).points)
-        assertEquals(5, drafted.getValue(Ability.CONSTITUTION).points)
+        assertEquals(5, drafted.getValue(Ability.STRENGTH).points)
+        assertEquals(AbilityScore(4, banked = true), drafted.getValue(Ability.CONSTITUTION).score)
         assertEquals(4, drafted.getValue(Ability.WISDOM).points)
         // Three picks lock the others, while a chosen row can still be taken back.
         assertFalse(drafted.getValue(Ability.DEXTERITY).enabled)
@@ -68,7 +71,7 @@ class ProgressionTest {
 
         assertEquals(2, rows.getValue(Ability.DEXTERITY).points)
         assertEquals(3, rows.getValue(Ability.CONSTITUTION).points)
-        assertEquals(4, rows.getValue(Ability.STRENGTH).points)
+        assertEquals(AbilityScore(4), rows.getValue(Ability.STRENGTH).score)
     }
 
     @Test fun boostRowsKeepOtherBonusesAndListTheAutomaticMilestone() {
@@ -80,7 +83,7 @@ class ProgressionTest {
 
         assertTrue(rows.all { it.chosen && !it.enabled })
         assertEquals(2, rows.single { it.ability == Ability.CHARISMA }.points)
-        assertEquals(7, rows.single { it.ability == Ability.STRENGTH }.points)
+        assertEquals(5, rows.single { it.ability == Ability.STRENGTH }.points)
     }
 
     @Test fun editingAnEarlierBoostWarnsAboutTheFirstLaterChange() {
@@ -88,7 +91,7 @@ class ProgressionTest {
         val saved = AbilityBoosts.boostedAt(8, document.levels)
 
         assertNull(abilityBoostImpact(document, 8, saved))
-        assertEquals("Saving changes level 14: Strength becomes +5.",
+        assertEquals("Saving changes level 14: Strength becomes +4 with a banked boost.",
             abilityBoostImpact(document, 8, setOf(Ability.CHARISMA, Ability.CONSTITUTION, Ability.WISDOM)))
         // Nothing later is saved or reached yet, so a first pick has nothing to warn about.
         assertNull(abilityBoostImpact(boosted(8).document, 8, saved))

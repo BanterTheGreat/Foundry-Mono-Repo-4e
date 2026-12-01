@@ -125,7 +125,8 @@ text is title case, a verb or short verb phrase ("Save", "Import"), not
 
 - Every text starts on the header's 12 dp inset. Names use 17 sp serif with a small boxed MAIN (filled Accent) or
   SECONDARY (outlined) tag underneath; there is no shaded row for the main ability.
-- A boost row shows one value. A chosen row has the 2 dp Accent border, Wash fill and a tick beside the value, never before the name.
+- A boost row shows one value. From +4 a two-part bank marker sits under it, with the first part filled while a boost
+  is banked. A chosen row has the 2 dp Accent border, Wash fill and a tick beside the value, never before the name.
 - Explanations stay below the list, above the footer.
 
 ## Skill increase matrix

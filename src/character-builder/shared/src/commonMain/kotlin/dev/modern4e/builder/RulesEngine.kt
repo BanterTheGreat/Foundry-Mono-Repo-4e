@@ -1318,17 +1318,18 @@ private class Evaluation(
                     "Choose three different abilities to boost.", AdvancementRules.abilitySlot(level))
             }
         }
+        // Boosts depend on the score they land on, so replay them from the same points the preview starts with.
         val startPoints = Ability.entries.associateWith {
             if (hasAllocation) points.getValue(it) else if (it == defaultMain) 4 else 0
         }
         val boostedScores = AbilityBoosts.scores(startPoints, document.activeLevels, document.level)
         for (ability in Ability.entries) {
-            advancementPoints[ability] = boostedScores.getValue(ability) - startPoints.getValue(ability)
+            advancementPoints[ability] = boostedScores.getValue(ability).points - startPoints.getValue(ability)
         }
         diagnostics += errors.filter { it !in diagnostics }
         for (ability in Ability.entries) {
             val target = ModifierTarget(Statistic.ABILITY_POINTS, ability = ability)
-            val knownPoints = boostedScores.getValue(ability)
+            val knownPoints = boostedScores.getValue(ability).points
             val contributions = modifiers.filter { it.modifier.target == target }
             val knownBase = ContractResult.Available(CalculatedValue(knownPoints,
                 listOf(Contributor("${ability.name} points", knownPoints, allocation.source))))

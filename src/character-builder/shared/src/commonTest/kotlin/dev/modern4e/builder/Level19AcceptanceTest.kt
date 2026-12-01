@@ -53,7 +53,7 @@ class Level19AcceptanceTest {
             BuilderEdit.Advancement(8, AbilityAdvancement(AdvancementRules.abilitySlot(8), mapOf(Ability.STRENGTH to 1, Ability.CONSTITUTION to 1, Ability.WISDOM to 1))),
             BuilderEdit.Advancement(14, AbilityAdvancement(AdvancementRules.abilitySlot(14), mapOf(Ability.STRENGTH to 1, Ability.DEXTERITY to 1, Ability.WISDOM to 1))),
         ))).also { assertTrue(it.applied, it.diagnostics.toString()) }.state
-        assertEquals(6, state.rules.overviewAbilityTotals.getValue(Ability.STRENGTH))
+        assertEquals(5, state.rules.overviewAbilityTotals.getValue(Ability.STRENGTH))
         assertEquals(3, state.rules.overviewAbilityTotals.getValue(Ability.CONSTITUTION))
         assertEquals(3, state.rules.overviewAbilityTotals.getValue(Ability.DEXTERITY))
         assertFalse(state.rules.diagnostics.any { it.code == "engine.progressionUnsupported" })
@@ -94,7 +94,7 @@ class Level19AcceptanceTest {
         val lowered = operations.apply(reopened, BuilderEdit.Level(10)).also { assertTrue(it.applied) }.state
         assertEquals(reopened.levels, lowered.document.levels)
         assertEquals(target.definition.entry.id, lowered.rules.entries.single { it.slot == target.slot }.definition.entry.id)
-        assertEquals(5, lowered.rules.overviewAbilityTotals.getValue(Ability.STRENGTH))
+        assertEquals(4, lowered.rules.overviewAbilityTotals.getValue(Ability.STRENGTH))
         assertEquals(3, lowered.rules.overviewAbilityTotals.getValue(Ability.CONSTITUTION))
     }
 

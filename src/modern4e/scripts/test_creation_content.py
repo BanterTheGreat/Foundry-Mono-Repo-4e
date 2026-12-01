@@ -45,7 +45,9 @@ class CreationContentTest(unittest.TestCase):
 
     def check_boost_progression(self, choices, expected):
         rules = content.validate(self.rules)
+        boost = rules['abilityBoostRules']
         scores = [4, 3, 2, 1, 0, -1]
+        banked = [0] * len(scores)
         for row in rules['levels']:
             level = row['level']
             grant = row['abilityIncrease']
@@ -53,17 +55,29 @@ class CreationContentTest(unittest.TestCase):
                 picks = range(len(scores)) if grant['type'] == 'ALL' else choices[level]
                 self.assertEqual(len(set(picks)), grant['amount'])
                 for index in picks:
+                    if scores[index] >= boost['threshold']:
+                        banked[index] += 1
+                        if banked[index] < boost['boostsPerIncreaseAtThreshold']:
+                            continue
+                        banked[index] = 0
                     scores[index] += 1
             if level in expected:
-                self.assertEqual(scores, expected[level], f'Level {level}')
+                saved = [i for i, count in enumerate(banked) if count]
+                self.assertEqual((scores, saved), expected[level], f'Level {level}')
 
-    def test_worked_example_and_level_21_boosts(self):
+    def test_worked_example_and_level_21_pairs(self):
         self.check_boost_progression(dict.fromkeys((8, 14, 28), (0, 1, 2)), {
-            8: [5, 4, 3, 1, 0, -1],
-            14: [6, 5, 4, 1, 0, -1],
-            21: [7, 6, 5, 2, 1, 0],
-            28: [8, 7, 6, 2, 1, 0],
-            30: [8, 7, 6, 2, 1, 0],
+            8: ([4, 4, 3, 1, 0, -1], [0]),
+            14: ([5, 4, 4, 1, 0, -1], [1]),
+            21: ([5, 5, 4, 2, 1, 0], [0, 2]),
+            28: ([6, 5, 5, 2, 1, 0], [1]),
+            30: ([6, 5, 5, 2, 1, 0], [1]),
+        })
+
+    def test_banked_boost_survives_skipped_milestone(self):
+        self.check_boost_progression({8: (0, 1, 2), 14: (1, 2, 3), 28: (0, 1, 2)}, {
+            14: ([4, 4, 4, 2, 0, -1], [0, 1]),
+            21: ([5, 5, 4, 3, 1, 0], [2]),
         })
 
     def test_replacements_provisional_levels_and_optional_choices(self):
@@ -81,6 +95,7 @@ class CreationContentTest(unittest.TestCase):
             lambda d: d.update(unexpected=True),
             lambda d: d.update(schemaVersion=True),
             lambda d: d['levels'].pop(),
+            lambda d: d['abilityBoostRules'].update(threshold=True),
             lambda d: d['levels'][7]['abilityIncrease'].update(amount=2),
             lambda d: d['levels'][20].update(playerAttackBonus=False),
             lambda d: d['levels'].reverse(),

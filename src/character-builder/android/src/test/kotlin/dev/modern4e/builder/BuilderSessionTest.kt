@@ -414,7 +414,7 @@ class BuilderSessionTest {
         val levels = reopened.current!!.document.levels
         assertEquals(advancement, levels.single { it.level == 8 }.abilityAdvancements.single())
         assertEquals(epic, levels.single { it.level == 28 }.abilityAdvancements.single())
-        val boostedFourTimes = starting + 4
+        val boostedFourTimes = (1..4).fold(AbilityScore(starting)) { score, _ -> score.boosted() }.points
         reopened.edit(BuilderEdit.Level(28))
         assertEquals(boostedFourTimes, reopened.current!!.rules.overviewAbilityTotals.getValue(Ability.WISDOM))
         reopened.edit(BuilderEdit.Level(7))
