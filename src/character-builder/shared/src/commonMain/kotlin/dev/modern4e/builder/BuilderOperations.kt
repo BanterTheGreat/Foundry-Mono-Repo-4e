@@ -322,7 +322,7 @@ class BuilderOperations private constructor(private val catalog: ContentCatalog,
                     return reject("Proficiency slot is not active.")
                 }
                 if (offered.skills.isEmpty()) {
-                    return reject("Choose your four Trained skills first.")
+                    return reject("Choose your ${ModernCreation.STARTING_TRAINED_SKILLS} Trained skills first.")
                 }
                 if ((offered.acquisitionLevel ?: 1) != edit.level) {
                     return reject("Proficiency decisions belong to their source acquisition level.")

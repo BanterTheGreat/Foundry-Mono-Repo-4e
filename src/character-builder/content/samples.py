@@ -137,7 +137,7 @@ def assets(packages=None):
                 for source, choice, ordinal, skill in [
                     ('fighter', 'modern4e.choice.class-skill', 0, 'ATHLETICS'),
                     ('creation', 'free-skill', 0, 'CRAFTING'), ('creation', 'free-skill', 1, 'MEDICINE'),
-                    ('creation', 'free-skill', 2, 'RELIGION'),
+                    ('creation', 'free-skill', 2, 'RELIGION'), ('creation', 'free-skill', 3, 'ACROBATICS'),
                     ('training', 'modern4e.choice.skill-training.skills', 0, 'CULTURE'),
                     ('training', 'modern4e.choice.skill-training.skills', 1, 'ENDURANCE')]]
             document['equipment'] = [dict(instanceId='longsword', selection=saved('modern4e.weapon.longsword'), quantity=1, equipped=True)]
@@ -205,9 +205,17 @@ REGRESSION_REPLACEMENTS = [(9, 'class-attack-daily', 0, 'power1429', 'modern4e.p
                            (15, 'class-attack-daily-5', 0, 'attack-daily-5', 'modern4e.power.fighter-power10002'),
                            (19, 'class-attack-daily', 1, 'power1524', 'modern4e.power.fighter-power10005')]
 # Each milestone's pool is fully spent; a saved increase names the rank it reaches.
-REGRESSION_SKILL_INCREASES = {4: [('ATHLETICS', 'EXPERT')], 8: [('CRAFTING', 'EXPERT')], 11: [('ATHLETICS', 'ADEPT')],
-                              14: [('MEDICINE', 'EXPERT'), ('STREETWISE', 'TRAINED')],
-                              18: [('RELIGION', 'EXPERT'), ('STEALTH', 'NOVICE'), ('FINESSE', 'NOVICE')]}
+REGRESSION_SKILL_INCREASES = {
+    3: [('ATHLETICS', 'EXPERT')],
+    5: [('NATURE', 'NOVICE')],
+    7: [('CRAFTING', 'EXPERT')],
+    9: [('ARCANA', 'NOVICE')],
+    11: [('ATHLETICS', 'ADEPT')],
+    13: [('MEDICINE', 'EXPERT'), ('STREETWISE', 'TRAINED')],
+    15: [('OCCULTISM', 'TRAINED')],
+    17: [('RELIGION', 'EXPERT'), ('STEALTH', 'NOVICE'), ('FINESSE', 'NOVICE')],
+    19: [('DECEPTION', 'TRAINED')],
+}
 
 
 def regression_assets(packages=None):

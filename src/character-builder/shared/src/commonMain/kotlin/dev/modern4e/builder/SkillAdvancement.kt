@@ -61,6 +61,24 @@ object SkillAdvancement {
     /** The levels that grant a pool, in order. */
     val levels: List<Int> = AdvancementRules.schedule.filter { it.skillPoints != null }.map { it.level }
 
+    private val movedPools = mapOf(4 to 3, 8 to 7, 14 to 13, 18 to 17, 24 to 23, 28 to 27)
+
+    /** Move saved purchases from retired pools without replacing any destination decisions. */
+    internal fun migrateSavedPurchases(document: CharacterDocument): CharacterDocument {
+        val rows = document.levels.associateBy { it.level }.toMutableMap()
+        var changed = false
+        for ((previousLevel, newLevel) in movedPools) {
+            val previous = rows[previousLevel] ?: continue
+            val destination = rows[newLevel] ?: LevelDecisions(newLevel)
+            if (previous.skillIncreases.isNotEmpty() && destination.skillIncreases.isEmpty()) {
+                rows[previousLevel] = previous.copy(skillIncreases = emptyList())
+                rows[newLevel] = destination.copy(skillIncreases = previous.skillIncreases)
+                changed = true
+            }
+        }
+        return if (changed) document.copy(levels = rows.values.sortedBy { it.level }) else document
+    }
+
     /** The slot that identifies a milestone's increases in diagnostics and as the source of the training they give. */
     fun slot(level: Int) = ChoiceSlotId("advancement.$level", CHOICE_ID, 0)
 

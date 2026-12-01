@@ -317,11 +317,13 @@ class ProgressionTest {
         val roots = listOf(fighter, entry("ancestry", EntryCategory.ANCESTRY), entry("theme", EntryCategory.THEME),
             entry("feat", EntryCategory.FEAT)).map { it to AdvancementRules.rootSlot(1, it.category)!! }
         val feat2 = entry("feat2", EntryCategory.FEAT)
+        val third = LevelDecisions(3, skillIncreases = listOf(SkillIncrease(Skill.NATURE, SkillRank.TRAINED)))
         val doc = badgeDocument(3, listOf(LevelDecisions(1, entries = roots.map { (entry, slot) -> entryChoice(entry, slot) }),
-            LevelDecisions(2, entries = listOf(entryChoice(feat2, AdvancementRules.rootSlot(2, EntryCategory.FEAT)!!)))))
+            LevelDecisions(2, entries = listOf(entryChoice(feat2, AdvancementRules.rootSlot(2, EntryCategory.FEAT)!!))),
+            third))
         val definitions = roots.map { it.first } + feat2 + power
         assertEquals(1, Progression.unfinished(engineState(doc, definitions)))
-        val filled = doc.copy(levels = doc.levels + LevelDecisions(3, entries = listOf(entryChoice(power, slot))))
+        val filled = doc.copy(levels = doc.levels.dropLast(1) + third.copy(entries = listOf(entryChoice(power, slot))))
         assertEquals(0, Progression.unfinished(engineState(filled, definitions)))
     }
 
@@ -599,6 +601,7 @@ class ProgressionTest {
                 ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 0), Skill.ATHLETICS),
                 ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 1), Skill.STEALTH),
                 ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 2), Skill.INSIGHT),
+                ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 3), Skill.MEDICINE),
                 ProficiencyChoice(ChoiceSlotId("background.environment.urban", "skill", 0), Skill.BLUFF),
                 ProficiencyChoice(ChoiceSlotId("background.upbringing.academic", "skill", 0), Skill.ARCANA)))
         },

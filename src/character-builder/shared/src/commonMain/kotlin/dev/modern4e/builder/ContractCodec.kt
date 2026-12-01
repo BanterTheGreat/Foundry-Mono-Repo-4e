@@ -33,7 +33,8 @@ object ContractCodec {
             if (errors.isNotEmpty()) {
                 ContractResult.Unavailable(errors)
             } else {
-                ContractResult.Available(json.decodeFromJsonElement<CharacterDocument>(tree))
+                val document = json.decodeFromJsonElement<CharacterDocument>(tree)
+                ContractResult.Available(SkillAdvancement.migrateSavedPurchases(document))
             }
         } catch (error: IllegalArgumentException) {
             ContractResult.Unavailable(listOf(Diagnostic("character.malformed", DiagnosticKind.INCOMPATIBLE_FORMAT, "Malformed character document: check JSON syntax, levels (1–30, with unique decision levels), nonnegative slot ordinals, positive equipment quantities and modifier qualifiers. ${error.message.orEmpty()}")))

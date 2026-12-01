@@ -76,10 +76,11 @@ class PowerChoiceCacheTest {
     @Test fun removingSkillTrainingRefreshesUtilityPrerequisitesButKeepsOrdinaryAttackLists() = runBlocking {
         val trained = sample().let { document -> document.copy(levels = document.levels.map { decisions ->
             decisions.copy(proficiencies = decisions.proficiencies.map { proficiency ->
-                if (proficiency.slot.sourceInstanceId == "training" && proficiency.slot.ordinal == 0) {
-                    proficiency.copy(skill = Skill.ACROBATICS)
-                } else {
-                    proficiency
+                when {
+                    proficiency.slot.sourceInstanceId == "training" && proficiency.slot.ordinal == 0 ->
+                        proficiency.copy(skill = Skill.ACROBATICS)
+                    proficiency.slot == ModernCreation.freeSkillSlot(3) -> proficiency.copy(skill = Skill.COMMAND)
+                    else -> proficiency
                 }
             })
         }) }

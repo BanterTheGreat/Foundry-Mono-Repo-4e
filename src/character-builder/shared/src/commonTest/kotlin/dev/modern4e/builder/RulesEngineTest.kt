@@ -21,7 +21,8 @@ class RulesEngineTest {
             proficiencies = listOf(ProficiencyChoice(slot("background.environment.urban"), Skill.SOCIETY),
                 ProficiencyChoice(slot("creation", "free-skill"), Skill.MEDICINE),
                 ProficiencyChoice(slot("creation", "free-skill", 1), Skill.RELIGION),
-                ProficiencyChoice(slot("creation", "free-skill", 2), Skill.CRAFTING)))),
+                ProficiencyChoice(slot("creation", "free-skill", 2), Skill.CRAFTING),
+                ProficiencyChoice(slot("creation", "free-skill", 3), Skill.NATURE)))),
     )
     private fun content(document: CharacterDocument, vararg definitions: ContentEntry): RulesContent {
         val all = (listOf(fighter) + definitions).associateBy { it.id }
@@ -127,7 +128,7 @@ class RulesEngineTest {
         val medicine = assertIs<ContractResult.Available<CalculatedValue>>(result.skill(Skill.MEDICINE)).value
         assertEquals(listOf(0, 3), medicine.contributors.map { it.value })
         assertEquals(slot("creation", "free-skill"), medicine.contributors.last().source)
-        assertEquals(3, result.choices.count { it.skills.isNotEmpty() })
+        assertEquals(4, result.choices.count { it.skills.isNotEmpty() })
         val (missingRoots, other) = result.diagnostics.partition { it.code == "engine.missingRootChoice" }
         assertEquals(listOf("ancestry", "theme", "feat"), missingRoots.map { it.slot?.choiceId })
         assertTrue(other.isEmpty(), other.toString())
@@ -199,8 +200,8 @@ class RulesEngineTest {
         val result = evaluate(repeated)
         assertTrue(result.diagnostics.any { it.code == "engine.startingSkillDistinct" &&
             it.slot == slot("creation", "free-skill", 2) && it.kind == DiagnosticKind.INVALID_SELECTION })
-        assertEquals(4, repeated.levels.single().proficiencies.size)
-        assertEquals(3, result.choices.count { it.slot.sourceInstanceId == "creation" && it.slot.choiceId == "free-skill" })
+        assertEquals(5, repeated.levels.single().proficiencies.size)
+        assertEquals(4, result.choices.count { it.slot.sourceInstanceId == "creation" && it.slot.choiceId == "free-skill" })
         assertEquals(3, total(result.skill(Skill.MEDICINE)))
     }
 

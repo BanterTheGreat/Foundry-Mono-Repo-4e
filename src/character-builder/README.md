@@ -2,7 +2,7 @@
 
 Android and the shared engine support feats, class power acquisition and paragon paths through level 20. Ability advancement follows the 2.0 schedule through level 30. Boost three different abilities at levels 8, 14 and 28; level 21 boosts all six. A boost adds one below +4; from +4 it takes two boosts, the first of which is banked. Future picks remain saved when you lower a character's level. Armor Class, Fortitude, Reflex and Will use the 2.0 defense formulas, and Android Equipment accepts armor and neck enhancement values.
 
-Skills use the 2.0 list, with ranks from Untrained to Master; Android spends Skill Points to raise them. Level 1 takes the class skill, three other Trained skills and the theme's Novice skill, and each skill total is half level, rank bonus and other skill bonuses without an ability. Environment and Upbringing are disabled for the playtest. Importing validation remains open work.
+Skills use the 2.0 list, with ranks from Untrained to Master; Android spends Skill Points to raise them. Level 1 takes the class skill, four other Trained skills and the theme's Novice skill, and each skill total is half level, rank bonus and other skill bonuses without an ability. Environment and Upbringing are disabled for the playtest. Importing validation remains open work.
 
 Production includes class attacks through level 19, structured Zeitgeist paths and the 205 class paragon paths (all 19 classes) with their features and level 11/12/20 powers. Levels previews authored future grants from selected sources. About counts the powers already acquired, and Stats tracks known rituals and alchemical formulas. Combat execution, unspecified retraining allowances, and other level 21 through 30 features remain incomplete. Historical milestone notes below describe earlier scope.
 
@@ -91,6 +91,10 @@ The smoke fixture remains an engineering check. Shared contracts are defined in 
 Pinned Gradle 8.11.1 (wrapper with distribution SHA-256), Kotlin/Compose compiler 2.1.21, Android Gradle Plugin 8.7.3. Use JDK 21, Node 24.16.0/npm 11.13.0 and Android SDK platform 34 plus build-tools 34.0.0. Android Studio is optional. Accept SDK licenses and set `ANDROID_HOME` to your SDK directory (or configure an ignored `local.properties`). Gradle downloads dependencies on the first build; network access is required for setup. npm dependency versions are exact with a committed lockfile. Kotlin/JS uses its own downloaded Node 22.14.0 and committed `kotlin-js-store/yarn.lock`; the web tooling uses the Node version in `.nvmrc`.
 
 ## Build and test
+
+Run focused tests while developing. Update affected fixtures and test expectations before starting the required full suites. Run those suites once the implementation and fixtures are stable, and rerun the affected suites if a fix changes what they verify.
+
+Keep a small change that shares one rules source with one agent. Split independent rulebook and Builder changes when it helps, agree on the expected behavior and saved-character compatibility first, and coordinate the final test runs.
 
 To build and install the Android debug app on your connected Pixel, run
 `npm run builder:install` or `make builder-install` from the repository root.

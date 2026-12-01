@@ -122,19 +122,22 @@ at level 14, and reaches +6 at level 28.
 
 | Levels | Normal DCs in level order |
 | --- | --- |
-| 1–10 | 14, 15, 15, 17, 17, 18, 18, 19, 19, 20 |
+| 1–10 | 12, 13, 13, 16, 16, 17, 17, 18, 18, 19 |
 | 11–20 | 21, 22, 22, 24, 24, 25, 25, 26, 26, 27 |
-| 21–30 | 28, 29, 29, 30, 30, 31, 31, 33, 33, 34 |
+| 21–30 | 29, 30, 30, 31, 31, 32, 32, 34, 34, 35 |
 
-DC 15 at level 3 keeps Trained at 70% until Expert unlocks. At level 8 the
-Normal DC rises by one, matching the increase from half level.
+The charts use the [revised skill DCs and Skill Point schedule](../2.1/SKILL_DC_PLAYTEST.md).
+The Normal skill DC benchmarks Trained through level 3, Expert from level 4,
+Adept from level 11, and Master from level 21.
 
 For Very Easy, Easy, Hard, and Extreme checks, adjust the Normal DC by −6, −3, +3, and +6, respectively.
 The outcome thresholds use the selected difficulty's DC.
 
-On Normal checks, a skill promoted at the first opportunity goes from 70% Trained at level 1 to
-75% Expert at level 4 and 80% Adept at level 11. Taking Master at level 21 raises it to 85%,
-where it stays through level 30. At each of these benchmarks, success with consequences is 45%.
+The benchmark rank succeeds at 80% on Normal checks at each level, with a 45%
+chance of success with consequences. The first 3-point award can buy Expert
+at level 3, where it has 90% success for one level before the DC benchmark
+catches up. The charts show Expert starting at level 3, Adept at 11, and Master
+at 21.
 
 Average Rolled is the mean numeric total: 10.5 from the d20, plus half level
 rounded down, the main ability modifier, and the rank bonus. The dashed line

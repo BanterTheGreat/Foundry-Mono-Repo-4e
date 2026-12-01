@@ -66,7 +66,7 @@ class SkillChoicesTest {
     @Test fun levelOneSkillTilesUnlockInOrderAndTheChoicesSurviveReopening() = runBlocking {
         val model = fighter()
         assertEquals(listOf("Class skill", "Free skills", "Theme skill"), model.state.tiles().map { it.title })
-        assertEquals(listOf("Choose…", "3 LEFT", "Choose Theme first"), model.state.tiles().map { it.value })
+        assertEquals(listOf("Choose…", "4 LEFT", "Choose Theme first"), model.state.tiles().map { it.value })
         assertEquals(listOf(true, true, false), model.state.tiles().map { it.enabled })
         assertTrue(model.state.tiles().none { it.chosen })
         assertTrue(Progression.backgroundKinds.isEmpty())
@@ -74,21 +74,30 @@ class SkillChoicesTest {
         model.chooseOrigin("theme", "docker")
         assertEquals("Choose Trained skills first", model.state.tiles().last().value)
         model.chooseClassSkill(Skill.ATHLETICS)
-        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT)
+        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH)
         assertEquals("1 LEFT", model.state.tiles()[1].value)
         assertEquals(emptyList<Skill>(), model.state.themeOffer.skills)
-        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH)
+        assertEquals(SkillRank.TRAINED, model.state.rules.skillRank(Skill.STEALTH))
+        model.load(model.state.document.id)
+        assertEquals("1 LEFT", model.state.tiles()[1].value)
+        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.MEDICINE)
         assertEquals(listOf(Skill.STREETWISE, Skill.CULTURE), model.state.themeOffer.skills)
         model.chooseNovice(Skill.CULTURE)
 
         assertEquals(listOf("Athletics", "✓", "Culture"), model.state.tiles().map { it.value })
         assertTrue(model.state.tiles().all { it.chosen })
-        val held = listOf("Athletics +3", "Stealth +3", "Arcana +3", "Culture +1", "Insight +3")
+        val held = listOf("Athletics +3", "Stealth +3", "Arcana +3", "Medicine +3", "Culture +1", "Insight +3")
         assertEquals(held, model.state.rules.heldSkillLabels())
         val saved = model.state.document
         model.load(saved.id)
         assertEquals(saved, model.state.document)
         assertEquals(held, model.state.rules.heldSkillLabels())
+
+        model.edit(BuilderEdit.RemoveProficiency(setOf(ModernCreation.freeSkillSlot(3))))
+        model.load(saved.id)
+        assertEquals("1 LEFT", model.state.tiles()[1].value)
+        assertEquals("Culture", model.state.tiles().last().value)
+        assertEquals(SkillRank.NOVICE, model.state.rules.skillRank(Skill.CULTURE))
     }
 
     @Test fun theSkillSlotsHaveTilesInsteadOfLevelRows() = runBlocking {
@@ -104,7 +113,7 @@ class SkillChoicesTest {
         val model = fighter()
         model.chooseOrigin("theme", "docker")
         model.chooseClassSkill(Skill.ACROBATICS)
-        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH)
+        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.MEDICINE)
         model.chooseNovice(Skill.STREETWISE)
 
         model.chooseOrigin("theme", "yerasol-veteran")
@@ -132,8 +141,8 @@ class SkillChoicesTest {
         val model = fighter()
         model.chooseOrigin("theme", "docker")
         model.chooseClassSkill(Skill.ATHLETICS)
-        model.chooseFreeSkills(Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH)
-        assertEquals(Skill.catalog - setOf(Skill.ATHLETICS, Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH),
+        model.chooseFreeSkills(Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH, Skill.MEDICINE)
+        assertEquals(Skill.catalog - setOf(Skill.ATHLETICS, Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH, Skill.MEDICINE),
             model.state.themeOffer.skills)
         model.chooseNovice(Skill.OCCULTISM)
         assertEquals(SkillRank.NOVICE, model.state.rules.skillRank(Skill.OCCULTISM))
@@ -143,7 +152,7 @@ class SkillChoicesTest {
         val model = fighter()
         model.chooseOrigin("theme", "docker")
         model.chooseClassSkill(Skill.ATHLETICS)
-        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH)
+        model.chooseFreeSkills(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.MEDICINE)
         val rules = model.state.rules
 
         val free = rules.skillPickRows(Skill.catalog, freeSkillSlots, listOf(Skill.ARCANA, Skill.CULTURE), SkillRank.TRAINED)
@@ -168,9 +177,9 @@ class SkillChoicesTest {
 
     @Test fun theFreeSkillHeaderCountsTheDraftPicksLeft() {
         fun header(picked: Int) = skillPickTally(freeSkillSlots, picked)!!
-        assertEquals(PickTally("Free skills", "Choose 3 to start Trained", total = 3, used = 0), header(0))
-        assertEquals(listOf(3, 2, 1, 0), (0..3).map { header(it).left })
-        assertEquals("Free skills, 2 of 3 left", header(1).description)
+        assertEquals(PickTally("Free skills", "Choose 4 to start Trained", total = 4, used = 0), header(0))
+        assertEquals(listOf(4, 3, 2, 1, 0), (0..4).map { header(it).left })
+        assertEquals("Free skills, 1 of 4 left", header(3).description)
     }
 
     @Test fun theClassAndThemeSkillHeadersCountTheirSinglePick() {
@@ -192,9 +201,9 @@ class SkillChoicesTest {
                 Skill.CULTURE).mapIndexed { index, skill -> ProficiencyChoice(ModernCreation.freeSkillSlot(index), skill) })))
         }
         assertEquals(listOf(Skill.CULTURE), savedSkillPicks(document, freeSkillSlots, Skill.catalog))
-        val full = listOf(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH)
-        assertEquals(full, toggleSkillPick(full, Skill.CULTURE, 3))
-        assertEquals(full - Skill.INSIGHT, toggleSkillPick(full, Skill.INSIGHT, 3))
+        val full = listOf(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.MEDICINE)
+        assertEquals(full, toggleSkillPick(full, Skill.CULTURE, freeSkillSlots.size))
+        assertEquals(full - Skill.INSIGHT, toggleSkillPick(full, Skill.INSIGHT, freeSkillSlots.size))
         assertEquals(listOf(Skill.CULTURE), toggleSkillPick(listOf(Skill.ARCANA), Skill.CULTURE, 1))
     }
 

@@ -15,7 +15,7 @@
   (auto, 1fr, 1fr, 1fr, 1fr, 1fr),
   ("Level", "Very Easy", "Easy", "Normal", "Hard", "Very Hard"),
   range(start, start + 10).map(level => {
-    let normal = revised.normalDcs.at(level - 1)
+    let normal = revised.skillNormalDcs.at(level - 1)
     (level, ..(-6, -3, 0, 3, 6).map(offset => normal + offset))
   }),
 )
@@ -48,7 +48,7 @@
         ),
       )
 
-    For example: At level 4, you could spend all 3 points to raise a Trained skill to Expert, or spend 2 to raise a Novice skill to Trained and 1 to make another skill Novice.
+    At level 3, you could spend all 3 points to raise a Trained skill to Expert, or spend 2 to raise a Novice skill to Trained and 1 to make another skill Novice. See the advancement table for later awards.
 
     #colbreak()
     = The skill list <revised-skill-list>
@@ -104,16 +104,26 @@
 
     A natural 1 is a failure. A natural 20 is a critical success, which gives you an extra benefit. Use the die result in either case, regardless of your total.
 
-    For example, a level 4 character with Dexterity +4 and Expert Finesse adds 11 to the roll. Picking a Normal level 4 lock has DC 17. A roll of 6 opens it with a consequence. A roll of 15 gives a perfect success.
+    A level 4 character with Dexterity +4 and Expert Finesse adds 11 to the roll. Picking a Normal level 4 lock has DC 16. A roll of 5 opens it with a consequence. A roll of 14 gives a perfect success.
+
+    == Ability check DCs
+    When no skill fits, use the Normal DC below. Subtract 6 for Very Easy or 3 for Easy. Add 3 for Hard or 6 for Very Hard.
+
+    #rulesTable(
+      (auto, 1fr, auto, 1fr, auto, 1fr),
+      ("Level", "DC", "Level", "DC", "Level", "DC"),
+      range(1, 11).map(level => (level, level + 10, level + 20)
+        .map(level => (level, revised.normalDcs.at(level - 1))).flatten()),
+    )
 
     #colbreak();
 
-    == Difficulty Classes
+    == Skill check DCs
 
-    #dcTable(1),
+    #dcTable(1)
 
-    #dcTable(11),
+    #dcTable(11)
 
-    #dcTable(21),
+    #dcTable(21)
   ]
 ]

@@ -161,7 +161,7 @@ class ProductionContentPackagesTest {
         val theme = themes.first().entry.entry
         state = operations.apply(state.document, BuilderEdit.Entry(1, ChoiceSlotId("creation", "theme", 0),
             theme.id, "theme")).also { assertTrue(it.applied) }.state
-        // Only the theme's Novice skill is still open, waiting for the four Trained skills.
+        // Only the theme's Novice skill is still open, which has not been chosen yet.
         assertEquals(listOf(ModernCreation.THEME_SKILL_CHOICE), state.rules.diagnostics.filter {
             it.kind == DiagnosticKind.INVALID_SELECTION && it.slot?.sourceInstanceId in setOf("ancestry", "theme")
         }.map { it.slot?.choiceId })

@@ -65,40 +65,43 @@ object AdvancementRules {
     private val heroicPoints = SkillPointPool(3, SkillRank.EXPERT)
     private val paragonPoints = SkillPointPool(5, SkillRank.ADEPT)
     private val epicPoints = SkillPointPool(8, SkillRank.MASTER)
+    private val smallHeroicPoints = SkillPointPool(1, SkillRank.EXPERT)
+    private val smallParagonPoints = SkillPointPool(heroicPoints.points, SkillRank.ADEPT)
+    private val smallEpicPoints = SkillPointPool(paragonPoints.points, SkillRank.MASTER)
 
     /** Levels 1-30 in order; `schedule[n - 1]` is level n. */
     val schedule: List<AdvancementLevel> = listOf(
         AdvancementLevel(1, listOf(atWill, atWill, encounter, daily, daily), feat = true),
         AdvancementLevel(2, listOf(utility), feat = true),
-        AdvancementLevel(3, listOf(encounter)),
-        AdvancementLevel(4, feat = true, skillPoints = heroicPoints),
-        AdvancementLevel(5, listOf(daily)),
+        AdvancementLevel(3, listOf(encounter), skillPoints = heroicPoints),
+        AdvancementLevel(4, feat = true),
+        AdvancementLevel(5, listOf(daily), skillPoints = smallHeroicPoints),
         AdvancementLevel(6, listOf(utility), feat = true),
-        AdvancementLevel(7, listOf(encounter)),
-        AdvancementLevel(8, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE, skillPoints = heroicPoints),
-        AdvancementLevel(9, replacement = ReplacementUsage.DAILY),
+        AdvancementLevel(7, listOf(encounter), skillPoints = heroicPoints),
+        AdvancementLevel(8, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE),
+        AdvancementLevel(9, replacement = ReplacementUsage.DAILY, skillPoints = smallHeroicPoints),
         AdvancementLevel(10, listOf(utility), feat = true),
         AdvancementLevel(11, listOf(power(ScheduledPowerKind.ENCOUNTER, path)), feat = true, pathSelection = path,
             features = ScheduledFeatures(path, several = true), skillPoints = paragonPoints),
         AdvancementLevel(12, listOf(power(ScheduledPowerKind.UTILITY, path)), feat = true),
-        AdvancementLevel(13, listOf(encounter)),
-        AdvancementLevel(14, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE, skillPoints = paragonPoints),
-        AdvancementLevel(15, replacement = ReplacementUsage.DAILY),
+        AdvancementLevel(13, listOf(encounter), skillPoints = paragonPoints),
+        AdvancementLevel(14, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE),
+        AdvancementLevel(15, replacement = ReplacementUsage.DAILY, skillPoints = smallParagonPoints),
         AdvancementLevel(16, feat = true, features = ScheduledFeatures(path)),
-        AdvancementLevel(17, listOf(utility, encounter), feat = true),
-        AdvancementLevel(18, feat = true, skillPoints = paragonPoints),
-        AdvancementLevel(19, replacement = ReplacementUsage.DAILY),
+        AdvancementLevel(17, listOf(utility, encounter), feat = true, skillPoints = paragonPoints),
+        AdvancementLevel(18, feat = true),
+        AdvancementLevel(19, replacement = ReplacementUsage.DAILY, skillPoints = smallParagonPoints),
         AdvancementLevel(20, listOf(power(ScheduledPowerKind.DAILY, path)), feat = true),
         AdvancementLevel(21, feat = true, abilityIncrease = AbilityIncreaseKind.ALL, pathSelection = destiny,
             features = ScheduledFeatures(destiny), skillPoints = epicPoints),
         AdvancementLevel(22, listOf(utility), feat = true),
-        AdvancementLevel(23, replacement = ReplacementUsage.ENCOUNTER),
-        AdvancementLevel(24, feat = true, features = ScheduledFeatures(destiny), skillPoints = epicPoints),
-        AdvancementLevel(25, replacement = ReplacementUsage.DAILY),
+        AdvancementLevel(23, replacement = ReplacementUsage.ENCOUNTER, skillPoints = epicPoints),
+        AdvancementLevel(24, feat = true, features = ScheduledFeatures(destiny)),
+        AdvancementLevel(25, replacement = ReplacementUsage.DAILY, skillPoints = smallEpicPoints),
         AdvancementLevel(26, listOf(power(ScheduledPowerKind.UTILITY, destiny)), feat = true),
-        AdvancementLevel(27, listOf(encounter)),
-        AdvancementLevel(28, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE, skillPoints = epicPoints),
-        AdvancementLevel(29, replacement = ReplacementUsage.DAILY),
+        AdvancementLevel(27, listOf(encounter), skillPoints = epicPoints),
+        AdvancementLevel(28, feat = true, abilityIncrease = AbilityIncreaseKind.CHOOSE_THREE),
+        AdvancementLevel(29, replacement = ReplacementUsage.DAILY, skillPoints = smallEpicPoints),
         AdvancementLevel(30, feat = true, features = ScheduledFeatures(destiny)),
     )
 
@@ -109,6 +112,20 @@ object AdvancementRules {
     fun level(n: Int): AdvancementLevel {
         require(n in 1..schedule.size)
         return schedule[n - 1]
+    }
+
+    /** Normal skill DC for a task of [taskLevel], using the standard main-ability benchmark. */
+    fun normalSkillDc(taskLevel: Int): Int {
+        require(taskLevel in 1..schedule.size)
+        val mainAbility = schedule.take(taskLevel).filter { it.abilityIncrease != null }
+            .fold(AbilityScore(AbilityBoosts.BANKS_FROM)) { score, _ -> score.boosted() }
+        val benchmarkRank = when {
+            taskLevel >= 21 -> SkillRank.MASTER
+            taskLevel >= 11 -> SkillRank.ADEPT
+            taskLevel >= 4 -> SkillRank.EXPERT
+            else -> SkillRank.TRAINED
+        }
+        return taskLevel / 2 + mainAbility.points + benchmarkRank.bonus + 5
     }
 
     private fun enforcedLevel(level: Int): AdvancementLevel? = enforced.getOrNull(level - 1)

@@ -249,6 +249,14 @@
           }
         },
         {
+          "skill": "ACROBATICS",
+          "slot": {
+            "choiceId": "free-skill",
+            "ordinal": 3,
+            "sourceInstanceId": "creation"
+          }
+        },
+        {
           "skill": "CULTURE",
           "slot": {
             "choiceId": "modern4e.choice.skill-training.skills",
@@ -326,7 +334,13 @@
         }
       ],
       "level": 3,
-      "proficiencies": []
+      "proficiencies": [],
+      "skillIncreases": [
+        {
+          "rank": "EXPERT",
+          "skill": "ATHLETICS"
+        }
+      ]
     },
     {
       "entries": [
@@ -347,12 +361,6 @@
       ],
       "level": 4,
       "proficiencies": [],
-      "skillIncreases": [
-        {
-          "rank": "EXPERT",
-          "skill": "ATHLETICS"
-        }
-      ],
       "values": [
         {
           "slot": {
@@ -406,7 +414,13 @@
         }
       ],
       "level": 5,
-      "proficiencies": []
+      "proficiencies": [],
+      "skillIncreases": [
+        {
+          "rank": "NOVICE",
+          "skill": "NATURE"
+        }
+      ]
     },
     {
       "entries": [
@@ -460,7 +474,13 @@
         }
       ],
       "level": 7,
-      "proficiencies": []
+      "proficiencies": [],
+      "skillIncreases": [
+        {
+          "rank": "EXPERT",
+          "skill": "CRAFTING"
+        }
+      ]
     },
     {
       "abilityAdvancements": [
@@ -494,13 +514,7 @@
         }
       ],
       "level": 8,
-      "proficiencies": [],
-      "skillIncreases": [
-        {
-          "rank": "EXPERT",
-          "skill": "CRAFTING"
-        }
-      ]
+      "proficiencies": []
     },
     {
       "entries": [],
@@ -528,6 +542,12 @@
             "ordinal": 0,
             "sourceInstanceId": "fighter"
           }
+        }
+      ],
+      "skillIncreases": [
+        {
+          "rank": "NOVICE",
+          "skill": "ARCANA"
         }
       ]
     },
@@ -643,7 +663,17 @@
         }
       ],
       "level": 13,
-      "proficiencies": []
+      "proficiencies": [],
+      "skillIncreases": [
+        {
+          "rank": "EXPERT",
+          "skill": "MEDICINE"
+        },
+        {
+          "rank": "TRAINED",
+          "skill": "STREETWISE"
+        }
+      ]
     },
     {
       "abilityAdvancements": [
@@ -677,17 +707,7 @@
         }
       ],
       "level": 14,
-      "proficiencies": [],
-      "skillIncreases": [
-        {
-          "rank": "EXPERT",
-          "skill": "MEDICINE"
-        },
-        {
-          "rank": "TRAINED",
-          "skill": "STREETWISE"
-        }
-      ]
+      "proficiencies": []
     },
     {
       "entries": [],
@@ -715,6 +735,12 @@
             "ordinal": 0,
             "sourceInstanceId": "fighter"
           }
+        }
+      ],
+      "skillIncreases": [
+        {
+          "rank": "TRAINED",
+          "skill": "OCCULTISM"
         }
       ]
     },
@@ -784,7 +810,21 @@
         }
       ],
       "level": 17,
-      "proficiencies": []
+      "proficiencies": [],
+      "skillIncreases": [
+        {
+          "rank": "EXPERT",
+          "skill": "RELIGION"
+        },
+        {
+          "rank": "NOVICE",
+          "skill": "STEALTH"
+        },
+        {
+          "rank": "NOVICE",
+          "skill": "FINESSE"
+        }
+      ]
     },
     {
       "entries": [
@@ -804,21 +844,7 @@
         }
       ],
       "level": 18,
-      "proficiencies": [],
-      "skillIncreases": [
-        {
-          "rank": "EXPERT",
-          "skill": "RELIGION"
-        },
-        {
-          "rank": "NOVICE",
-          "skill": "STEALTH"
-        },
-        {
-          "rank": "NOVICE",
-          "skill": "FINESSE"
-        }
-      ]
+      "proficiencies": []
     },
     {
       "entries": [],
@@ -846,6 +872,12 @@
             "ordinal": 1,
             "sourceInstanceId": "fighter"
           }
+        }
+      ],
+      "skillIncreases": [
+        {
+          "rank": "TRAINED",
+          "skill": "DECEPTION"
         }
       ]
     }

@@ -217,7 +217,7 @@ object ModernCreation {
     const val THEME_SKILL_CHOICE = "modern4e.choice.theme-skill"
 
     /** Trained skills chosen freely, in addition to the class skill. */
-    const val FREE_SKILL_COUNT = 3
+    const val FREE_SKILL_COUNT = 4
 
     /** The class skill and the free skills; the theme's Novice pick is offered only once all are held. */
     const val STARTING_TRAINED_SKILLS = FREE_SKILL_COUNT + 1
@@ -607,7 +607,7 @@ private class Evaluation(
                     }
                 })
                 is ChoiceDefinition.Proficiencies -> EngineChoice(slot,
-                    skills = if (definition.rank == SkillRank.NOVICE) noviceOptions(definition)
+                    skills = if (definition.rank == SkillRank.NOVICE) noviceOptions(slot, definition)
                         else proficiencySelectionRules.skills(slot, definition),
                     skillRank = definition.rank,
                     acquisitionLevel = choiceAcquisitionLevels[slot], required = true,
@@ -1209,7 +1209,7 @@ private class Evaluation(
         }
         val sources = proficiencies.getOrPut(skill) { mutableListOf() }
         if (isStartingSkillSlot(slot) && sources.any(::isStartingSkillSlot)) {
-            invalid("startingSkillDistinct", "Your four starting Trained skills must be different.", slot)
+            invalid("startingSkillDistinct", "Your ${ModernCreation.STARTING_TRAINED_SKILLS} starting Trained skills must be different.", slot)
         } else if (sources.isNotEmpty()) {
             diagnostics += diagnostic("duplicateProficiency", DiagnosticKind.INCOMPLETE_AUTOMATION,
                 "Duplicate training adds its rank bonus only once. Any replacement choice needs a rule clarification.", slot)
@@ -1225,22 +1225,30 @@ private class Evaluation(
             }
 
     /** A theme's listed skills that are not starting Trained skills, or every other skill when none is left. */
-    private fun noviceOptions(definition: ChoiceDefinition.Proficiencies): List<Skill> {
+    private fun noviceOptions(slot: ChoiceSlotId, definition: ChoiceDefinition.Proficiencies): List<Skill> {
         val starting = proficiencies.filterValues { sources -> sources.any(::isStartingSkillSlot) }.keys
-        if (starting.size < ModernCreation.STARTING_TRAINED_SKILLS) {
-            return emptyList()
-        }
         val authored = definition.skills.mapNotNull { it.current }.distinct().filter { it !in starting }
-        return authored.ifEmpty { Skill.catalog.filter { it !in starting } }
+        val options = authored.ifEmpty { Skill.catalog.filter { it !in starting } }
+        if (starting.size == ModernCreation.STARTING_TRAINED_SKILLS) {
+            return options
+        }
+        // Keep the valid Novice pick from a save made before the fourth free pick was added.
+        val fourthFreeSlot = ModernCreation.freeSkillSlot(ModernCreation.FREE_SKILL_COUNT - 1)
+        if (starting.size == ModernCreation.STARTING_TRAINED_SKILLS - 1 &&
+            proficiencyDecisions.none { it.slot == fourthFreeSlot }) {
+            val saved = proficiencyDecisions.singleOrNull { it.slot == slot }?.skill?.current
+            return options.filter { it == saved }
+        }
+        return emptyList()
     }
 
     /** Hold the theme's Novice pick, which stays saved but inert while it does not fit the starting skills. */
     private fun applyNovice(slot: ChoiceSlotId, definition: ChoiceDefinition.Proficiencies) {
         val decisions = proficiencyDecisions.filter { it.slot == slot }
         usedProficiencies += decisions
-        val options = noviceOptions(definition)
+        val options = noviceOptions(slot, definition)
         if (options.isEmpty()) {
-            invalid("missingChoice", "Choose your four Trained skills before the Novice skill.", slot)
+            invalid("missingChoice", "Choose your ${ModernCreation.STARTING_TRAINED_SKILLS} Trained skills before the Novice skill.", slot)
             return
         }
         if (decisions.size != 1) {

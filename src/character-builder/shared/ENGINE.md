@@ -136,22 +136,32 @@ nor sets DCs.
 `EngineResult.proficiencies` lists Trained skills with their sources;
 `noviceSkills` lists Novice ones. Only Trained skills meet a proficiency
 prerequisite. A class's skill is a grant, or a choice when it lists several, with
-ID `modern4e.choice.class-skill`. Three free slots are
-`creation/free-skill/0..2`; with the class skill they must all differ
+ID `modern4e.choice.class-skill`. Four free slots are
+`creation/free-skill/0..3`; with the class skill they must all differ
 (`engine.startingSkillDistinct`). A theme authors one
 `modern4e.choice.theme-skill` choice with `rank: NOVICE`. It offers nothing until
-the four starting Trained skills are held, then the theme's skills outside them, or
-every other skill when none is left. A pick outside the offer stays saved and
-inactive. Class and theme skill decisions left without an active slot are ignored
+the five starting Trained skills are held, then the theme's skills outside them, or
+every other skill when none is left. An older save with three free picks keeps its
+valid theme grant while the fourth free slot is empty. A pick outside the offer
+stays saved and inactive. Class and theme skill decisions left without an active slot are ignored
 without a diagnostic.
 
 ### Skill Points
 
 `AdvancementRules.schedule` gives each Skill Increase level its `SkillPointPool`
-(points and rank cap). `SkillAdvancement` owns prices and replay, so the engine and
+(points and rank cap). Full awards come at 3 and 7 in Heroic, 11, 13 and 17 in
+Paragon, and 21, 23 and 27 in Epic. Smaller awards come at 5 and 9 (1 point),
+15 and 19 (3 points), and 25 and 29 (5 points) and still use the current tier cap.
+`AdvancementRules.normalSkillDc` uses half the task level, the fully boosted main
+ability, the benchmark rank bonus (Trained, then Expert at 4, Adept at 11 and
+Master at 21), and +5. `SkillAdvancement` owns prices and replay, so the engine and
 editors cannot disagree. `LevelDecisions.skillIncreases` stores
 `SkillIncrease(skill, rank)`: the rank a skill reaches, never its price. The field is
-omitted when empty, so older documents are unchanged. The slot for diagnostics and
+omitted when empty. On decode, saved purchases at levels 4, 8, 14, 18, 24 and 28
+move one level earlier when the destination does not already have purchases.
+Other decisions stay at their saved levels. If both levels contain purchases,
+the original rows are retained and the retired level is reported as invalid.
+The slot for diagnostics and
 training sources is `(advancement.N, skill-increase, 0)`.
 
 `replay` walks the milestones in order. A grant acquired at a milestone's level counts

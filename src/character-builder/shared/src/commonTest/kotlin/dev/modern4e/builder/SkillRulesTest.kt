@@ -39,7 +39,7 @@ class SkillRulesTest {
         ProficiencyChoice(ModernCreation.freeSkillSlot(index), skill)
     }
 
-    private val startingFighter = listOf(classPick(Skill.ATHLETICS)) + free(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH)
+    private val startingFighter = listOf(classPick(Skill.ATHLETICS)) + free(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.CRAFTING)
 
     private fun character(skills: List<ProficiencyChoice>, classEntry: ContentEntry = fighter,
         themeEntry: ContentEntry? = docker, feat: ContentEntry? = null, level: Int = 1) = CharacterDocument(
@@ -83,7 +83,7 @@ class SkillRulesTest {
 
     @Test
     fun aSkillTotalIsHalfLevelTheRankBonusAndOtherBonusesWithoutAnAbility() {
-        val document = character(free(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH), warlord, level = 5).copy(
+        val document = character(free(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.CRAFTING), warlord, level = 5).copy(
             manualAdjustments = listOf(ManualAdjustment("banner",
                 TypedModifier(ModifierTarget(Statistic.SKILL_CHECK, skill = Skill.COMMAND), ModifierOperation.ADD, 2))))
         val result = evaluate(document)
@@ -106,18 +106,18 @@ class SkillRulesTest {
         val result = evaluate(character(emptyList(), warlord))
         assertEquals(setOf(Skill.COMMAND), result.proficiencies.keys)
         assertTrue(result.choices.none { it.slot == classSkill })
-        assertEquals((0..2).map(ModernCreation::freeSkillSlot),
+        assertEquals((0..3).map(ModernCreation::freeSkillSlot),
             result.choices.filter { it.skillRank == SkillRank.TRAINED }.map { it.slot })
         val clever = character(emptyList(), warlord).let { it.copy(abilities = it.abilities.copy(
             points = it.abilities.points + mapOf(Ability.INTELLIGENCE to 3, Ability.DEXTERITY to 2, Ability.CHARISMA to 0))) }
-        assertEquals(3, evaluate(clever).choices.count { it.skillRank == SkillRank.TRAINED })
+        assertEquals(4, evaluate(clever).choices.count { it.skillRank == SkillRank.TRAINED })
     }
 
     @Test
-    fun theClassPickAndThreeFreePicksMustAllDiffer() {
+    fun theClassPickAndFourFreePicksMustAllDiffer() {
         val result = evaluate(character(startingFighter))
         assertEquals(listOf(Skill.ATHLETICS, Skill.ACROBATICS), result.offer(classSkill).skills)
-        assertEquals(setOf(Skill.ATHLETICS, Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH), result.proficiencies.keys)
+        assertEquals(setOf(Skill.ATHLETICS, Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.CRAFTING), result.proficiencies.keys)
         assertEquals(3, value(result.displayedSkill(Skill.STEALTH, rank = SkillRank.TRAINED))
             .contributors.single { it.label == SKILL_RANK_LABEL }.value)
 
@@ -131,16 +131,28 @@ class SkillRulesTest {
     }
 
     @Test
-    fun theNovicePickWaitsForAllFourTrainedSkills() {
-        for (skills in listOf(startingFighter.drop(1), startingFighter.dropLast(1))) {
+    fun theNovicePickWaitsForAllFiveTrainedSkills() {
+        for (skills in listOf(startingFighter.drop(1), startingFighter.dropLast(2))) {
             val result = evaluate(character(skills + novice(Skill.CULTURE)))
             assertEquals(emptyList(), result.offer(themeSkill).skills)
             assertEquals(SkillRank.NOVICE, result.offer(themeSkill).skillRank)
             assertEquals(SkillRank.UNTRAINED, result.skillRank(Skill.CULTURE))
             assertTrue(themeSkill in result.invalidSlots())
         }
-        val repeated = evaluate(character(startingFighter.dropLast(1) + ProficiencyChoice(ModernCreation.freeSkillSlot(2), Skill.ARCANA)))
+        val repeated = evaluate(character(startingFighter.dropLast(1) + ProficiencyChoice(ModernCreation.freeSkillSlot(3), Skill.ARCANA)))
         assertEquals(emptyList(), repeated.offer(themeSkill).skills)
+    }
+
+    @Test
+    fun anOlderSaveKeepsItsThemeRankWhileTheFourthFreePickIsOpen() {
+        val saved = character(startingFighter.dropLast(1) + novice(Skill.CULTURE))
+        val reopened = assertIs<ContractResult.Available<CharacterDocument>>(
+            ContractCodec.decode(ContractCodec.encode(saved))).value
+        val result = evaluate(reopened)
+        assertEquals(saved, reopened)
+        assertTrue(result.offer(ModernCreation.freeSkillSlot(3)).missing)
+        assertEquals(SkillRank.NOVICE, result.skillRank(Skill.CULTURE))
+        assertEquals(listOf(Skill.CULTURE), result.offer(themeSkill).skills)
     }
 
     @Test
@@ -152,7 +164,7 @@ class SkillRulesTest {
         assertEquals(1, value(both.skill(Skill.CULTURE)).total)
         assertFalse(themeSkill in both.invalidSlots())
 
-        val oneTaken = listOf(classPick(Skill.ATHLETICS)) + free(Skill.STREETWISE, Skill.INSIGHT, Skill.STEALTH)
+        val oneTaken = listOf(classPick(Skill.ATHLETICS)) + free(Skill.STREETWISE, Skill.INSIGHT, Skill.STEALTH, Skill.CRAFTING)
         assertEquals(listOf(Skill.CULTURE), evaluate(character(oneTaken)).offer(themeSkill).skills)
         val wrong = evaluate(character(oneTaken + novice(Skill.STREETWISE)))
         assertTrue(themeSkill in wrong.invalidSlots())
@@ -162,11 +174,11 @@ class SkillRulesTest {
 
     @Test
     fun whenBothThemeSkillsAreTrainedEveryUntrainedSkillIsOffered() {
-        val starting = listOf(classPick(Skill.ATHLETICS)) + free(Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH)
+        val starting = listOf(classPick(Skill.ATHLETICS)) + free(Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH, Skill.CRAFTING)
         val result = evaluate(character(starting + novice(Skill.MEDICINE)))
-        assertEquals(Skill.catalog - setOf(Skill.ATHLETICS, Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH),
+        assertEquals(Skill.catalog - setOf(Skill.ATHLETICS, Skill.STREETWISE, Skill.CULTURE, Skill.STEALTH, Skill.CRAFTING),
             result.offer(themeSkill).skills)
-        assertEquals(12, result.offer(themeSkill).skills.size)
+        assertEquals(11, result.offer(themeSkill).skills.size)
         assertEquals(SkillRank.NOVICE, result.skillRank(Skill.MEDICINE))
     }
 
@@ -190,11 +202,11 @@ class SkillRulesTest {
 
     @Test
     fun changingTheClassRetiresItsPickAndRechecksTheOtherSkills() {
-        val saved = listOf(classPick(Skill.ACROBATICS)) + free(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH) + novice(Skill.COMMAND)
+        val saved = listOf(classPick(Skill.ACROBATICS)) + free(Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.CRAFTING) + novice(Skill.COMMAND)
         assertEquals(SkillRank.NOVICE, evaluate(character(saved, themeEntry = veteran)).skillRank(Skill.COMMAND))
 
         val warlordResult = evaluate(character(saved, warlord, veteran))
-        assertEquals(setOf(Skill.COMMAND, Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH), warlordResult.proficiencies.keys)
+        assertEquals(setOf(Skill.COMMAND, Skill.ARCANA, Skill.INSIGHT, Skill.STEALTH, Skill.CRAFTING), warlordResult.proficiencies.keys)
         assertTrue(warlordResult.diagnostics.none { it.slot == classSkill })
         // The new class trains the old Novice pick, so that pick has to be made again.
         assertEquals(listOf(Skill.ENDURANCE), warlordResult.offer(themeSkill).skills)
@@ -297,7 +309,7 @@ class SkillRulesTest {
         assertEquals(SkillRank.TRAINED, result.skillRank(Skill.OCCULTISM))
         assertTrue(result.diagnostics.none { it.code == "engine.proficiencyDistinct" })
         assertFalse(themeSkill in result.invalidSlots())
-        // Culture is only Novice, so it stays on offer beside the eleven other skills outside the starting four.
+        // Culture is only Novice, so it stays on offer beside the ten other skills outside the starting five.
         val offered = result.offer(ChoiceSlotId("feat", "training", 0)).skills
         assertTrue(Skill.CULTURE in offered)
         assertFalse(Skill.ARCANA in offered)
@@ -314,7 +326,7 @@ class SkillRulesTest {
         val incomplete = character(startingFighter.dropLast(1))
         val early = operations.apply(incomplete, BuilderEdit.Proficiency(1, novice(Skill.CULTURE)))
         assertFalse(early.applied)
-        assertEquals("Choose your four Trained skills first.", early.diagnostics.single().message)
+        assertEquals("Choose your 5 Trained skills first.", early.diagnostics.single().message)
         val filled = operations.apply(incomplete, BuilderEdit.Proficiency(1, startingFighter.last()))
         assertTrue(filled.applied, filled.diagnostics.toString())
         val chosen = operations.apply(filled.state.document, BuilderEdit.Proficiency(1, novice(Skill.CULTURE)))

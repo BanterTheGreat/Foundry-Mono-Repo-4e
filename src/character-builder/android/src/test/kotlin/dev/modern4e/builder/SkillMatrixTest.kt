@@ -32,8 +32,8 @@ class SkillMatrixTest {
         level = 14, abilities = AbilityAllocation(ChoiceSlotId("class", "main", 0), Ability.STRENGTH, emptyMap()),
         levels = decisions.map { (level, increases) -> LevelDecisions(level, skillIncreases = increases) })
 
-    private val planned = document(4 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT)),
-        8 to listOf(raise(Skill.ENDURANCE, SkillRank.EXPERT)), 11 to listOf(raise(Skill.ATHLETICS, SkillRank.ADEPT)))
+    private val planned = document(3 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT)),
+        7 to listOf(raise(Skill.ENDURANCE, SkillRank.EXPERT)), 11 to listOf(raise(Skill.ATHLETICS, SkillRank.ADEPT)))
 
     private fun matrix(document: CharacterDocument, level: Int, draft: List<SkillIncrease> = document.skillIncreasesAt(level)) =
         skillMatrix(grants, document, level, draft)
@@ -44,12 +44,12 @@ class SkillMatrixTest {
 
     @Test fun theGroupsHoldEverySkillOnceInPrintedOrder() {
         assertEquals(Skill.catalog, SkillGroups.flatten())
-        assertEquals(Skill.catalog, matrix(document(), 4).rows.map { it.skill })
+        assertEquals(Skill.catalog, matrix(document(), 3).rows.map { it.skill })
         assertEquals(listOf("Novice", "Trained", "Expert", "Adept", "Master"), SkillMatrixRanks.map { it.title })
     }
 
     @Test fun cellsSeparateHeldAffordableUnaffordableAndLockedRanks() {
-        val matrix = matrix(document(), 4)
+        val matrix = matrix(document(), 3)
 
         assertEquals(listOf(SkillCellKind.HELD, SkillCellKind.HELD, SkillCellKind.BUY, SkillCellKind.LOCKED,
             SkillCellKind.LOCKED), matrix.kinds(Skill.ATHLETICS))
@@ -63,10 +63,10 @@ class SkillMatrixTest {
 
     @Test fun onePressBuysSeveralRanksAndPressingItAgainUndoesThem() {
         val empty = emptyList<SkillIncrease>()
-        val bought = pressSkillCell(empty, matrix(document(), 4, empty).cell(Skill.STEALTH, SkillRank.TRAINED))!!
+        val bought = pressSkillCell(empty, matrix(document(), 3, empty).cell(Skill.STEALTH, SkillRank.TRAINED))!!
         assertEquals(listOf(raise(Skill.STEALTH, SkillRank.TRAINED)), bought)
 
-        val after = matrix(document(), 4, bought)
+        val after = matrix(document(), 3, bought)
         assertEquals(listOf(SkillCellKind.BOUGHT, SkillCellKind.REACHED), after.kinds(Skill.STEALTH).take(2))
         assertEquals(0, after.step.left)
         assertEquals(SkillRank.TRAINED, after.rows.single { it.skill == Skill.STEALTH }.rank)
@@ -78,16 +78,16 @@ class SkillMatrixTest {
 
     @Test fun changingOnePurchaseKeepsTheOthersInOrder() {
         val draft = listOf(raise(Skill.STEALTH, SkillRank.NOVICE), raise(Skill.NATURE, SkillRank.NOVICE))
-        val next = pressSkillCell(draft, matrix(document(), 4, draft).cell(Skill.STEALTH, SkillRank.TRAINED))
+        val next = pressSkillCell(draft, matrix(document(), 3, draft).cell(Skill.STEALTH, SkillRank.TRAINED))
         // One point is left, which cannot pay the two more that Trained costs.
         assertNull(next)
-        val shorter = pressSkillCell(listOf(draft.first()), matrix(document(), 4, listOf(draft.first()))
+        val shorter = pressSkillCell(listOf(draft.first()), matrix(document(), 3, listOf(draft.first()))
             .cell(Skill.STEALTH, SkillRank.TRAINED))
         assertEquals(listOf(raise(Skill.STEALTH, SkillRank.TRAINED)), shorter)
     }
 
     @Test fun cellsThatCannotBeBoughtExplainWhy() {
-        val matrix = matrix(planned, 14, emptyList())
+        val matrix = matrix(planned, 13, emptyList())
         fun why(skill: Skill, rank: SkillRank, source: SkillMatrix = matrix) = source.cell(skill, rank).let {
             assertNull(pressSkillCell(emptyList(), it))
             source.explain(it)
@@ -98,26 +98,26 @@ class SkillMatrixTest {
         assertEquals("Stealth to Adept costs 11 points. You have 5 left.", why(Skill.STEALTH, SkillRank.ADEPT))
         assertEquals("Master opens at level 21.", why(Skill.STEALTH, SkillRank.MASTER))
 
-        val early = matrix(planned, 4)
+        val early = matrix(planned, 3)
         assertEquals(SkillCellKind.PLANNED, early.cell(Skill.ATHLETICS, SkillRank.ADEPT).kind)
         assertTrue(early.cell(Skill.ATHLETICS, SkillRank.ADEPT).locked)
         assertEquals("You planned Athletics to Adept at level 11.", why(Skill.ATHLETICS, SkillRank.ADEPT, early))
-        assertEquals(8, early.cell(Skill.ENDURANCE, SkillRank.EXPERT).plannedLevel)
+        assertEquals(7, early.cell(Skill.ENDURANCE, SkillRank.EXPERT).plannedLevel)
     }
 
     @Test fun theNoteWarnsBeforeAnEarlierChangeBreaksALaterLevel() {
         val saved = skillSteps(grants, planned)
-        assertEquals("All points spent. Press a ✓ again to undo it.", matrix(planned, 4).note(saved).text)
+        assertEquals("All points spent. Press a ✓ again to undo it.", matrix(planned, 3).note(saved).text)
         assertEquals("Press the rank you want a skill to reach. The box shows what it costs.",
-            matrix(document(), 4).note(skillSteps(grants, document())).text)
+            matrix(document(), 3).note(skillSteps(grants, document())).text)
 
-        val cleared = matrix(planned, 4, emptyList()).note(saved)
+        val cleared = matrix(planned, 3, emptyList()).note(saved)
         assertTrue(cleared.error)
         assertEquals("Saving breaks level 11: 3 over budget: Athletics costs 8.", cleared.text)
     }
 
     @Test fun aBrokenLaterLevelShowsItsProblemAndCanBeCleared() {
-        val broken = planned.copy(levels = planned.levels.filter { it.level != 4 })
+        val broken = planned.copy(levels = planned.levels.filter { it.level != 3 })
         val matrix = matrix(broken, 11)
 
         assertEquals("3 over budget: Athletics costs 8.", matrix.step.problem())
@@ -129,7 +129,7 @@ class SkillMatrixTest {
 
     @Test fun anIncreaseTheCharacterAlreadyHasShowsAsStale() {
         val draft = listOf(raise(Skill.ACROBATICS, SkillRank.TRAINED))
-        val matrix = matrix(document(), 4, draft)
+        val matrix = matrix(document(), 3, draft)
         val cell = matrix.cell(Skill.ACROBATICS, SkillRank.TRAINED)
 
         assertEquals(SkillCellKind.STALE, cell.kind)
@@ -138,11 +138,11 @@ class SkillMatrixTest {
     }
 
     @Test fun cardSummariesNameSpentAndLeftoverPoints() {
-        fun summary(draft: List<SkillIncrease>) = matrix(document(), 4, draft).step.spendingSummary()
+        fun summary(draft: List<SkillIncrease>) = matrix(document(), 3, draft).step.spendingSummary()
 
         assertEquals("1 of 3 spent · 2 left", summary(listOf(raise(Skill.STEALTH, SkillRank.NOVICE))))
         assertEquals("3 of 3 points spent", summary(listOf(raise(Skill.STEALTH, SkillRank.TRAINED))))
-        val stuck = SkillAdvancement.step(4, Skill.catalog.associateWith { SkillRank.NOVICE },
+        val stuck = SkillAdvancement.step(3, Skill.catalog.associateWith { SkillRank.NOVICE },
             listOf(raise(Skill.STEALTH, SkillRank.TRAINED)))
         assertEquals("2 of 3 spent · 1 cannot be used", stuck.spendingSummary())
     }
@@ -153,11 +153,11 @@ class SkillMatrixTest {
     }
 
     @Test fun theHeaderCountsTheMilestonePointsAndNamesItsTier() {
-        val tally = matrix(document(), 14, listOf(raise(Skill.STEALTH, SkillRank.TRAINED))).step.tally(planned = false)
-        assertEquals(PickTally("Level 14 skill points", "Paragon · up to Adept", total = 5, used = 3), tally)
-        assertEquals("Level 14 skill points, 2 of 5 left", tally.description)
+        val tally = matrix(document(), 13, listOf(raise(Skill.STEALTH, SkillRank.TRAINED))).step.tally(planned = false)
+        assertEquals(PickTally("Level 13 skill points", "Paragon · up to Adept", total = 5, used = 3), tally)
+        assertEquals("Level 13 skill points, 2 of 5 left", tally.description)
         assertEquals("Epic · up to Master · planned", matrix(document(), 21).step.tally(planned = true).subtitle)
-        assertEquals(-3, matrix(planned.copy(levels = planned.levels.filter { it.level != 4 }), 11).step.tally(false).left)
+        assertEquals(-3, matrix(planned.copy(levels = planned.levels.filter { it.level != 3 }), 11).step.tally(false).left)
     }
 
     @Test fun laterGrantsComeFromThePreviewOnlyAboveTheCurrentLevel() {
@@ -182,14 +182,14 @@ class SkillMatrixTest {
         val model = BuilderSession(store, AndroidContentSource(context.assets), ::starter)
         model.listings.close()
         model.create()
-        model.edit(BuilderEdit.Level(4))
-        assertTrue(model.current!!.rules.choices.single { it.slot == SkillAdvancement.slot(4) }.missing)
+        model.edit(BuilderEdit.Level(3))
+        assertTrue(model.current!!.rules.choices.single { it.slot == SkillAdvancement.slot(3) }.missing)
         val unfinished = Progression.unfinished(model.current!!)
 
-        model.spend(4, raise(Skill.NATURE, SkillRank.TRAINED))
+        model.spend(3, raise(Skill.NATURE, SkillRank.TRAINED))
         assertEquals(unfinished - 1, Progression.unfinished(model.current!!))
         model.spend(11, raise(Skill.NATURE, SkillRank.EXPERT))
-        assertEquals(4, model.current!!.document.level)
+        assertEquals(3, model.current!!.document.level)
         assertEquals(SkillRank.TRAINED, model.current!!.rules.skillRank(Skill.NATURE))
 
         val saved = model.current!!.document
@@ -210,8 +210,8 @@ class SkillMatrixTest {
         val model = BuilderSession(store, AndroidContentSource(context.assets), ::starter)
         model.listings.close()
         model.create()
-        model.edit(BuilderEdit.Level(4))
-        model.spend(4, raise(Skill.NATURE, SkillRank.TRAINED))
+        model.edit(BuilderEdit.Level(3))
+        model.spend(3, raise(Skill.NATURE, SkillRank.TRAINED))
 
         val row = model.current!!.rules.skillPickRows(Skill.catalog, freeSkillSlots, emptyList(), SkillRank.TRAINED)
             .single { it.skill == Skill.NATURE }

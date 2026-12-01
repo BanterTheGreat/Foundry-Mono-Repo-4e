@@ -37,7 +37,7 @@ class SharedContentAcceptanceTest {
             assertEquals(16 + level / 2, total(result, Statistic.REFLEX))
             assertEquals(12 + level / 2, total(result, Statistic.WILL))
             assertEquals(5, total(result, Statistic.SPEED))
-            assertEquals(6, result.proficiencies.size)
+            assertEquals(7, result.proficiencies.size)
             assertEquals(level, document.levels.flatMap { it.entries }.count {
                 it.slot.choiceId == "feat"
             })

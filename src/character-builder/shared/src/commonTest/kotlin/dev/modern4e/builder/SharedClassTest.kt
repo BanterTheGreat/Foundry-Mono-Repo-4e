@@ -27,7 +27,8 @@ class SharedClassTest {
                 ProficiencyChoice(ChoiceSlotId("fighter", ModernCreation.CLASS_SKILL_CHOICE, 0), Skill.ATHLETICS),
                 ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 0), Skill.MEDICINE),
                 ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 1), Skill.RELIGION),
-                ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 2), Skill.CRAFTING)))),
+                ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 2), Skill.CRAFTING),
+                ProficiencyChoice(ChoiceSlotId("creation", "free-skill", 3), Skill.NATURE)))),
     )
     private fun content(document: CharacterDocument, replacements: List<ContentEntry> = emptyList()): RulesContent {
         val all = definitions + replacements.associateBy { it.id }

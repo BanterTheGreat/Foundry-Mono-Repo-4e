@@ -20,9 +20,13 @@ class SkillAdvancementTest {
     @Test
     fun milestonesGrantTheirOwnPoolsAndTierCaps() {
         val pools = AdvancementRules.schedule.mapNotNull { row -> row.skillPoints?.let { row.level to (it.points to it.cap) } }
-        assertEquals(listOf(4 to (3 to SkillRank.EXPERT), 8 to (3 to SkillRank.EXPERT), 11 to (5 to SkillRank.ADEPT),
-            14 to (5 to SkillRank.ADEPT), 18 to (5 to SkillRank.ADEPT), 21 to (8 to SkillRank.MASTER),
-            24 to (8 to SkillRank.MASTER), 28 to (8 to SkillRank.MASTER)), pools)
+        assertEquals(listOf(
+            3 to (3 to SkillRank.EXPERT), 5 to (1 to SkillRank.EXPERT),
+            7 to (3 to SkillRank.EXPERT), 9 to (1 to SkillRank.EXPERT),
+            11 to (5 to SkillRank.ADEPT), 13 to (5 to SkillRank.ADEPT), 15 to (3 to SkillRank.ADEPT),
+            17 to (5 to SkillRank.ADEPT), 19 to (3 to SkillRank.ADEPT),
+            21 to (8 to SkillRank.MASTER), 23 to (8 to SkillRank.MASTER), 25 to (5 to SkillRank.MASTER),
+            27 to (8 to SkillRank.MASTER), 29 to (5 to SkillRank.MASTER)), pools)
         assertEquals(pools.map { it.first }, SkillAdvancement.levels)
         for (level in 1..30) {
             assertEquals(level in SkillAdvancement.levels,
@@ -39,15 +43,36 @@ class SkillAdvancementTest {
     }
 
     @Test
+    fun normalSkillDcUsesThePlaytestBenchmarksAtEveryLevel() {
+        assertEquals(listOf(
+            12, 13, 13, 16, 16, 17, 17, 18, 18, 19,
+            21, 22, 22, 24, 24, 25, 25, 26, 26, 27,
+            29, 30, 30, 31, 31, 32, 32, 34, 34, 35,
+        ), (1..30).map(AdvancementRules::normalSkillDc))
+    }
+
+    @Test
+    fun smallerAwardsKeepTheirOwnBudgetAndTheCurrentTierCap() {
+        val heroic = SkillAdvancement.step(5, emptyMap(), listOf(raise(Skill.NATURE, SkillRank.TRAINED)))
+        assertEquals(listOf(SkillIncreaseIssue.OverBudget(3, 1)), heroic.issues)
+        val paragon = SkillAdvancement.step(15, mapOf(Skill.NATURE to SkillRank.EXPERT),
+            listOf(raise(Skill.NATURE, SkillRank.ADEPT)))
+        assertEquals(listOf(SkillIncreaseIssue.OverBudget(5, 3)), paragon.issues)
+        val epic = SkillAdvancement.step(25, mapOf(Skill.NATURE to SkillRank.ADEPT),
+            listOf(raise(Skill.NATURE, SkillRank.MASTER)))
+        assertEquals(listOf(SkillIncreaseIssue.OverBudget(8, 5)), epic.issues)
+    }
+
+    @Test
     fun aPoolCanBeSplitOrSpentOnSuccessiveRanks() {
-        val split = SkillAdvancement.step(4, mapOf(Skill.CULTURE to SkillRank.NOVICE),
+        val split = SkillAdvancement.step(3, mapOf(Skill.CULTURE to SkillRank.NOVICE),
             listOf(raise(Skill.CULTURE, SkillRank.TRAINED), raise(Skill.STEALTH, SkillRank.NOVICE)))
         assertEquals(3, split.spent)
         assertEquals(0, split.left)
         assertEquals(emptyList(), split.issues)
         assertFalse(split.needsAttention)
 
-        val successive = SkillAdvancement.step(4, emptyMap(), listOf(raise(Skill.STEALTH, SkillRank.TRAINED)))
+        val successive = SkillAdvancement.step(3, emptyMap(), listOf(raise(Skill.STEALTH, SkillRank.TRAINED)))
         assertEquals(3, successive.spent)
         assertEquals(SkillRank.TRAINED, successive.rankAfter(Skill.STEALTH))
 
@@ -59,7 +84,7 @@ class SkillAdvancementTest {
 
     @Test
     fun ranksAboveTheTierCapAreFlaggedAndNotApplied() {
-        val step = SkillAdvancement.step(4, mapOf(Skill.ARCANA to SkillRank.EXPERT), listOf(raise(Skill.ARCANA, SkillRank.ADEPT)))
+        val step = SkillAdvancement.step(3, mapOf(Skill.ARCANA to SkillRank.EXPERT), listOf(raise(Skill.ARCANA, SkillRank.ADEPT)))
         assertEquals(listOf(SkillIncreaseIssue.AboveCap(Skill.ARCANA, SkillRank.ADEPT, SkillRank.EXPERT)), step.issues)
         assertEquals(SkillRank.EXPERT, step.rankAfter(Skill.ARCANA))
         assertEquals(0, step.spent)
@@ -67,14 +92,14 @@ class SkillAdvancementTest {
 
     @Test
     fun leftoverPointsKeepALevelOpenOnlyWhileTheyCanBuySomething() {
-        val untouched = SkillAdvancement.step(4, emptyMap(), emptyList())
+        val untouched = SkillAdvancement.step(3, emptyMap(), emptyList())
         assertTrue(untouched.canAfford)
         // One point left still buys Novice.
-        assertTrue(SkillAdvancement.step(4, mapOf(Skill.ARCANA to SkillRank.NOVICE),
+        assertTrue(SkillAdvancement.step(3, mapOf(Skill.ARCANA to SkillRank.NOVICE),
             listOf(raise(Skill.ARCANA, SkillRank.TRAINED))).needsAttention)
         // With no Untrained skill left, one point buys nothing: a Novice promotion costs 2.
         val crowded = Skill.catalog.associateWith { SkillRank.NOVICE }
-        val stuck = SkillAdvancement.step(4, crowded, listOf(raise(Skill.ARCANA, SkillRank.TRAINED)))
+        val stuck = SkillAdvancement.step(3, crowded, listOf(raise(Skill.ARCANA, SkillRank.TRAINED)))
         assertEquals(1, stuck.left)
         assertFalse(stuck.canAfford)
         assertFalse(stuck.needsAttention)
@@ -82,22 +107,22 @@ class SkillAdvancementTest {
 
     @Test
     fun unspentPointsNeverCarryToTheNextMilestone() {
-        val steps = SkillAdvancement.replay(starting, mapOf(8 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT),
+        val steps = SkillAdvancement.replay(starting, mapOf(7 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT),
             raise(Skill.STEALTH, SkillRank.NOVICE))))
-        assertEquals(3, steps.at(4).left)
-        assertEquals(3, steps.at(8).pool)
-        assertEquals(listOf(SkillIncreaseIssue.OverBudget(4, 3)), steps.at(8).issues)
+        assertEquals(3, steps.at(3).left)
+        assertEquals(3, steps.at(7).pool)
+        assertEquals(listOf(SkillIncreaseIssue.OverBudget(4, 3)), steps.at(7).issues)
     }
 
     @Test
-    fun theRulebookExampleReplaysThroughLevelFourteen() {
+    fun theRulebookExampleReplaysThroughLevelThirteen() {
         val steps = SkillAdvancement.replay(starting, mapOf(
-            4 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT)),
-            8 to listOf(raise(Skill.ENDURANCE, SkillRank.EXPERT)),
+            3 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT)),
+            7 to listOf(raise(Skill.ENDURANCE, SkillRank.EXPERT)),
             11 to listOf(raise(Skill.ATHLETICS, SkillRank.ADEPT)),
-            14 to listOf(raise(Skill.INSIGHT, SkillRank.EXPERT), raise(Skill.CULTURE, SkillRank.TRAINED))), through = 14)
-        assertEquals(listOf(4, 8, 11, 14), steps.map { it.level })
-        assertTrue(steps.all { it.issues.isEmpty() && it.left == 0 })
+            13 to listOf(raise(Skill.INSIGHT, SkillRank.EXPERT), raise(Skill.CULTURE, SkillRank.TRAINED))), through = 13)
+        assertEquals(listOf(3, 5, 7, 9, 11, 13), steps.map { it.level })
+        assertTrue(steps.filter { it.pool > 1 }.all { it.issues.isEmpty() && it.left == 0 })
         assertEquals(SkillRank.ADEPT, steps.last().rankAfter(Skill.ATHLETICS))
         assertEquals(SkillRank.TRAINED, steps.last().rankAfter(Skill.CULTURE))
         assertEquals(SkillRank.TRAINED, steps.last().rankAfter(Skill.ACROBATICS))
@@ -106,26 +131,26 @@ class SkillAdvancementTest {
     @Test
     fun anEarlierChangeRepricesLaterIncreasesAndKeepsTheirRanks() {
         val later = mapOf(11 to listOf(raise(Skill.ATHLETICS, SkillRank.ADEPT)),
-            14 to listOf(raise(Skill.STEALTH, SkillRank.TRAINED), raise(Skill.NATURE, SkillRank.NOVICE)))
-        val before = SkillAdvancement.replay(starting, later + (4 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT))))
+            13 to listOf(raise(Skill.STEALTH, SkillRank.TRAINED), raise(Skill.NATURE, SkillRank.NOVICE)))
+        val before = SkillAdvancement.replay(starting, later + (3 to listOf(raise(Skill.ATHLETICS, SkillRank.EXPERT))))
         assertEquals(emptyList(), before.at(11).issues)
 
         val after = SkillAdvancement.replay(starting, later)
         assertEquals(8, after.at(11).spent)
         assertEquals(listOf(SkillIncreaseIssue.OverBudget(8, 5)), after.at(11).issues)
         // The saved rank still counts, so the problem stays on the one milestone.
-        assertEquals(SkillRank.ADEPT, after.at(14).rankBefore(Skill.ATHLETICS))
-        assertEquals(emptyList(), after.at(14).issues)
+        assertEquals(SkillRank.ADEPT, after.at(13).rankBefore(Skill.ATHLETICS))
+        assertEquals(emptyList(), after.at(13).issues)
     }
 
     @Test
     fun anIncreaseTheCharacterAlreadyHasIsFlaggedAtNoCost() {
         val steps = SkillAdvancement.replay(starting + grant(Skill.STEALTH, SkillRank.TRAINED, level = 6),
-            mapOf(8 to listOf(raise(Skill.STEALTH, SkillRank.TRAINED))))
-        assertEquals(listOf(SkillIncreaseIssue.AlreadyHeld(Skill.STEALTH, SkillRank.TRAINED)), steps.at(8).issues)
-        assertEquals(0, steps.at(8).spent)
+            mapOf(7 to listOf(raise(Skill.STEALTH, SkillRank.TRAINED))))
+        assertEquals(listOf(SkillIncreaseIssue.AlreadyHeld(Skill.STEALTH, SkillRank.TRAINED)), steps.at(7).issues)
+        assertEquals(0, steps.at(7).spent)
         // A grant acquired later does not reach back to an earlier milestone.
-        assertEquals(SkillRank.UNTRAINED, steps.at(4).rankBefore(Skill.STEALTH))
+        assertEquals(SkillRank.UNTRAINED, steps.at(3).rankBefore(Skill.STEALTH))
     }
 
     private fun entry(id: String, category: EntryCategory, mechanics: Mechanics = Mechanics()) =
@@ -185,8 +210,8 @@ class SkillAdvancementTest {
 
     @Test
     fun reachedIncreasesRaiseRanksAndSkillTotals() {
-        val result = evaluate(character(8, mapOf(4 to listOf(raise(Skill.ARCANA, SkillRank.EXPERT)),
-            8 to listOf(raise(Skill.NATURE, SkillRank.TRAINED)))))
+        val result = evaluate(character(8, mapOf(3 to listOf(raise(Skill.ARCANA, SkillRank.EXPERT)),
+            7 to listOf(raise(Skill.NATURE, SkillRank.TRAINED)))))
 
         assertEquals(SkillRank.EXPERT, result.skillRank(Skill.ARCANA))
         assertEquals(SkillRank.TRAINED, result.skillRank(Skill.NATURE))
@@ -194,42 +219,42 @@ class SkillAdvancementTest {
         assertEquals(9, result.bonus(Skill.ARCANA))
         assertEquals(7, result.bonus(Skill.NATURE))
         assertEquals(9, assertIs<ContractResult.Available<CalculatedValue>>(result.skill(Skill.ARCANA)).value.total)
-        assertEquals(listOf(4, 8), result.skillIncreases.map { it.level })
-        assertTrue(listOf(4, 8).all { result.offer(it).filled })
+        assertEquals(listOf(3, 5, 7), result.skillIncreases.map { it.level })
+        assertTrue(listOf(3, 7).all { result.offer(it).filled })
     }
 
     @Test
     fun anUntouchedOrPartlySpentMilestoneStaysRequired() {
-        val result = evaluate(character(8, mapOf(8 to listOf(raise(Skill.CULTURE, SkillRank.NOVICE)))))
+        val result = evaluate(character(8, mapOf(7 to listOf(raise(Skill.CULTURE, SkillRank.NOVICE)))))
 
-        assertTrue(result.offer(4).missing)
-        assertTrue(result.offer(8).missing)
-        assertEquals(listOf("engine.unspentSkillPoints"), result.codes(4))
-        assertEquals("Spend the level 8 Skill Points: 2 left.",
-            result.diagnostics.single { it.slot == SkillAdvancement.slot(8) }.message)
+        assertTrue(result.offer(3).missing)
+        assertTrue(result.offer(7).missing)
+        assertEquals(listOf("engine.unspentSkillPoints"), result.codes(3))
+        assertEquals("Spend the level 7 Skill Points: 2 left.",
+            result.diagnostics.single { it.slot == SkillAdvancement.slot(7) }.message)
         assertEquals(SkillRank.NOVICE, result.skillRank(Skill.CULTURE))
         assertEquals(setOf(Skill.CULTURE), result.noviceSkills.keys)
     }
 
     @Test
     fun anIllegalMilestoneReportsWhyAndStaysRequired() {
-        val result = evaluate(character(8, mapOf(4 to listOf(raise(Skill.ARCANA, SkillRank.ADEPT)),
-            8 to listOf(raise(Skill.COMMAND, SkillRank.TRAINED)))))
+        val result = evaluate(character(8, mapOf(3 to listOf(raise(Skill.ARCANA, SkillRank.ADEPT)),
+            7 to listOf(raise(Skill.COMMAND, SkillRank.TRAINED)))))
 
-        assertEquals(listOf("engine.skillRankCap"), result.codes(4))
-        assertEquals(listOf("engine.skillRankHeld"), result.codes(8))
-        assertTrue(result.offer(4).missing && result.offer(8).missing)
+        assertEquals(listOf("engine.skillRankCap"), result.codes(3))
+        assertEquals(listOf("engine.skillRankHeld"), result.codes(7))
+        assertTrue(result.offer(3).missing && result.offer(7).missing)
         assertEquals(SkillRank.TRAINED, result.skillRank(Skill.ARCANA))
     }
 
     @Test
     fun plansAboveTheCharacterLevelStaySavedWithoutEffect() {
-        val plans = mapOf(4 to listOf(raise(Skill.ARCANA, SkillRank.EXPERT)), 11 to listOf(raise(Skill.ARCANA, SkillRank.ADEPT)))
+        val plans = mapOf(3 to listOf(raise(Skill.ARCANA, SkillRank.EXPERT)), 11 to listOf(raise(Skill.ARCANA, SkillRank.ADEPT)))
         val lowered = character(4, plans)
         val result = evaluate(lowered)
 
         assertEquals(SkillRank.EXPERT, result.skillRank(Skill.ARCANA))
-        assertEquals(listOf(4), result.skillIncreases.map { it.level })
+        assertEquals(listOf(3), result.skillIncreases.map { it.level })
         assertEquals(plans, lowered.skillIncreaseDecisions())
         assertEquals(SkillRank.ADEPT, evaluate(lowered.copy(level = 11)).skillRank(Skill.ARCANA))
         // Grants plus every saved plan price the upcoming milestone without raising the character's level.
@@ -250,12 +275,12 @@ class SkillAdvancementTest {
         val trained = eligibility(6, featLevel = 6)
         assertEquals(Eligibility.INELIGIBLE, trained.status)
         assertEquals(listOf<UnmetCondition>(UnmetCondition.Failed(required)), trained.unmet)
-        assertEquals(Eligibility.ELIGIBLE, eligibility(6, 6, 4 to SkillRank.EXPERT).status)
+        assertEquals(Eligibility.ELIGIBLE, eligibility(6, 6, 3 to SkillRank.EXPERT).status)
         // A higher rank also meets the requirement.
-        assertEquals(Eligibility.ELIGIBLE, eligibility(12, 12, 4 to SkillRank.EXPERT, 11 to SkillRank.ADEPT).status)
+        assertEquals(Eligibility.ELIGIBLE, eligibility(12, 12, 3 to SkillRank.EXPERT, 11 to SkillRank.ADEPT).status)
         // A rank bought after the selection does not reach back to it.
-        assertEquals(Eligibility.INELIGIBLE, eligibility(8, 6, 8 to SkillRank.EXPERT).status)
-        assertEquals(Eligibility.INELIGIBLE, eligibility(8, 2, 4 to SkillRank.EXPERT).status)
+        assertEquals(Eligibility.INELIGIBLE, eligibility(8, 6, 7 to SkillRank.EXPERT).status)
+        assertEquals(Eligibility.INELIGIBLE, eligibility(8, 2, 3 to SkillRank.EXPERT).status)
     }
 
     @Test
@@ -274,7 +299,7 @@ class SkillAdvancementTest {
 
     @Test
     fun trainingBoughtWithPointsMeetsTrainedPrerequisitesFromItsLevel() {
-        val bought = mapOf(4 to listOf(raise(Skill.NATURE, SkillRank.TRAINED)))
+        val bought = mapOf(3 to listOf(raise(Skill.NATURE, SkillRank.TRAINED)))
         fun status(document: CharacterDocument) = evaluate(document).entryEligibility.getValue("feat").status
 
         assertEquals(Eligibility.ELIGIBLE, status(character(6, bought, featLevel = 6)))
@@ -282,22 +307,39 @@ class SkillAdvancementTest {
         // A feat taken before the increase cannot rely on it.
         assertEquals(Eligibility.INELIGIBLE, status(character(6, bought, featLevel = 2)))
         assertEquals(Eligibility.INELIGIBLE,
-            status(character(6, mapOf(4 to listOf(raise(Skill.NATURE, SkillRank.NOVICE))), featLevel = 6)))
-        val result = evaluate(character(4, bought))
-        assertEquals(listOf(SkillAdvancement.slot(4)), result.proficiencies.getValue(Skill.NATURE))
+            status(character(6, mapOf(3 to listOf(raise(Skill.NATURE, SkillRank.NOVICE))), featLevel = 6)))
+        val result = evaluate(character(3, bought))
+        assertEquals(listOf(SkillAdvancement.slot(3)), result.proficiencies.getValue(Skill.NATURE))
         assertEquals(Skill.catalog, result.choices.single { it.slot == ModernCreation.freeSkillSlot(0) }.skills)
     }
 
     @Test
     fun increasesSurviveExportAndReopenAndOldSavesStayUnchanged() {
-        val document = character(8, mapOf(8 to listOf(raise(Skill.NATURE, SkillRank.TRAINED))))
+        val document = character(8, mapOf(7 to listOf(raise(Skill.NATURE, SkillRank.TRAINED))))
         val text = ContractCodec.encode(document)
 
         assertEquals(document, assertIs<ContractResult.Available<CharacterDocument>>(ContractCodec.decode(text)).value)
-        assertFalse("skillIncreases" in ContractCodec.encode(character(8)))
+        assertFalse("skillIncreases" in ContractCodec.encode(character(7)))
         assertFailsWith<IllegalArgumentException> {
-            LevelDecisions(4, skillIncreases = listOf(raise(Skill.NATURE, SkillRank.NOVICE), raise(Skill.NATURE, SkillRank.TRAINED)))
+            LevelDecisions(3, skillIncreases = listOf(raise(Skill.NATURE, SkillRank.NOVICE), raise(Skill.NATURE, SkillRank.TRAINED)))
         }
+    }
+
+    @Test
+    fun retiredPoolsMigrateOnDecodeWithoutDroppingOtherDecisions() {
+        val purchase = listOf(raise(Skill.NATURE, SkillRank.TRAINED))
+        val saved = character(8, mapOf(4 to purchase), featLevel = 4)
+        fun reopen(document: CharacterDocument) = assertIs<ContractResult.Available<CharacterDocument>>(
+            ContractCodec.decode(ContractCodec.encode(document))).value
+
+        val migrated = reopen(saved)
+        assertEquals(mapOf(3 to purchase), migrated.skillIncreaseDecisions())
+        assertEquals(saved.levels.single { it.level == 4 }.entries, migrated.levels.single { it.level == 4 }.entries)
+        assertEquals(SkillRank.TRAINED, evaluate(migrated).skillRank(Skill.NATURE))
+        assertEquals(migrated, reopen(migrated))
+
+        val withDestination = character(8, mapOf(3 to listOf(raise(Skill.ARCANA, SkillRank.EXPERT)), 4 to purchase))
+        assertEquals(withDestination, reopen(withDestination))
     }
 
     @Test
@@ -305,24 +347,24 @@ class SkillAdvancementTest {
         val operations = operations()
         suspend fun apply(document: CharacterDocument, level: Int, vararg increases: SkillIncrease) =
             operations.apply(document, BuilderEdit.SkillIncreases(level, increases.toList()))
-        val start = character(8)
+        val start = character(7)
 
-        val bought = apply(start, 4, raise(Skill.ARCANA, SkillRank.EXPERT))
+        val bought = apply(start, 3, raise(Skill.ARCANA, SkillRank.EXPERT))
         assertTrue(bought.applied)
         assertEquals(SkillRank.EXPERT, bought.state.rules.skillRank(Skill.ARCANA))
 
         for (rejected in listOf(
             apply(start, 5, raise(Skill.ARCANA, SkillRank.EXPERT)),
-            apply(start, 4, raise(Skill.NATURE, SkillRank.EXPERT)),
-            apply(start, 4, raise(Skill.ARCANA, SkillRank.ADEPT)),
-            apply(start, 4, raise(Skill.COMMAND, SkillRank.TRAINED)),
-            apply(start, 4, raise(Skill.PERCEPTION, SkillRank.NOVICE)),
+            apply(start, 3, raise(Skill.NATURE, SkillRank.EXPERT)),
+            apply(start, 3, raise(Skill.ARCANA, SkillRank.ADEPT)),
+            apply(start, 3, raise(Skill.COMMAND, SkillRank.TRAINED)),
+            apply(start, 3, raise(Skill.PERCEPTION, SkillRank.NOVICE)),
         )) {
             assertFalse(rejected.applied)
             assertEquals(start, rejected.state.document)
         }
 
-        val cleared = apply(bought.state.document, 4)
+        val cleared = apply(bought.state.document, 3)
         assertTrue(cleared.applied)
         assertEquals(emptyMap(), cleared.state.document.skillIncreaseDecisions())
     }
@@ -330,14 +372,14 @@ class SkillAdvancementTest {
     @Test
     fun anUpcomingMilestoneCanBePlannedAndEarlierEditsCanBreakIt() = synchronous {
         val operations = operations()
-        val first = operations.apply(character(4), BuilderEdit.SkillIncreases(4, listOf(raise(Skill.ARCANA, SkillRank.EXPERT))))
+        val first = operations.apply(character(3), BuilderEdit.SkillIncreases(3, listOf(raise(Skill.ARCANA, SkillRank.EXPERT))))
         val planned = operations.apply(first.state.document,
             BuilderEdit.SkillIncreases(11, listOf(raise(Skill.ARCANA, SkillRank.ADEPT))))
         assertTrue(planned.applied)
-        assertEquals(4, planned.state.document.level)
+        assertEquals(3, planned.state.document.level)
 
-        // Clearing level 4 is allowed even though it leaves the level 11 plan over budget.
-        val cleared = operations.apply(planned.state.document, BuilderEdit.SkillIncreases(4, emptyList()))
+        // Clearing level 3 is allowed even though it leaves the level 11 plan over budget.
+        val cleared = operations.apply(planned.state.document, BuilderEdit.SkillIncreases(3, emptyList()))
         assertTrue(cleared.applied)
         val reopened = SkillAdvancement.replay(cleared.state.rules.skillGrants,
             cleared.state.document.skillIncreaseDecisions()).at(11)
