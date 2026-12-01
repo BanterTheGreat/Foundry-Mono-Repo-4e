@@ -34,7 +34,7 @@ def read(path):
 
 def validate(data, initial=None):
     """Reject missing levels, malformed events, false coverage and broken totals."""
-    fields(data, 'schemaVersion id title creationIntroduction steps creationRules advancementTitle advancementIntroduction coverage levels initialPowerChoices abilityAllocation abilityBoostRules techniqueAcquisition')
+    fields(data, 'schemaVersion id title creationIntroduction steps creationRules advancementTitle advancementIntroduction coverage levels initialPowerChoices abilityAllocation techniqueAcquisition')
     require(type(data['schemaVersion']) is int and data['schemaVersion'] == 2, 'Unsupported schema')
     require(data['id'] == 'modern4e.creation-and-advancement.standard', 'Invalid identity')
     for key in ['title', 'creationIntroduction', 'advancementTitle', 'advancementIntroduction']:
@@ -71,11 +71,6 @@ def validate(data, initial=None):
     tradeoff = allocation['tradeoff']
     fields(tradeoff, 'maximumPairs loweredValue increase raisedMaximum')
     require(tradeoff == {'maximumPairs': 1, 'loweredValue': -1, 'increase': 1, 'raisedMaximum': allocation['nonMainMaximum'] + 1}, 'Unsupported paired tradeoff')
-    boosts = data['abilityBoostRules']
-    fields(boosts, 'threshold boostsPerIncreaseAtThreshold')
-    for key in boosts:
-        integer(boosts[key], 1)
-    require(boosts == {'threshold': 4, 'boostsPerIncreaseAtThreshold': 2}, 'Invalid ability boost rules')
     technique = data['techniqueAcquisition']
     fields(technique, 'firstLevel everyLevels count optional maximumEntryLevel requiresMatchingPowerSource description')
     for key in ['firstLevel', 'everyLevels', 'count']:

@@ -1,6 +1,6 @@
 # Level progression and 2.0 abilities
 
-Android and the shared engine support feats, class power acquisition and paragon paths through level 20. Ability advancement follows the 2.0 schedule through level 30. Boost three different abilities at levels 8, 14 and 28; level 21 boosts all six. A boost adds one below +4; from +4 it takes two boosts, the first of which is banked. Future picks remain saved when you lower a character's level. Armor Class, Fortitude, Reflex and Will use the 2.0 defense formulas, and Android Equipment accepts armor and neck enhancement values.
+Android and the shared engine support feats, class power acquisition and paragon paths through level 20. Ability advancement follows the 2.0 schedule through level 30. Boost three different abilities at levels 8, 14 and 28; level 21 boosts all six. Each boost raises the ability by one. Future picks remain saved when you lower a character's level. Armor Class, Fortitude, Reflex and Will use the 2.0 defense formulas, and Android Equipment accepts armor and neck enhancement values.
 
 Skills use the 2.0 list, with ranks from Untrained to Master; Android spends Skill Points to raise them. Level 1 takes the class skill, three other Trained skills and the theme's Novice skill, and each skill total is half level, rank bonus and other skill bonuses without an ability. Environment and Upbringing are disabled for the playtest. Importing validation remains open work.
 

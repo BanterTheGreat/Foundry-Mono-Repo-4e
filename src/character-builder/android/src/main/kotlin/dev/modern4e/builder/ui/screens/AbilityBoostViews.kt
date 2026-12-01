@@ -1,8 +1,6 @@
 package dev.modern4e.builder.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -52,8 +49,7 @@ internal fun AbilityBoostEditor(level: Int, planned: Boolean, rows: List<Ability
         Column(Modifier.fillMaxWidth().padding(horizontal = SheetTextInset)) {
             HorizontalDivider(color = Line)
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SheetNote("Below +4 a boost adds 1. From +4, two boosts add 1: the first is banked and fills half " +
-                    "the marker.")
+                SheetNote("Each boost raises the ability by 1.")
                 impact?.let {
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Ink, fontSize = 12.sp,
                         lineHeight = 15.sp)
@@ -63,7 +59,7 @@ internal fun AbilityBoostEditor(level: Int, planned: Boolean, rows: List<Ability
     }
 }
 
-/** One pressable ability: its name over its role tag, with the tick, current value and bank marker at the right. */
+/** One pressable ability: its name over its role tag, with the tick and current value at the right. */
 @Composable
 private fun AbilityBoostLine(row: AbilityBoostRow, press: () -> Unit) {
     Surface(
@@ -83,28 +79,9 @@ private fun AbilityBoostLine(row: AbilityBoostRow, press: () -> Unit) {
             if (row.chosen) {
                 Text("✓", Modifier.padding(end = 10.dp), color = Accent, fontSize = 18.sp)
             }
-            Column(Modifier.widthIn(min = 36.dp), horizontalAlignment = Alignment.End) {
-                Text(Progression.abilityPointsLabel(row.points), color = if (row.chosen) Accent else Ink,
-                    fontFamily = FontFamily.Serif, fontSize = 22.sp, textAlign = TextAlign.End)
-                if (row.showsBank) {
-                    BankMarker(row.score.banked)
-                }
-            }
-        }
-    }
-}
-
-/** The two halves of an ability's next point; a banked boost fills the first. */
-@Composable
-private fun BankMarker(banked: Boolean) {
-    Row(Modifier.semantics(mergeDescendants = true) {
-        contentDescription = if (banked) "One banked boost" else "No banked boost"
-    }, horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-        repeat(2) { half ->
-            val shape = RoundedCornerShape(1.dp)
-            Box(Modifier.size(width = 7.dp, height = 5.dp)
-                .background(if (banked && half == 0) Accent else Color.Transparent, shape)
-                .border(1.dp, Accent, shape))
+            Text(Progression.abilityPointsLabel(row.points), Modifier.widthIn(min = 36.dp),
+                color = if (row.chosen) Accent else Ink, fontFamily = FontFamily.Serif, fontSize = 22.sp,
+                textAlign = TextAlign.End)
         }
     }
 }
@@ -149,9 +126,6 @@ internal fun AbilityBoostCard(label: String, rows: List<AbilityBoostRow>, remain
                         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(row.ability.name.readable(), Modifier.weight(1f), fontFamily = FontFamily.Serif,
                             fontSize = 15.sp, lineHeight = 19.sp)
-                        if (row.showsBank) {
-                            BankMarker(row.score.banked)
-                        }
                         Text(Progression.abilityPointsLabel(row.points), Modifier.widthIn(min = 22.dp), color = Accent,
                             fontFamily = FontFamily.Serif, fontSize = 15.sp, lineHeight = 19.sp,
                             textAlign = TextAlign.End)

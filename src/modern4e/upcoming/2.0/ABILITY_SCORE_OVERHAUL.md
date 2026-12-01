@@ -1,5 +1,7 @@
 # Ability Score Overhaul
 
+Historical proposal. For the current rule, see [Ability Score Boosts](../../glossary/ability_score_boosts.typ).
+
 This 2.0 proposal gives characters more room to develop a third ability while slowing growth in abilities that are already high. Use the existing level 1 ability assignment.
 
 | Level | Ability boosts |

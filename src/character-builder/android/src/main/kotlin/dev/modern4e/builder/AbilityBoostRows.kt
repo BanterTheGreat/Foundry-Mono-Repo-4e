@@ -4,14 +4,10 @@ package dev.modern4e.builder
  * One ability on the boost sheet or a boost card.
  *
  * @property points the one value shown: the ability as of this milestone, with its draft boost applied.
- * @property score the boosted score behind [points], which decides the bank marker.
  * @property enabled whether the row can be pressed.
  */
-internal data class AbilityBoostRow(val ability: Ability, val points: Int, val score: AbilityScore, val role: AbilityRole?,
-    val chosen: Boolean, val enabled: Boolean) {
-    /** Only a score that banks its boosts has a marker. */
-    val showsBank: Boolean get() = score.points >= AbilityBoosts.BANKS_FROM
-}
+internal data class AbilityBoostRow(val ability: Ability, val points: Int, val role: AbilityRole?,
+    val chosen: Boolean, val enabled: Boolean)
 
 /** Each ability's points before any boost, as the rules engine counts them. */
 private fun startingPoints(document: CharacterDocument): Map<Ability, Int> {
@@ -42,7 +38,7 @@ internal fun abilityBoostRows(state: BuilderState, level: Int, picks: Set<Abilit
         ?.definition?.entry?.mechanics?.classProfile?.secondaryAbilities.orEmpty()
     return Ability.entries.map { ability ->
         val score = scores.getValue(ability)
-        val own = current.getValue(ability).points
+        val own = current.getValue(ability)
         val other = (state.rules.overviewAbilityTotals[ability] ?: own) - own
         val role = when {
             ability == document.abilities.mainAbility -> AbilityRole.MAIN
@@ -50,7 +46,7 @@ internal fun abilityBoostRows(state: BuilderState, level: Int, picks: Set<Abilit
             else -> null
         }
         val chosen = ability in boosted
-        AbilityBoostRow(ability, score.points + other, score, role, chosen,
+        AbilityBoostRow(ability, score + other, role, chosen,
             enabled = chooses && (chosen || boosted.size < AbilityBoosts.PICKS))
     }
 }
@@ -86,7 +82,7 @@ internal fun abilityBoostImpact(document: CharacterDocument, level: Int, picks: 
         if (changed.isNotEmpty()) {
             val score = drafted.getValue(changed.first())
             val name = changed.first().name.lowercase().replaceFirstChar { it.titlecase() }
-            val result = Progression.abilityPointsLabel(score.points) + if (score.banked) " with a banked boost" else ""
+            val result = Progression.abilityPointsLabel(score)
             val more = if (changed.size > 1) ", and ${changed.size - 1} more change" else ""
             return "Saving changes level $later: $name becomes $result$more."
         }

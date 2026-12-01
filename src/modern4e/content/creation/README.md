@@ -25,11 +25,9 @@ that its initial counts agree. Do not apply both descriptions as separate grants
 Each level's `abilityIncrease.amount` counts how many different abilities receive
 one boost. `CLASS` uses the starting allocation. `NONE` grants no boosts.
 `CHOOSE` grants three picks at levels 8, 14 and 28. `ALL` grants all six at 21.
-Resolve each boost in level order. Below `abilityBoostRules.threshold`, add 1.
-At or above it, bank boosts on that ability until you have
-`boostsPerIncreaseAtThreshold`, then spend them to add 1. The same rule applies
-to automatic boosts. Each row's `playerAttackBonus` is the total extra bonus
-to player attack rolls at that level. Add it once alongside the tier bonus.
+Each boost immediately raises the ability by 1, including the automatic boosts
+at level 21. Each row's `playerAttackBonus` is the total extra bonus to player
+attack rolls at that level. Add it once alongside the tier bonus.
 
 Levels 11–30 remain `PROVISIONAL`, matching the original source warning. The
 level-17 encounter power retains an unresolved attack/utility kind. Generic utility
