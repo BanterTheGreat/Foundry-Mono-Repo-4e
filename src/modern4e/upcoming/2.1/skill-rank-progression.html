@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern 4e 2.1 skill rank progression</title>
+<style>
+:root { color-scheme: light dark; --font-sans: system-ui, sans-serif; --radius: 8px; --foreground: CanvasText; --background: Canvas; --card: color-mix(in srgb, CanvasText 7%, Canvas); }
+body { max-width: 760px; margin: 24px auto; padding: 0 12px; font-family: var(--font-sans); }
+h1 { font-size: 1.4rem; }
+</style>
+</head>
+<body>
+<h1>Modern 4e 2.1 skill rank progression</h1>
+<style>.sg{font:14px var(--font-sans);text-align:center}.sg h3{margin:12px 0 6px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}.sc{background:var(--card);border-radius:var(--radius);padding:8px 3px}.sc small{display:block;margin:4px 0 6px}.sr{display:flex;justify-content:center;align-items:center;gap:3px;height:17px}.sr i{width:13px;height:11px;border-radius:2px;background:var(--c)}.sl{margin:6px 0}.sl b{color:var(--c)}@media(prefers-color-scheme:light){.sg{--rank-n:#2874a9;--rank-t:#8a6500;--rank-e:#7842ae;--rank-a:#ad4a17;--rank-m:#247244}}.sg{--rank-n:light-dark(#2874a9,#83cbff);--rank-t:light-dark(#8a6500,#f6d54d);--rank-e:light-dark(#7842ae,#c398ff);--rank-a:light-dark(#ad4a17,#ffa266);--rank-m:light-dark(#247244,#75d99b)}.sl b{color:var(--foreground)}.sl b:before{content:'';display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px;background:var(--c)}.sr{height:20px;gap:2px}.sr i{box-sizing:border-box;width:24px;height:17px;padding-right:2px;text-align:right;font:normal 700 10px/17px var(--font-sans);color:var(--background)}</style><div class="sg"><div class="sl"><b style="--c:var(--rank-n)">Novice</b> · <b style="--c:var(--rank-t)">Trained</b> · <b style="--c:var(--rank-e)">Expert</b> · <b style="--c:var(--rank-a)">Adept</b> · <b style="--c:var(--rank-m)">Master</b></div>
+<h3>Heroic</h3><div class="cards"><div class="sc"><strong>Level 1</strong><small>Starting ranks</small><div class="sr" style="--c:var(--rank-e)" aria-label="1 Expert"><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="2 Trained"><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="3 Novice"><i>+2</i><i>+2</i><i>+2</i></div></div>
+<div class="sc"><strong>Level 3</strong><small>Novice → Trained</small><div class="sr" style="--c:var(--rank-e)" aria-label="1 Expert"><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="3 Trained"><i>+4</i><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="2 Novice"><i>+2</i><i>+2</i></div></div>
+<div class="sc"><strong>Level 5</strong><small>Trained → Expert</small><div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="2 Trained"><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="2 Novice"><i>+2</i><i>+2</i></div></div>
+<div class="sc"><strong>Level 7</strong><small>Novice → Trained</small><div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="3 Trained"><i>+4</i><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="1 Novice"><i>+2</i></div></div>
+<div class="sc"><strong>Level 9</strong><small>Trained → Expert</small><div class="sr" style="--c:var(--rank-e)" aria-label="3 Expert"><i>+6</i><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="2 Trained"><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="1 Novice"><i>+2</i></div></div></div>
+<h3>Paragon</h3><div class="cards"><div class="sc"><strong>Level 11</strong><small>Expert → Adept<br>Novice → Trained</small><div class="sr" style="--c:var(--rank-a)" aria-label="1 Adept"><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="3 Trained"><i>+4</i><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 13</strong><small>Trained → Expert</small><div class="sr" style="--c:var(--rank-a)" aria-label="1 Adept"><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="3 Expert"><i>+6</i><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="2 Trained"><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 15</strong><small>Expert → Adept</small><div class="sr" style="--c:var(--rank-a)" aria-label="2 Adept"><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="2 Trained"><i>+4</i><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 17</strong><small>Trained → Expert</small><div class="sr" style="--c:var(--rank-a)" aria-label="2 Adept"><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="3 Expert"><i>+6</i><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="1 Trained"><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 19</strong><small>Expert → Adept</small><div class="sr" style="--c:var(--rank-a)" aria-label="3 Adept"><i>+8</i><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="1 Trained"><i>+4</i></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div></div>
+<h3>Epic</h3><div class="cards"><div class="sc"><strong>Level 21</strong><small>Adept → Master<br>Trained → Expert</small><div class="sr" style="--c:var(--rank-m)" aria-label="1 Master"><i>+10</i></div>
+<div class="sr" style="--c:var(--rank-a)" aria-label="2 Adept"><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="3 Expert"><i>+6</i><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="0 Trained"></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 23</strong><small>Expert → Adept</small><div class="sr" style="--c:var(--rank-m)" aria-label="1 Master"><i>+10</i></div>
+<div class="sr" style="--c:var(--rank-a)" aria-label="3 Adept"><i>+8</i><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="0 Trained"></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 25</strong><small>Adept → Master</small><div class="sr" style="--c:var(--rank-m)" aria-label="2 Master"><i>+10</i><i>+10</i></div>
+<div class="sr" style="--c:var(--rank-a)" aria-label="2 Adept"><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="2 Expert"><i>+6</i><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="0 Trained"></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 27</strong><small>Expert → Adept</small><div class="sr" style="--c:var(--rank-m)" aria-label="2 Master"><i>+10</i><i>+10</i></div>
+<div class="sr" style="--c:var(--rank-a)" aria-label="3 Adept"><i>+8</i><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="1 Expert"><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="0 Trained"></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div>
+<div class="sc"><strong>Level 29</strong><small>Adept → Master</small><div class="sr" style="--c:var(--rank-m)" aria-label="3 Master"><i>+10</i><i>+10</i><i>+10</i></div>
+<div class="sr" style="--c:var(--rank-a)" aria-label="2 Adept"><i>+8</i><i>+8</i></div>
+<div class="sr" style="--c:var(--rank-e)" aria-label="1 Expert"><i>+6</i></div>
+<div class="sr" style="--c:var(--rank-t)" aria-label="0 Trained"></div>
+<div class="sr" style="--c:var(--rank-n)" aria-label="0 Novice"></div></div></div></div>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power picker alternatives</title>
+<!-- Throwaway Android folio prototype. Open directly or use ?variant=A, B, or C. -->
+<style>
+:root { --paper:#f3eddf; --ink:#322b25; --dim:#71675c; --line:#c9bda7; --wash:#e8ddcb; --accent:#863f36; --daily:#354ba4 }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); font:14px/1.45 system-ui,sans-serif }
+h3 { font:normal 19px Georgia,serif; margin:0 }
+small { color:var(--dim) }
+button,input { font:inherit; color:inherit; border-radius:3px }
+button { cursor:pointer; padding:8px 11px; min-height:40px; background:var(--paper); border:1px solid var(--line) }
+button:disabled { opacity:.45; cursor:default }
+button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid var(--daily); outline-offset:-2px }
+.phone { max-width:410px; margin:auto }
+.folio { background:var(--paper); border:1px solid var(--line); border-radius:6px; overflow:hidden }
+.sheet { display:flex; flex-direction:column; height:670px; padding:10px 18px 0 }
+.handle { width:32px; height:4px; background:var(--line); border-radius:3px; margin:0 auto 10px; flex:none }
+#content { flex:1; min-height:0; display:flex; flex-direction:column; gap:8px }
+#content > * { flex-shrink:0 }
+#content .scroll { flex:1; min-height:0; overflow:auto; scrollbar-color:var(--accent) var(--wash); scrollbar-width:thin }
+#query { background:var(--paper); border:1px solid var(--line); width:100%; min-height:42px; padding:9px }
+#count { display:block; margin:4px 0 7px }
+.index-row { text-align:left; width:100%; margin-bottom:5px; display:flex; align-items:center; gap:8px; justify-content:space-between }
+.index-row strong { font:16px Georgia,serif }
+.staged { outline:2px solid var(--accent); outline-offset:-2px; background:var(--wash) }
+.quiet { color:var(--accent); border-color:transparent; background:transparent }
+.primary { color:white; background:var(--accent); border-color:var(--accent) }
+.reader-top { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.reader-top .quiet { padding-left:0 }
+.page-position { color:var(--dim); text-align:center; font-size:11px }
+.specimen-note { color:var(--dim); font-size:11px; margin:7px 10px }
+.page-dots { display:flex; justify-content:center; gap:2px }
+.page-dots button { display:grid; place-items:center; min-height:40px; width:34px; padding:0; border:0 }
+.page-dots button::after { content:""; width:8px; height:8px; border:1px solid var(--accent); border-radius:2px }
+.page-dots button[aria-current="true"]::after { background:var(--accent) }
+.page-dots button:hover { background:var(--wash) }
+.browse { display:flex; align-items:center; justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); padding-bottom:6px }
+.browse-title { font:17px Georgia,serif }
+.jump-row { min-height:48px }
+.level-badge { background:var(--ink); color:var(--paper); padding:1px 5px; font-size:11px; min-width:19px; text-align:center }
+.swipe-page { touch-action:pan-y pinch-zoom }
+@media (prefers-reduced-motion:no-preference) {
+  .swipe-page[data-motion] .power { animation:page-in 180ms ease-out }
+  .swipe-page[data-motion="back"] .power { --offset:-16px }
+  @keyframes page-in { from { opacity:.45; transform:translateX(var(--offset,16px)) } }
+}
+.power { border:1px solid var(--line) }
+.power header { background:var(--daily); color:white; padding:9px 11px }
+.power header p { margin:3px 0 0; font-size:12px }
+.traits { display:flex; flex-wrap:wrap; gap:4px; margin:7px 0 0 }
+.traits span { font-size:11px; padding:1px 5px; border:1px solid currentColor; border-radius:2px }
+.flavor { margin:8px 10px; font:italic 13px/1.45 Georgia,serif; color:var(--dim) }
+.rules p { margin:0; padding:6px 10px; font-size:13px }
+.rules p:nth-of-type(odd) { background:#354ba410 }
+.rules h4 { margin:0; padding:7px 10px; background:var(--wash); border-top:1px solid var(--line) }
+.compare { border:1px solid var(--line); border-left:3px solid var(--daily); margin-bottom:8px; padding:8px 10px }
+.compare p { margin:4px 0; font-size:12px }
+.compare .traits { margin:4px 0 }
+.compare details { margin-top:5px }
+.compare summary { padding:8px 0; color:var(--accent); cursor:pointer }
+.compare button { float:right }
+.compare::after { content:""; display:block; clear:both }
+footer { border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; padding:8px 0; margin-top:8px; gap:6px }
+footer small { margin-right:auto }
+.switcher { position:sticky; bottom:4px; margin:8px auto 0; display:flex; align-items:center; justify-content:space-between; gap:8px; width:max-content; max-width:100%; background:#322b25; color:white; border-radius:24px; padding:4px; box-shadow:0 2px 6px #0004 }
+.switcher button { background:transparent; border-color:#776c61; border-radius:50%; min-width:40px }
+.switcher span { min-width:150px; text-align:center }
+</style>
+<main class="phone">
+  <div class="folio">
+    <section class="sheet" aria-label="Power picker">
+      <div class="handle"></div>
+      <div id="search"><input id="query" type="search" aria-label="Search powers" placeholder="Search name, traits or rules"><small id="count"></small></div>
+      <div id="content"></div>
+      <footer>
+        <small id="selection" aria-live="polite"></small>
+        <button id="cancel" class="quiet">Cancel</button>
+        <button id="save" class="primary">Save</button>
+      </footer>
+    </section>
+  </div>
+  <nav class="switcher" aria-label="Prototype alternatives">
+    <button id="previous" aria-label="Previous design">←</button>
+    <span id="design" aria-live="polite"></span>
+    <button id="next" aria-label="Next design">→</button>
+  </nav>
+</main>
+<script id="specimens" type="application/json">
+[
+  {"name": "Arcane Deflection", "flavor": "Your blade weaves in a pattern that deflects attacks directed at your nearby allies.", "traits": ["Arcane", "Stance", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "2[W] + Intelligence damage."], ["Effect", "Until the stance ends, you can use the Arcane Deflection Attack power."], ["Grants", "Arcane Deflection Attack"]]}, {"title": "Arcane Deflection Attack", "usage": "At-will", "action": "Immediate interrupt", "range": "Personal", "rules": [["Requirement", "The Arcane Deflection power must be active to use this power."], ["Trigger", "An enemy hits an ally who is adjacent to you"], ["Special", "Make an Intelligence attack vs. the triggering enemy's attack roll"], ["Hit", "The triggering enemy's attack misses the ally."]]}], "level": 9},
+  {"name": "Glamor Blade", "flavor": "As you cut into your foe, the air shimmers around you for a split second, and then two of you stand before the enemy.", "traits": ["Arcane", "Conjuration", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "1[W] +Intelligence damage."], ["Effect", "You conjure a duplicate of yourself on a solid surface in a square adjacent to the target. The duplicate lasts until the end of the encounter or until you drop to 0 hit points or fewer. Enemies cannot move through the duplicate's space, but allies can. The duplicate disappears if you end any turn more than 5 squares away from it."], ["Rule", "You and the duplicate share your statistics and actions. Actions the duplicate takes come from your normal allotment of actions, and it can take any actions normally available to you. You can make attacks, including opportunity attacks, as though you occupied the same space as the duplicate. The duplicate can be targeted by attacks and provokes opportunity attacks. Any effect that targets you and the duplicate affects you only once."]]}], "level": 9},
+  {"name": "Isolating Aegis", "flavor": "Your aegis's magic robs your foe of allies.", "traits": ["Arcane", "Force", "Implement"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Ranged 10", "rules": [["Target", "One creature marked by your Swordmage Aegis power"], ["Attack", "Intelligence vs. Will"], ["Hit", "2d6 + Intelligence force damage, and the target is not considered an ally to its allies and vice versa for the purpose of powers and auras. This effect lasts until the end of the encounter or until the target is no longer marked by your Swordmage Aegis power."], ["Miss", "Half damage, and the target is not considered an ally to its allies and vice versa for the purpose of powers and auras. This effect lasts until the end of your next turn."], ["Aegis of Ensnarement", "If the target starts its turn adjacent to a creature other than you and is within 10 squares of you, you can use the immediate reaction of your aegis of ensnarement on the target."]]}], "level": 9},
+  {"name": "Leaping Flames", "flavor": "Your attack gives life to a tenacious flame that pursues and burns your enemies long after the initial foe shakes it off.", "traits": ["Arcane", "Fire", "Implement"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Ranged 20", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "1d10 + Intelligence fire damage, and ongoing 5 fire damage (save ends, see below)."], ["Miss", "Half damage, and no ongoing fire damage."], ["Effect", "When a creature saves against the ongoing damage from this power, place leaping flames in a square adjacent to that creature. When a creature is in the same square as leaping flames, that creature gains ongoing 5 fire damage (save ends) and you remove leaping flames from the board. This process continues until the end of the encounter, at which point the flames disappear. A creature can be affected by these flames only once in an encounter. If no creature is currently affected by the flames, move the flames 1 square at the start of your turn."]]}], "level": 9},
+  {"name": "Lightning Strider", "flavor": "Your body becomes like a bolt of lightning as you shoot from enemy to enemy, launching attack after attack.", "traits": ["Arcane", "Lightning", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Effect", "Teleport 4 squares"], ["Primary Attack", "Intelligence vs. AC"], ["Hit", "1[W] + Strength lightning damage."], ["Effect", "You can teleport 3 squares, and then make a secondary attack."], ["Secondary Target", "One creature other than the primary target."], ["Secondary Attack", "Intelligence vs. AC"], ["Hit", "1[W] lightning damage."], ["Effect", "You can teleport 2 squares, and then make a tertiary attack."], ["Tertiary Target", "One creature other than the primary and secondary targets."], ["Tertiary Attack", "Intelligence vs. AC"], ["Hit", "1[W] lightning damage."]]}], "level": 9},
+  {"name": "Binding Aegis", "level": 1, "flavor": "Your enemy is held fast by invisible magic bonds. If it manages to escape, your retribution is swift.", "traits": ["Arcane", "Teleportation"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Ranged 10", "rules": [["Target", "One creature marked by your Swordmage Aegis power"], ["Effect", "The target is immobilized (save ends)."], ["Aftereffect", "You can use a free action to teleport up to 10 squares to a square adjacent to the target and use a melee at-will attack power against it."], ["Aegis of Ensnarement", "If you hit with this attack, the target falls prone."]]}]},
+  {"name": "Blade of Judgment", "level": 1, "flavor": "You pour arcane energy into improving your aegis.", "traits": ["Arcane", "Lightning", "Teleportation", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Immediate reaction", "range": "Melee weapon", "rules": [["Trigger", "An ally within 5 squares of you is hit by an enemy you have marked"], ["Target", "The triggering enemy"], ["Effect", "You teleport the target to a square adjacent to you and make the following attack."], ["Attack", "Intelligence vs. AC"], ["Hit", "2[W] + Intelligence damage, and the target takes 5 ongoing lightning damage (save ends)."], ["Miss", "Half damage, and the target takes 5 extra lightning damage."]]}]},
+  {"name": "Burning Blade", "level": 1, "flavor": "Your fiery blade lunges toward your enemy, and its arcane warmth seeks to flare again in the wounds of your foes.", "traits": ["Arcane", "Fire", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "2[W] + Intelligence fire damage."], ["Effect", "Until the end of the encounter, your melee attacks deal extra fire damage equal to your Strength"]]}]},
+  {"name": "Dance of the Sword", "level": 1, "flavor": "Your dazzling display of swordplay and magic captivates your foes and causes them to neglect combat tactics and opportunities.", "traits": ["Arcane", "Charm", "Implement", "Psychic"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Close burst 2", "rules": [["Target", "Each enemy in the burst"], ["Attack", "Intelligence vs. Will"], ["Hit", "1d8 + Intelligence psychic damage, and the target cannot make opportunity attacks or shift (save ends)."], ["Miss", "Half damage, and until the end of your next turn, the target cannot make opportunity attacks or shift."]]}]},
+  {"name": "Dimensional Thunder", "level": 1, "flavor": "As you pass unseen through dimensional space, you leave in your wake a thunderous roar that bombards enemies upon your arrival.", "traits": ["Arcane", "Teleportation", "Thunder", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. Fortitude"], ["Hit", "2[W] + Intelligence thunder damage."], ["Effect", "Teleport a number of squares equal to your Constitution."], ["Effect", "Each enemy adjacent to you gains ongoing 5 thunder damage (save ends)."]]}]},
+  {"name": "Dragon's Teeth", "level": 1, "flavor": "When you strike, darts of force explode from your weapon. The shards dig into your foes' flesh, goading them to move in your direction.", "traits": ["Arcane", "Force", "Implement"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Close blast 5", "rules": [["Target", "Each enemy in the blast"], ["Attack", "Intelligence vs. Reflex"], ["Hit", "1d8 + Intelligence force damage. The target takes damage equal to your Strength if it does not end its turn adjacent to you (save ends)."], ["Miss", "Half damage."]]}]},
+  {"name": "Deep Freeze", "level": 5, "flavor": "Driving your blade home, you hiss a word of power , and white bone-chililng mist begins to seep from your foe's body.", "traits": ["Arcane", "Cold", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. Fortitude"], ["Hit", "2[W] + Intelligence damage."], ["Effect", "until the end of the encounter, any enemy takes 1d10 cold damage when it moves adjacent to or starts its turn adjacent to the target."]]}]},
+  {"name": "Dimensional Bond", "level": 5, "flavor": "Your sword thrust connects you with your foe and creates a dimensional bond that allows you to teleport to its location.", "traits": ["Arcane", "Teleportation", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "2[W] + Intelligence damage."], ["Miss", "Half damage."], ["Effect", "Until the end of the encounter, you can teleport 10 squares as a move action. You must end this movement adjacent to the target."]]}]},
+  {"name": "Elemental Foible", "level": 5, "flavor": "You weave a deadly symbol in your foe's flesh. This hateful glyph leaves your enemy's body fragile to the elements.", "traits": ["Arcane", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "1[W] + Intelligence damage."], ["Effect", "The target gains vulnerable 5 to a damage type of your choice: acid, cold, fire, lightning, or thunder. The vulnerability lasts until the end of the encounter."]]}]},
+  {"name": "Energy Theft", "level": 5, "flavor": "You draw on your enemy's natural resilience to protect your allies from harm.", "traits": ["Arcane", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "1[W] + Intelligence damage."], ["Effect", "Choose acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder. The target gains vulnerable 5 to that damage type (save ends). Each ally within 5 squares of you gains resist 5 to that damage type until the end of the encounter."]]}]},
+  {"name": "Enervating Slash", "level": 5, "flavor": "Your weapon turns pitch black as you strike. The wound it leaves behind drains your enemy of strength when it attacks your allies.", "traits": ["Arcane", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. Fortitude"], ["Hit", "2[W] + Intelligence damage."], ["Effect", "The target's attacks deal half damage to your allies (save ends)."]]}]},
+  {"name": "Lingering Lightning", "level": 5, "flavor": "Tendrils of bluish white lightning course from your blade to electrocute your enemies.", "traits": ["Arcane", "Implement", "Lightning"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Ranged 5", "rules": [["Target", "One, two, or three creatures"], ["Attack", "Intelligence vs. Reflex, one attack per target"], ["Hit", "1d8 + Intelligence damage, and ongoing 5 lightning damage (save ends)."], ["Miss", "Half damage, and no ongoing damage."]]}]},
+  {"name": "Be Gone", "level": 9, "flavor": "Your backhanded strike sends your enemey elsewhere.", "traits": ["Arcane", "Reliable", "Teleportation", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "2[W] + Intelligence damage, and you teleport the target 5 squares."]]}]},
+  {"name": "Beacon Blade", "level": 9, "flavor": "As you slash at your foe, your sword glows with a blinding light, banishing the gloom around you.", "traits": ["Arcane", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. AC"], ["Hit", "1[W] + Intelligence damage, and the target is blinded (save ends)."], ["Effect", "The target is illuminated untl the end of the encounter, shedding bright light within 10 squares around it. Even if it turns invisible, its location can be pinpointed automatically, though the normal -5 penalty to the attack roll still applies."]]}]},
+  {"name": "Blade Bolt", "level": 9, "flavor": "Throwing your sword, you transform the weapon into a bolt of lightning that cripples your foe.", "traits": ["Arcane", "Lightning", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Ranged 5", "rules": [["Requirement", "You must throw your melee weapon at the target."], ["Target", "One creature"], ["Attack", "Intelligence vs. Fortitude"], ["Hit", "2[W] + Intelligence lightning damage, and the target is slowed (save ends). Also, the target is marked by your Swordmage Aegis power. Marking the target does not remove the mark on another target already affected by your Swordmage Aegis."], ["Miss", "Half damage, and the target is slowed until the end of your next turn."], ["Effect", "Your weapon returns to your hand."]]}]},
+  {"name": "Dimensional Echoes", "level": 9, "flavor": "As you strike, you create an arcane bond between yourself and your foe, allowing you to slip either of you between narrow gaps between the worlds.", "traits": ["Arcane", "Force", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. Fortitude"], ["Hit", "2[W] + Intelligence force damage."], ["Miss", "Half damage."], ["Effect", "Until the end of the encounter, you can teleport yourself or the target of this power 1 square as a move action."]]}]},
+  {"name": "Forceful Dismissal", "level": 9, "flavor": "Bored with your foes, you give them a dismissive wave with your sword that sends them tumbling to the ground.", "traits": ["Arcane", "Force", "Implement"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Close blast 3", "rules": [["Target", "Each creature in the blast"], ["Attack", "Intelligence vs. Fortitude"], ["Hit", "2d8 + Intelligence force damage, and you push the target a number of squares equal to your Strength and knock it prone."], ["Miss", "Half damage, and you push the target 1 square."]]}]},
+  {"name": "Hellspike Assault", "level": 9, "flavor": "Your blade bursts into flame as you stab a foe. You and the foe are then whisked away to another enemy.", "traits": ["Arcane", "Fire", "Teleportation", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Attack", "Intelligence vs. Reflex"], ["Hit", "1[W] + Intelligence fire damage."], ["Effect", "Make a secondary attack."], ["Secondary Target", "One creature within 5 squares of you other than the primary target"], ["Effect", "You teleport to a space that must be adjacent to the secondary target. If you hit the primary target, you can also teleport the primary target to a space adjacent to you."], ["Secondary Attack", "Intelligence vs. AC"], ["Hit", "2[W] + Intelligence fire damage."]]}]},
+  {"name": "Terrifying Impact", "flavor": "Giving an exultant battle cry, you pulverize an opponent and put the fear of impending doom in nearby foes.", "traits": ["Invigorating", "Frightening", "Martial", "Weapon"], "phases": [{"title": null, "usage": "Daily", "action": "Standard", "range": "Melee weapon", "rules": [["Target", "One creature"], ["Primary Attack", "Strength vs. AC"], ["Hit", "2[W] + Strength damage."], ["Weapon", "If you're wielding an axe, a hammer, or a mace, the primary attack deals extra damage equal to your Constitution."], ["Effect", "Make a secondary attack, which has the fear keyword."], ["Secondary Target", "Each enemy within 3 squares of the primary target"], ["Secondary Attack", "Constitution vs. Will"], ["Hit", "You push the target 1 square."]]}], "level": 9, "note": "Fighter specimen · Frightening labels the secondary attack for this demo."}
+]
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const specimens = JSON.parse(byId('specimens').textContent);
+const names = ['Index → Reader', 'Swipe Folio', 'Compare Outcomes'];
+const keys = ['A', 'B', 'C'];
+const params = new URLSearchParams(location.search);
+let variant = Math.max(0, keys.indexOf(params.get('variant') ?? 'B'));
+let jumpOpen = false;
+let swipeStart = null;
+let visiblePowers = [];
+let reading = null;
+let draft = null;
+let saved = null;
+const expanded = new Set();
+
+const escape = text => String(text).replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+
+function traits(power) {
+  return '<div class="traits">' + power.traits.map(trait => '<span>' + escape(trait) + '</span>').join('') + '</div>';
+}
+
+function rules(power) {
+  return '<div class="rules">' + power.phases.map(phase => {
+    const title = phase.title
+      ? '<h4>' + escape(phase.title) + ' · ' + escape([phase.usage, phase.action, phase.range].join(' · ')) + '</h4>'
+      : '';
+    return title + phase.rules.map(([label, text]) => '<p><b>' + escape(label) + '.</b> ' + escape(text) + '</p>').join('');
+  }).join('') + '</div>';
+}
+
+function specimenNote(power) {
+  return power.note ? `<p class="specimen-note">${escape(power.note)}</p>` : '';
+}
+
+function card(power) {
+  const phase = power.phases[0];
+  return `<article class="power"><header><h3>${escape(power.name)}</h3>
+    <p>${escape([phase.usage, phase.action, phase.range].join(' · '))}</p>${traits(power)}</header>${specimenNote(power)}
+    <p class="flavor">${escape(power.flavor)}</p>${rules(power)}</article>`;
+}
+
+function chooseButton(power) {
+  const chosen = draft === power.name;
+  return `<button data-choose="${escape(power.name)}" aria-pressed="${chosen}">${chosen ? '✓ Chosen' : 'Choose'}</button>`;
+}
+
+function indexReader(rows) {
+  const current = rows.find(power => power.name === reading);
+  if (current) {
+    return `<div class="reader-top"><button class="quiet" data-index>‹ All powers</button>${chooseButton(current)}</div>
+      <div class="scroll" tabindex="0" aria-label="Power rules">${card(current)}</div>`;
+  }
+  return `<div class="scroll" tabindex="0" aria-label="Power index">${rows.map(power =>
+    `<button class="index-row ${draft === power.name ? 'staged' : ''}" data-read="${escape(power.name)}">
+      <span><strong>${escape(power.name)}</strong><br><small>${escape(power.traits.join(' · '))}</small></span>
+      <span>${draft === power.name ? '✓' : '›'}</span></button>`).join('')}</div>`;
+}
+
+function pagedFolio(rows, motion) {
+  const index = Math.max(0, rows.findIndex(power => power.name === reading));
+  const current = rows[index];
+  if (jumpOpen) {
+    return `<div class="browse"><span class="browse-title">All powers</span><button class="quiet" data-jump>Back to power</button></div>
+      <div class="scroll" tabindex="0" aria-label="Power index">${rows.map(power =>
+        `<button class="index-row jump-row ${draft === power.name ? 'staged' : ''}" data-read="${escape(power.name)}"
+          ${current === power ? 'aria-current="true"' : ''}>
+          <strong>${escape(power.name)}</strong>
+          <span>${draft === power.name ? '✓ ' : ''}<span class="level-badge" aria-label="Level ${power.level}">${power.level}</span></span>
+        </button>`).join('')}</div>`;
+  }
+  const start = Math.max(0, Math.min(index - 3, rows.length - 7));
+  const dots = rows.slice(start, start + 7);
+  return `<nav aria-label="Power pages">
+    <div class="page-position" aria-live="polite">${index + 1} of ${rows.length}</div>
+    <div class="page-dots">${dots.map((power, offset) => {
+      const position = start + offset;
+      return `<button data-read="${escape(power.name)}" aria-label="${escape(power.name)}, ${position + 1} of ${rows.length}"
+        aria-current="${position === index}"></button>`;
+    }).join('')}</div></nav>
+    <div class="browse"><button data-jump>All powers <small>⌄</small></button>${chooseButton(current)}</div>
+    <div class="scroll swipe-page" tabindex="0" aria-label="Power rules"${motion ? ` data-motion="${motion}"` : ''}>${card(current)}</div>`;
+}
+
+function turnPage(step) {
+  const index = Math.max(0, visiblePowers.findIndex(power => power.name === reading));
+  const next = visiblePowers[index + step];
+  if (next) {
+    reading = next.name;
+    render(false, step < 0 ? 'back' : 'forward');
+  }
+}
+
+function compareOutcomes(rows) {
+  return `<div class="scroll" tabindex="0" aria-label="Compare powers">${rows.map(power => {
+    const phase = power.phases[0];
+    const attack = phase.rules.find(([label]) => label.endsWith('Attack'))?.[1];
+    const summary = phase.rules.find(([label]) => label === 'Hit' || label === 'Effect');
+    return `<article class="compare ${draft === power.name ? 'staged' : ''}">
+      <h3>${escape(power.name)}</h3><p>${escape([phase.action, phase.range, attack].filter(Boolean).join(' · '))}</p>
+      ${traits(power)}${specimenNote(power)}
+      ${summary ? `<p><b>${escape(summary[0])}.</b> ${escape(summary[1])}</p>` : ''}
+      ${chooseButton(power)}
+      <details data-power="${escape(power.name)}" ${expanded.has(power.name) ? 'open' : ''}><summary>Full rules</summary>
+      <p class="flavor">${escape(power.flavor)}</p>${rules(power)}</details></article>`;
+  }).join('')}</div>`;
+}
+
+function render(preserveScroll = false, motion) {
+  const query = byId('query').value.toLowerCase().trim();
+  const rows = specimens.filter(power => JSON.stringify(power).toLowerCase().includes(query));
+  const content = byId('content');
+  const top = preserveScroll ? content.querySelector('.scroll')?.scrollTop ?? 0 : 0;
+  visiblePowers = rows;
+  byId('search').hidden = variant === 1 ? !jumpOpen : variant === 0 && rows.some(power => power.name === reading);
+  byId('count').textContent = rows.length + ' matching powers';
+  byId('design').textContent = keys[variant] + ' · ' + names[variant];
+  content.innerHTML = rows.length
+    ? [indexReader, pagedFolio, compareOutcomes][variant](rows, motion)
+    : '<p>No matching powers.</p>' + (jumpOpen ? '<button data-jump>Back to power</button>' : '');
+  const scroll = content.querySelector('.scroll');
+  if (scroll) scroll.scrollTop = top;
+  for (const details of content.querySelectorAll('details')) {
+    details.ontoggle = () => {
+      if (details.open) expanded.add(details.dataset.power);
+      else expanded.delete(details.dataset.power);
+    };
+  }
+  byId('selection').textContent = draft !== saved
+    ? 'Draft · ' + draft : saved ? 'Saved · ' + saved : '';
+  byId('save').disabled = draft === saved;
+  byId('cancel').disabled = draft === saved;
+}
+
+byId('content').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.hasAttribute('data-index')) reading = null;
+  if (button.hasAttribute('data-jump')) {
+    jumpOpen = !jumpOpen;
+    byId('query').value = '';
+    render();
+    byId('content').querySelector(jumpOpen ? '.jump-row[aria-current]' : '[data-jump]')?.focus();
+    return;
+  }
+  if (button.dataset.read) {
+    reading = button.dataset.read;
+    if (jumpOpen) {
+      jumpOpen = false;
+      byId('query').value = '';
+    }
+    render(false, 'forward');
+    byId('content').querySelector('.page-dots [aria-current="true"]')?.focus();
+    return;
+  }
+  if (button.dataset.choose) draft = button.dataset.choose;
+  render(Boolean(button.dataset.choose));
+};
+byId('content').addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || !event.target.closest('.swipe-page')) return;
+  swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+});
+window.addEventListener('pointercancel', () => { swipeStart = null; });
+window.addEventListener('pointerup', event => {
+  if (!swipeStart || event.pointerId !== swipeStart.id) return;
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    turnPage(dx < 0 ? 1 : -1);
+  }
+});
+byId('query').oninput = () => { if (!jumpOpen) reading = null; render(); };
+byId('save').onclick = () => { saved = draft; render(true); };
+byId('cancel').onclick = () => { draft = saved; render(true); };
+function cycle(step) {
+  variant = (variant + step + keys.length) % keys.length;
+  jumpOpen = false;
+  byId('query').value = '';
+  params.set('variant', keys[variant]);
+  if (location.protocol !== 'about:') {
+    try { history.replaceState(null, '', '?' + params); } catch { /* Embedded previews may restrict URL updates. */ }
+  }
+  render();
+}
+byId('previous').onclick = () => cycle(-1);
+byId('next').onclick = () => cycle(1);
+document.addEventListener('keydown', event => {
+  if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    const step = event.key === 'ArrowLeft' ? -1 : 1;
+    if (variant === 1 && !jumpOpen && !event.target.closest('.switcher')) turnPage(step);
+    else cycle(step);
+  }
+});
+render();
+</script>
+</html>
