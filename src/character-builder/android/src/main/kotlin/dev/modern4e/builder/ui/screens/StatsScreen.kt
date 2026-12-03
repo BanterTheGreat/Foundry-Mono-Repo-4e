@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalConfiguration
@@ -158,15 +157,17 @@ internal fun AboutProficiencies(state: BuilderState, model: BuilderSession) {
     ProficiencyRow(
         "Skills",
         state.rules.heldSkillLabels(),
-        modifier = Modifier.clickable { showingSkills = true },
+        modifier = Modifier.clickable(onClickLabel = "View all skills", role = Role.Button) { showingSkills = true },
     )
     EquipmentCategory.entries.forEach { ProficiencyRow(it.title, equipment.getValue(it)) }
 
     if (showingSkills) {
         val skills = remember(state.rules) { state.rules.skillOverviewRows() }
         ChoicePickerSheet(busy = false, dismiss = { showingSkills = false }) {
-            CollapsibleChoiceList(Modifier.weight(1f)) {
-                items(skills, key = { it.skill.name }) { row ->
+            CompactHeading("Skills")
+            Spacer(Modifier.height(6.dp))
+            SkillList(Modifier.weight(1f)) {
+                skills.forEach { row ->
                     SkillRow(row.skill, row.rank, row.modifier, chosen = row.rank != SkillRank.UNTRAINED)
                 }
             }

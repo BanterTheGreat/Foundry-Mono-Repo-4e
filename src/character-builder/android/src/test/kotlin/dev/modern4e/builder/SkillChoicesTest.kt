@@ -217,6 +217,11 @@ class SkillChoicesTest {
         assertEquals(3, total())
         model.edit(BuilderEdit.Level(4))
         assertEquals(5, total())
+        val rows = model.state.rules.skillOverviewRows()
+        assertEquals(Skill.catalog, rows.map { it.skill })
+        val untrained = rows.single { it.skill == Skill.CULTURE }
+        assertEquals(SkillRank.UNTRAINED, untrained.rank)
+        assertEquals(2, (untrained.modifier as ContractResult.Available).value.total)
         assertEquals(listOf("Athletics +5"), model.state.rules.heldSkillLabels())
     }
 

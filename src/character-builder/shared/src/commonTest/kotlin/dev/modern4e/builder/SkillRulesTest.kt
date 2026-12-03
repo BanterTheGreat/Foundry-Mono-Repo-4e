@@ -95,6 +95,9 @@ class SkillRulesTest {
             command.contributors.map { it.label to it.value }.toSet())
         assertEquals(7, value(result.skill(Skill.COMMAND)).total)
         assertEquals(2, value(result.displayedSkill(Skill.ATHLETICS)).total)
+        // A picker's draft rank replaces only the rank bonus: half level 2, Expert +5 and the same +2.
+        assertEquals(9, value(result.displayedSkill(Skill.COMMAND, rank = SkillRank.EXPERT)).total)
+        assertEquals(4, value(result.displayedSkill(Skill.COMMAND, rank = SkillRank.UNTRAINED)).total)
 
         val stronger = evaluate(document.copy(abilities = document.abilities.copy(points = Ability.entries.associateWith { 4 })))
         assertEquals(Skill.catalog.map { value(result.displayedSkill(it)).total },

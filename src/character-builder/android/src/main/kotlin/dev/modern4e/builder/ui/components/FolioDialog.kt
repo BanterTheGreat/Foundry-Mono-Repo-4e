@@ -1,6 +1,6 @@
 package dev.modern4e.builder.ui.components
 
-import androidx.compose.animation.*
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -31,13 +32,13 @@ internal fun FolioDialog(
     Dialog(onDismissRequest = dismiss, properties = DialogProperties(dismissOnBackPress = dismissible, dismissOnClickOutside = dismissible)) {
         var visible by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { visible = true }
-        AnimatedVisibility(visible, enter = fadeIn(tween(90)), exit = fadeOut(tween(70))) {
-            Surface(shape = RoundedCornerShape(6.dp), color = Paper) {
-                Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).folioScroll(rememberScrollState())) {
-                    banner?.invoke(this)
-                    Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Heading(title); content()
-                    }
+        val opacity by animateFloatAsState(if (visible) 1f else 0f, tween(90), label = "Dialog opacity")
+        // Measure the full content from the first frame so the native window stays centered during the fade.
+        Surface(modifier = Modifier.graphicsLayer { alpha = opacity }, shape = RoundedCornerShape(6.dp), color = Paper) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).folioScroll(rememberScrollState())) {
+                banner?.invoke(this)
+                Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Heading(title); content()
                 }
             }
         }

@@ -126,7 +126,7 @@ at level 14, and reaches +6 at level 28.
 | 11–20 | 21, 22, 22, 24, 24, 25, 25, 26, 26, 27 |
 | 21–30 | 29, 30, 30, 31, 31, 32, 32, 34, 34, 35 |
 
-The charts use the [revised skill DCs and Skill Point schedule](../2.1/SKILL_DC_PLAYTEST.md).
+The charts use the [revised skill DCs and Skill Point schedule](../../helpers/revised_rules.typ).
 The Normal skill DC benchmarks Trained through level 3, Expert from level 4,
 Adept from level 11, and Master from level 21.
 

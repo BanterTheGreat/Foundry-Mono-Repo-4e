@@ -372,11 +372,10 @@ internal fun ProgressionScreen(state: BuilderState, model: BuilderSession) {
                     open("replacement", level, replacementSlot)
                 }
             }
-            if (future || level > AdvancementRules.LAST_ENFORCED_LEVEL) {
-                schedule.automatic.filterNot { label ->
-                    (label.startsWith("Paragon ") && grants.path.any { !it.isPower }) ||
-                        (label.startsWith("Epic ") && grants.features.any { it.sourceCategory == EntryCategory.EPIC_DESTINY })
-                }.forEach { Text("$it arrives automatically", color = Dim) }
+            if ((future || level > AdvancementRules.LAST_ENFORCED_LEVEL) &&
+                grants.features.none { it.sourceCategory == EntryCategory.EPIC_DESTINY }
+            ) {
+                schedule.automatic.forEach { Text("$it arrives automatically", color = Dim) }
             }
             Progression.groupByLabel(powerSlots) { choice ->
                 val sourceTitle = state.rules.entries.firstOrNull { it.instanceId == choice.slot.sourceInstanceId }

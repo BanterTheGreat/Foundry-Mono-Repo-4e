@@ -33,12 +33,8 @@ object Progression {
                 else -> kind.replaceFirstChar { it.titlecase() }
             }
         }
-        val features = row.features?.let { features ->
-            when (features.source) {
-                EntryCategory.PARAGON_PATH -> if (features.several) "Paragon path features" else "Paragon path feature"
-                else -> "Epic destiny feature"
-            }
-        }
+        val features = row.features?.takeIf { it.source == EntryCategory.EPIC_DESTINY }
+            ?.let { "Epic destiny feature" }
         return ProgressionLevel(n, powers, row.feat, row.abilityIncrease, row.replacement?.name?.lowercase(), listOfNotNull(features))
     }
 

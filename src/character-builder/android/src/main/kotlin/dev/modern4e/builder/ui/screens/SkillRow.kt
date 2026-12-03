@@ -35,8 +35,7 @@ internal fun SkillPickList(state: BuilderState, level: Int, slots: List<ChoiceSl
     var picks by remember { mutableStateOf(savedSkillPicks(state.document, slots, offered)) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         skillPickTally(slots, picks.size)?.let { PickTallyHeader(it) }
-        Column(Modifier.weight(1f).fillMaxWidth().folioScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SkillList(Modifier.weight(1f)) {
             if (offered.isEmpty()) {
                 Text("No skills are available for this choice yet.", color = Dim)
             }
@@ -48,6 +47,16 @@ internal fun SkillPickList(state: BuilderState, level: Int, slots: List<ChoiceSl
             }
         }
     }
+}
+
+/** Keeps skill rows spaced and scrollable with the sheet heading and actions outside the list. */
+@Composable
+internal fun SkillList(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth().folioScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
 }
 
 /**

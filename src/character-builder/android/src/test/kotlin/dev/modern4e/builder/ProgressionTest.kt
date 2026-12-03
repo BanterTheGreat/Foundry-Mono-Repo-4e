@@ -333,7 +333,7 @@ class ProgressionTest {
         assertEquals(20, (1..30).sumOf { Progression.level(it).powers.size })
         assertEquals(19, (1..30).count { Progression.level(it).feat })
         assertEquals(listOf(9, 15, 19, 23, 25, 29), (1..30).filter { Progression.level(it).replacement != null })
-        // The display strings for every level match the printed table the screen used before the shared schedule.
+        // Check the schedule labels shown on Levels, including the Epic Destiny placeholders.
         for (n in 1..30) {
             val powers = when (n) {
                 1 -> listOf("At-will", "At-will", "Encounter", "Daily", "Daily")
@@ -349,8 +349,7 @@ class ProgressionTest {
             val printed = ProgressionLevel(n, powers, n in setOf(1, 2, 4, 6, 8, 10, 11, 12, 14, 16, 17, 18, 20, 21, 22, 24, 26, 28, 30),
                 when (n) { 8, 14, 28 -> AbilityIncreaseKind.CHOOSE_THREE; 21 -> AbilityIncreaseKind.ALL; else -> null },
                 when (n) { 9, 15, 19, 25, 29 -> "daily"; 23 -> "encounter"; else -> null },
-                when (n) { 11 -> listOf("Paragon path features"); 16 -> listOf("Paragon path feature");
-                    21, 24, 30 -> listOf("Epic destiny feature"); else -> emptyList() })
+                when (n) { 21, 24, 30 -> listOf("Epic destiny feature"); else -> emptyList() })
             assertEquals("level $n", printed, Progression.level(n))
         }
     }
