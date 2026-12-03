@@ -1023,13 +1023,15 @@ Manual device check: open each feat tab, scroll while checks complete, switch ta
 mid-load, cancel/reopen, and edit the character before reopening. Names should appear
 before eligibility completes; pending rows stay disabled and saved selections persist.
 
-### Android power choice reader
+### Android Swipe Folio and power cards
 
 From `src/character-builder/`, run `.\gradlew.bat :android:testDebugUnitTest` for the Android unit suite. Device UI/instrumentation execution remains opt-in.
 
 `PowerBlockTest` checks labeled rule order, Lightning Strider’s three attack stages, repeated attack labels, Malicious Shadow’s granted at-will power, and legacy descriptions. It also checks that rules excerpts show the authored activation and level scaling. `AdvancementDetailTest` verifies the bundled Dragonfear card includes its Target, Attack, and Hit rows. `PowerReaderOptionsTest` covers explicit selection of revealed ineligible entries, replacement target requirements, and Heroic, Paragon, and Epic feat badges.
 
-Manual device check: open an attack or utility power choice and confirm the compact list sits above a separately scrollable reading pane, with no Power Choice heading, level subtitle or available-power count. Tap two eligible powers and verify the latest tap becomes the draft. Save commits that power, and Cancel preserves the saved choice. Opening the pane, changing the search, or revealing ineligible powers leaves the draft alone. Tap a revealed ineligible power, save it, and verify that Validation reports the failed requirements. For a replacement, choose the replacement target before tapping a power. Reopen to verify the saved selection. Check the Classic Block’s usage header and labeled rows, then scroll through Lightning Strider’s primary, secondary, and tertiary attacks. Check utility usage colors, ineligible options, inline feat expansion, and the ancestry split reader.
+`SwipeFolioTest` covers which choices use the folio, header wording, the opening page and when Save is enabled, including ineligible pages, the saved page, replacements without a target and a pending Clear. Run `.\gradlew.bat :android:testDebugUnitTest` from `src/character-builder`.
+
+Manual device check: open an attack or utility power choice and confirm one power fills the page under the header, with Cancel, the page stepper and Save in one footer row. Swipe and use the chevrons, open All powers, search and tap a row. Confirm browsing never changes the character, Save commits the open page, and Cancel preserves the saved choice. Save an ineligible power and verify that Validation reports the failed requirements. Reopen to confirm the folio starts on the saved page with "✓ Saved". Clear then Save removes it. For a replacement, choose the earlier power first. Repeat the paging and saving checks for Theme and Paragon Path. Check the Classic Block’s usage header and labeled rows, then scroll through Lightning Strider’s primary, secondary, and tertiary attacks. Check utility usage colors in All powers, ineligible options, inline feat expansion, and the ancestry split reader.
 
 The same Android suite checks class feature reader routing, full Spell Source text, granted power cards from production choices, shortened introductions and feat prerequisite text. The shared suite checks that feature previews resolve nested grants, including when another grant is missing.
 
@@ -1067,3 +1069,18 @@ Character screen header and footer: from `src/character-builder`, run `.\gradlew
 Blocking error dialog and error report: from `src/character-builder`, run `.\gradlew.bat :android:testDebugUnitTest --tests "dev.modern4e.builder.ErrorReportTest"`. `ErrorReportTest` checks the report text (recipient line, environment, diagnostics, stack trace, truncation) and the plain-text share chooser; `BuilderSessionTest` checks that a thrown exception keeps its stack trace, including causes, until Return to main menu. Device UI tests remain opt-in. Manual check: force a storage failure, confirm the banner, the Send this to Banter button and Return to main menu, then tap Send and read the report in the chosen app.
 
 Character Builder recovery: from `src/character-builder`, run `.\gradlew.bat :android:testDebugUnitTest` for daily retention, per-character grouping, global recovery discovery (including deleted characters), and recovery review/navigation coverage (Back clears the copies so no dialog reappears). Device UI tests remain opt-in. Manually check Home cog > Recovery Copies, collapsible character sections, dated rows, cancel, replacement and recovery as a new copy.
+
+## Character Builder screenshots
+
+Power trait explanations: from `src/character-builder`, run
+`.gradlew.bat :android:testDebugUnitTest --tests "dev.modern4e.builder.TraitGlossaryTest"`.
+It checks the bundled definitions for common traits, the Command wording for
+Rattling, damage type text, combined traits and traits without an entry.
+
+From `src/character-builder`, run `.\gradlew.bat :android:testDebugUnitTest -Pscreenshots`
+to render pictures of the app on the PC, with no phone or emulator. The PNGs are
+written to `android/build/screenshots/`. They are for review by eye: nothing is
+compared or asserted. Scenes live in
+`android/src/test/kotlin/dev/modern4e/builder/screenshots/Screenshots.kt` and use
+the bundled rules and shared fixtures at a Pixel 7 Pro's size (the height left
+after the system bars is an estimate). The normal unit test run skips them.

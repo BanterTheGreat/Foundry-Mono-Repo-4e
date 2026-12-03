@@ -86,6 +86,11 @@ text is title case, a verb or short verb phrase ("Save", "Import"), not
   copies) lists them as full-width `FolioButton`s above the footer, the first filled
   and the rest outlined. Cancel stays in the footer.
 - Keep the disabled state: a button that cannot act yet is disabled, not hidden.
+- The Swipe Folio (power, Theme and Paragon Path pickers) is the one exception to the right-aligned footer: Clear at
+  the left (only for a saved choice), `FolioPageStepper` in the centre and Save at the right. It has no Cancel; the
+  sheet closes from its handle, outside it or with Back.
+- `FolioPageStepper` is two thin chevrons around a Wash position button ("13 of 24" in serif, a small uppercase Accent
+  "All powers" and a position line). The chevrons are 32 dp wide and 48 dp tall to fit a 360 dp screen.
 - Use `FolioDialog` for every dialog, including confirmations. The stock
   `AlertDialog` is not used because its shape, padding and heading differ.
 
@@ -106,6 +111,12 @@ text is title case, a verb or short verb phrase ("Save", "Import"), not
 - Open question: these surfaces do not yet look tappable beyond their framing. Do
   not invent a one-off affordance on a single screen; any change should be applied
   to all of them together.
+
+## Power cards
+
+- The header is filled with the frequency colour and reads, in white: a 21 sp semibold serif title, a 13 sp
+  "Daily · Standard action · Melee weapon" line, then the traits as 12 sp tags with a 1 dp white outline and 2 dp corners.
+- Each tag is pressable and opens a `FolioDialog` titled with the trait, at most 320 dp wide. Explanations live in `src/main/assets/traits.json`.
 
 ## Levels tab
 

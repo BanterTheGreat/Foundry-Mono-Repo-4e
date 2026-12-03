@@ -10,13 +10,33 @@ At level 1, start with six ranked skills: one Expert (+6), two Trained (+4), and
 | Paragon | 13, 17: Trained → Expert | 15, 19: Expert → Adept | 11: Expert → Adept and Novice → Trained |
 | Epic | 23, 27: Expert → Adept | 25, 29: Adept → Master | 21: Adept → Master and Trained → Expert |
 
-Adept (+8) unlocks at level 11 and Master (+10) at level 21. The character keeps six ranked skills throughout. Untrained remains +0.
+Adept (+8) unlocks at level 11 and Master (+10) at level 21. The progression keeps six ranked skills throughout; [Skill Training](#skill-training) adds two more. Untrained remains +0.
 
 - **Level 11:** 1 Adept, 2 Expert, 3 Trained. The last Novice becomes Trained.
 - **Level 21:** 1 Master, 2 Adept, 3 Expert. The last Trained becomes Expert.
 - **Level 29 through 30:** 3 Master, 2 Adept, 1 Expert.
 
 [View the progression pyramids](skill-rank-progression.html).
+
+## Starting skills
+
+The class skill and the theme skill can take any of the starting ranks, as long as they are among your chosen skills.
+
+## What counts as trained
+
+Novice or higher meets any requirement or benefit that asks you to be trained or proficient in a skill. This includes level 1–3 utility cards that say "at least Trained".
+
+## Skill Training
+
+You become Trained in 2 extra skills. At level 11, those 2 skills become Expert. At level 21, they become Adept.
+
+## Utility powers at level 22
+
+The level 22 utility pick requires Adept, not Master.
+
+## Existing characters and Foundry
+
+For now, do not read saved Endurance selections or any old skill data. Foundry is not part of 2.1.
 
 ## Normal skill DCs
 
@@ -32,17 +52,94 @@ Use the task level for each term. The benchmark main ability is +4 at levels 1�
 
 On a same-level Normal check, a character using the benchmark main ability and the tier's highest rank succeeds on a 4 or higher (85%) during the first four levels of the tier. The +1 DC adjustment raises that to a 5 or higher (80%) for the rest of the tier. The adjustment resets on entering the next tier. These odds include success with consequences and assume zero gear bonuses.
 
-## What if we remove Endurance?
+## Endurance is removed
 
-Try a 15-skill list with Constitution still available. Use a straight Constitution check and the ability check DCs when the obstacle is withstanding fatigue, exposure, or lack of air. Use a fitting skill with Constitution when stamina is the approach to a skilled task.
+The skill list has 15 skills. Constitution stays.
 
-ZEITGEIST gives one example of each. In Adventure Four, use Constitution to withstand the Drowned Dead's suffocating grab. In Adventure Five, use Athletics with Constitution to keep pace with a gremlin over a long pursuit. Reassess the published DCs when converting either check.
+The Warden chooses Nature or Athletics. The Yerasol Veteran theme offers Athletics or Command.
 
-Removing the skill takes away the option to specialize in resisting physical strain through skill ranks. A playtest would need to let characters reassign existing Endurance ranks and decide how to handle starting skill grants, prerequisites, and bonuses that name Endurance. Check whether straight Constitution gives characters a reasonable chance against physical hazards at each tier.
+Anything that required proficiency in Endurance now requires **Constitution 2 or higher**:
 
-### Options to revisit
+- **Feats:** Swift Recovery, Improved Vigor, Gritty Determination.
+- **Fighter attacks:** Brazen Assault, Revel in Pain.
 
-- **Starting choices and prerequisites.** Revise the Warden's starting skill list, the Yerasol Veteran's Endurance-or-Command choice and fallback, and the Skill Training feat's choices. For feats such as Swift Recovery, Improved Vigor, and Gritty Determination, try replacing Trained Endurance with **Constitution 2 or higher**. The Fighter attacks Brazen Assault and Revel in Pain also need their Endurance prerequisites revisited.
-- **Utility prerequisites.** Eleven available utilities require Endurance, four at Trained and seven at Expert. The seven combat utilities are Endure Pain, Grit and Spittle, Inspiring Fortitude, Internal Reserves, Third Wind, Walk It Off, and Reactive Surge. The four exploration utilities are Running Cadence, Forced March Cadence, Guardian of the Sleeping, and Encouraging Push Beyond Limits. Dropping the prerequisites opens these powers to more builds. A Constitution prerequisite shifts access from skill investment to ability investment. Endure Pain and Inspiring Fortitude already scale with Constitution.
-- **Checks within powers.** Update the travel checks in Running Cadence and Forced March Cadence and the recharge roll in Guardian of the Sleeping. Foraging for Poison Herbs, Stabilizing Shield, Endurance of the Wolf, and Desiccate Creatures also reference Endurance in their effects.
-- **Bonuses and rerolls.** Review Toughness, Steady Feet, and other features that affect Endurance rolls. A bonus to Constitution checks to withstand physical strain preserves the original scope more closely than a bonus to every check using Constitution. The Druid utility that already grants a bonus to both Endurance and Constitution checks needs a single bonus for the overlapping use.
+Use a straight Constitution check and the ability check DCs when the obstacle is withstanding fatigue, exposure, or lack of air. Use a fitting skill with Constitution when stamina is the approach to a skilled task.
+
+ZEITGEIST gives one example of each. In Adventure Four, use Constitution to withstand the Drowned Dead's suffocating grab. In Adventure Five, use Athletics with Constitution to keep pace with a gremlin over a long pursuit. Reduce the first check's published DC by 3, and reassess the second.
+
+### Utility powers that required Endurance
+
+The General cards stay tied to a skill, with at most one of the defensive cards per skill. The required rank follows the card's level: Trained at level 2, which Novice meets, and Expert at levels 6 and 10.
+
+| Utility power | Pool | Level | New skill |
+| --- | --- | --- | --- |
+| Endure Pain | General | 2 | Athletics |
+| Grit and Spittle | General | 2 | Streetwise |
+| Inspiring Fortitude | General | 2 | Command |
+| Internal Reserves | General | 6 | Insight |
+| Third Wind | General | 6 | Medicine |
+| Walk It Off | General | 6 | Nature |
+| Reactive Surge | General | 10 | Acrobatics |
+| Running Cadence | Skill | 2 | Culture |
+| Encouraging Push Beyond Limits | Skill | 6 | Religion |
+| Forced March Cadence | Skill | 6 | Culture |
+| Guardian of the Sleeping | Skill | 6 | Occultism |
+
+Rewrite flavor text where the new skill needs it, starting with Grit and Spittle. Effects stay as they are, apart from the Constitution changes below.
+
+These class cards drop the skill requirement and stay with their class:
+
+- **Fighter:** Minor Resurgence, Dauntless Endurance, Ignore Weakness, Clearheaded, Iron Defiance.
+- **Ranger:** Boundless Energy.
+
+## Utility powers for Crafting and Occultism
+
+Move these cards to the new skill. Anyone with the skill can pick them, and cards that came from a power source leave that source's list. The required rank follows the card's level: Trained at level 2, which Novice meets, and Expert at levels 6 and 10.
+
+| Utility power | Level | From | New skill |
+| --- | --- | --- | --- |
+| Harvesting Useful Monster Parts | 2 | Nature | Crafting |
+| Only As Good as Their Tools | 6 | Martial | Crafting |
+| Forging Flame | 6 | Arcane | Crafting |
+| Equipment Review | 10 | Martial | Crafting |
+| Forbidden Knowledge Ritual | 2 | Arcane | Occultism |
+| Knowledge from Beyond | 6 | Arcane | Occultism |
+| Dark Whispers | 6 | Divine | Occultism |
+| Vestige Memory | 10 | Arcane | Occultism |
+
+Knowledge from Beyond and Vestige Memory still name old skills such as History. Update their text when moving them.
+
+## Intimidate class utilities
+
+These 10 class cards now require Command. They stay with their class.
+
+- **Fighter:** Glowering Threat, Single Out, Knight's Challenge, Fearsome Threat, Grim Presence.
+- **Rogue:** Reap the Rattled, Mob Mentality, Threatening Glare, Ugly Finish, Executioner's Mien.
+
+Mob Mentality's bonus to Charisma-based checks applies to any check that uses Charisma.
+
+## Bonuses and other mentions of Endurance
+
+Anything else that mentions Endurance now refers to Constitution checks. Bonuses keep their size and any limit already on the card.
+
+This covers Toughness, Steady Feet, Unrelenting Assault, Endurance of the Wolf, Elk's Fortitude, Strength from Pain, Bond of Protection, Forced March Cadence, Blessing of the Land, Myrmidon Athleticism, the Master Preserver description, Boundless Energy's reroll and Kord's Strength's trigger. Elk's Fortitude already names Constitution checks, so it grants that bonus once.
+
+## Checks inside powers
+
+When converting an Endurance check to a Constitution check, reduce its DC by 3.
+
+| Power | Endurance check | Constitution check |
+| --- | --- | --- |
+| Running Cadence | DC 20 | DC 17 |
+| Guardian of the Sleeping | Hard DC at -5 | Hard DC - 3, at -2 |
+| Stabilizing Shield | DC 15 | DC 12 |
+| Desiccate Creatures | DC 15 | DC 12 |
+| Foraging for Poison Herbs | Easy, Normal and Hard DCs, and DC 20 | Each DC - 3, and DC 17 |
+
+Increases that apply after the first check, such as +5 each hour, stay as they are.
+
+## Still open
+
+### Master utilities
+
+Level 22 asks for Adept. Decide whether any utility power requires Master. No utility power in the content is above level 10 today.

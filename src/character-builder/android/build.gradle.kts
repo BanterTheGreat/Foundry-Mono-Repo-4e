@@ -36,6 +36,18 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
     // The decoded production packages hold roughly 80 MB; the Gradle default test heap cannot hold several sessions of them.
     testOptions.unitTests.all { it.maxHeapSize = "2g" }
+    // Screenshots are pictures for review rather than checks, so they render only on request with -Pscreenshots.
+    val screenshots = providers.gradleProperty("screenshots").isPresent
+    testOptions.unitTests.all {
+        if (screenshots) {
+            it.include("**/screenshots/**")
+            it.systemProperty("roborazzi.test.record", "true")
+            // The pictures are not a declared output, so a finished run must not count as up to date.
+            it.outputs.upToDateWhen { false }
+        } else {
+            it.exclude("**/screenshots/**")
+        }
+    }
     sourceSets["test"].resources.srcDir("../shared/fixtures")
     buildFeatures {
         compose = true
@@ -50,6 +62,9 @@ kotlin { jvmToolchain(21) }
 dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.59.0")
     implementation(project(":shared"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("androidx.activity:activity-compose:1.9.3")

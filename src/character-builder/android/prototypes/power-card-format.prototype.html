@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power card formats</title>
+<!-- PROTOTYPE, throwaway. Question: how should the body of a long power card read in the Android Swipe Folio?
+     "Now" is a replica of today's PowerBlock, 1 and 2 are cleaned-up shaded rows, and A to C are the first round of
+     alternatives. Switch with the bottom bar, the arrow keys or ?variant=now|r1|r2|a|b|c. The header and picker chrome are the same in all of them. Rules text is verbatim from the
+     bundled Swordmage content. -->
+<style>
+:root { --paper:#f3eddf; --ink:#322b25; --dim:#71675c; --line:#c9bda7; --wash:#e8ddcb; --accent:#863f36; --daily:#354ba4 }
+* { box-sizing:border-box }
+body { margin:0; padding:8px; background:#d8d1c2; color:var(--ink); font:13px/18px Roboto,system-ui,sans-serif }
+button { font:inherit; color:inherit; cursor:pointer }
+.serif, h2, h3 { font-family:"Noto Serif",Georgia,serif }
+.powers { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:8px }
+.powers button { background:var(--paper); border:1px solid var(--line); border-radius:3px; padding:6px 9px }
+.powers button[aria-pressed="true"] { background:var(--ink); color:var(--paper) }
+.phone { width:100%; max-width:411px; height:760px; margin:auto; background:#8f897d; display:flex; flex-direction:column; padding-top:20px }
+.sheet { flex:1; min-height:0; display:flex; flex-direction:column; background:var(--paper); border-radius:28px 28px 0 0; padding:0 20px }
+.handle { width:32px; height:4px; border-radius:3px; background:#4a4450; margin:22px auto; flex:none }
+.tally { flex:none; background:var(--wash); border:1px solid var(--line); border-radius:3px; padding:5px 12px; margin-bottom:6px }
+.tally h2 { margin:0; font-size:16px; font-weight:400 }
+.tally p { margin:0; font-size:11px; line-height:13px; color:var(--dim) }
+.page { flex:1; min-height:0; overflow-y:auto; padding-right:8px; scrollbar-width:thin; scrollbar-color:var(--accent) var(--wash) }
+footer { flex:none; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); margin-top:6px; padding:6px 0 8px }
+footer .clear { color:var(--accent); font-weight:500; font-size:14px; width:80px }
+footer .stepper { background:var(--wash); border-radius:3px; text-align:center; padding:4px 14px }
+footer .stepper b { display:block; font:400 20px/22px "Noto Serif",Georgia,serif }
+footer .stepper small { color:var(--accent); font-size:11px; font-weight:700 }
+footer .save { width:80px; text-align:center; background:var(--accent); color:#fff; border-radius:3px; padding:10px 0; font-size:14px }
+
+.card { border:1px solid var(--line) }
+.head { background:var(--daily); color:#fff; padding:8px 11px 10px }
+.head h3 { margin:0; font-size:21px; line-height:25px; font-weight:600 }
+.head p { margin:3px 0 7px }
+.tags { display:flex; flex-wrap:wrap; gap:5px }
+.tags span { border:1px solid #fff; border-radius:2px; padding:1px 6px; font-size:12px; line-height:16px }
+.flavor { margin:0; padding:8px 11px; font:italic 14px/19px "Noto Serif",Georgia,serif; color:var(--dim) }
+
+/* Now: shaded alternating rows under a phase bar. */
+.now h4 { margin:0; padding:6px 11px; background:var(--wash); font:700 14px/18px "Noto Serif",Georgia,serif }
+.now p { margin:0; padding:5px 11px }
+.now p:nth-of-type(odd) { background:#354ba414 }
+
+/* Clean rows: one shade, one left edge for all text, and no lines or accents. */
+.rows { padding-bottom:4px }
+.rows p { margin:0; padding:2px 11px }
+.rows h4 { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:8px; margin:0; font:700 14px/18px "Noto Serif",Georgia,serif }
+.rows h4 em { font:400 13px/18px Roboto,system-ui,sans-serif }
+.rows > p { padding-top:8px; padding-bottom:8px }
+/* 1: each attack is one shaded block, and what happens between attacks is plain. */
+.r1 .attack { background:var(--wash); padding:7px 0 }
+.r1 h4 { padding:0 11px 3px }
+/* 2: only the heading of an attack is shaded. */
+.r2 h4 { padding:6px 11px; background:var(--wash); margin-bottom:4px }
+.r2 .attack { padding-bottom:4px }
+
+/* A: labels in a left margin, hairlines instead of shading. */
+.a dl { display:grid; grid-template-columns:62px 1fr; column-gap:10px; margin:0; padding:0 11px }
+.a dt, .a dd { margin:0; padding:7px 0; border-top:1px solid var(--line) }
+.a dt { font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--dim); text-align:right; overflow-wrap:anywhere }
+.a dd { font-size:13px; line-height:18px }
+.a dt.roll, .a dd.roll { color:var(--daily); font-weight:700 }
+.a .stage { grid-column:1/-1; display:flex; align-items:center; gap:8px; padding:12px 0 3px; border:0; font:700 14px "Noto Serif",Georgia,serif }
+.a .stage::after { content:""; flex:1; height:2px; background:var(--ink) }
+
+/* B: a numbered sequence, one box per attack with the rest on the spine. */
+.b ol { list-style:none; margin:0; padding:2px 10px 10px }
+.b li { position:relative; padding:0 0 10px 28px }
+.b li::before { content:""; position:absolute; left:9px; top:0; bottom:0; width:2px; background:var(--line) }
+.b li:first-child::before { top:10px }
+.b li:last-child::before { bottom:auto; height:10px }
+.b .dot { position:absolute; left:0; top:4px; width:20px; height:20px; border-radius:50%; background:var(--daily); color:#fff; font:700 11px/20px system-ui; text-align:center }
+.b .diamond { position:absolute; left:5px; top:6px; width:10px; height:10px; transform:rotate(45deg); background:var(--paper); border:2px solid var(--daily) }
+.b .box { border:1px solid var(--line); border-radius:3px }
+.b .box header { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--wash); padding:5px 9px }
+.b .box header b { font:700 14px "Noto Serif",Georgia,serif }
+.b .box header em { font-style:normal; font-weight:700; color:var(--daily) }
+.b .box div { padding:5px 9px }
+.b .target { color:var(--dim); font-size:12px; padding-bottom:0 !important }
+.b .miss { border-top:1px dashed var(--line); color:var(--dim) }
+.b .between { padding-top:2px }
+
+/* C: one row per stage that opens on tap. */
+.c { padding-bottom:1px }
+.c details { margin:0 8px 6px; border:1px solid var(--line); border-radius:3px }
+.c summary { display:grid; grid-template-columns:1fr auto; column-gap:8px; padding:8px 10px; min-height:48px; cursor:pointer; list-style:none }
+.c summary::-webkit-details-marker { display:none }
+.c summary b { font:700 14px "Noto Serif",Georgia,serif }
+.c summary em { font-style:normal; font-weight:700; color:var(--daily) }
+.c summary span { grid-column:1/-1; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.c details[open] summary { background:var(--wash) }
+.c details[open] summary span { display:none }
+.c details p { margin:0; padding:6px 10px }
+.c .all { display:block; margin:0 8px 8px auto; background:none; border:0; color:var(--accent); font-weight:500; padding:4px }
+
+.switcher { display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; bottom:6px; width:max-content; max-width:100%; margin:8px auto 0; padding:4px; border-radius:24px; background:#111; color:#fff; box-shadow:0 2px 8px #0006 }
+.switcher button { width:40px; height:40px; border-radius:50%; background:none; border:1px solid #666; color:#fff }
+.switcher span { min-width:190px; text-align:center }
+#measure { text-align:center; font-size:12px; margin:6px 0 0 }
+</style>
+
+<div class="powers" id="powers"></div>
+<div class="phone">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="tally"><h2 id="slot"></h2><p>Choose 1 daily attack</p></div>
+    <div class="page" id="page"></div>
+    <footer>
+      <span class="clear">Clear</span>
+      <span class="stepper"><b>12 <i>of</i> 31</b><small>ALL POWERS</small></span>
+      <span class="save">Save</span>
+    </footer>
+  </div>
+</div>
+<p id="measure" aria-live="polite"></p>
+<nav class="switcher" aria-label="Card formats">
+  <button id="previous" aria-label="Previous format">‹</button>
+  <span id="name" aria-live="polite"></span>
+  <button id="next" aria-label="Next format">›</button>
+</nav>
+
+<script>
+const mark = "This does not end existing marks placed by your Swordmage Aegis power, and using your Swordmage Aegis power to mark another enemy does not end this mark. Another creature's mark supersedes this one.";
+// A stage is either an attack or a rule that stands on its own, in the order the power is used.
+const powers = [
+  { name: "Lightning Strider", level: 9, range: "Melee weapon", traits: ["Arcane", "Lightning", "Weapon"],
+    flavor: "Your body becomes like a bolt of lightning as you shoot from enemy to enemy, launching attack after attack.",
+    stages: [
+      { label: "Effect", text: "Teleport 4 squares" },
+      { attack: "Primary", target: "One creature", roll: "Intelligence vs. AC", hit: "1[W] + Strength lightning damage." },
+      { label: "Effect", text: "You can teleport 3 squares, and then make a secondary attack." },
+      { attack: "Secondary", target: "One creature other than the primary target.", roll: "Intelligence vs. AC", hit: "1[W] lightning damage." },
+      { label: "Effect", text: "You can teleport 2 squares, and then make a tertiary attack." },
+      { attack: "Tertiary", target: "One creature other than the primary and secondary targets.", roll: "Intelligence vs. AC", hit: "1[W] lightning damage." },
+    ] },
+  { name: "Swordmage Shielding Fire", level: 5, range: "Close burst 10", traits: ["Arcane", "Fire", "Implement"],
+    flavor: "A gout of flame springs from your sword, searing your enemy and threatening to consume it in deadlier flames.",
+    stages: [
+      { attack: "", target: "One creature in the burst", roll: "Intelligence vs. Fortitude",
+        hit: "2d10 + Constitution fire damage, and the creature is marked as if from your Swordmage Aegis power until the end of the encounter. " + mark,
+        miss: "The creature is marked as if from your Swordmage Aegis power until the end of the encounter. " + mark },
+      { label: "Aegis of Shielding", text: "Until the end of the encounter, when you reduce the damage the target deals using aegis of shielding, the target takes fire damage equal to the amount of damage your aegis of shielding power prevents." },
+    ] },
+  { name: "Glamor Blade", level: 9, range: "Melee weapon", traits: ["Arcane", "Conjuration", "Weapon"],
+    flavor: "As you cut into your foe, the air shimmers around you for a split second, and then two of you stand before the enemy.",
+    stages: [
+      { attack: "", target: "One creature", roll: "Intelligence vs. AC", hit: "1[W] +Intelligence damage." },
+      { label: "Effect", text: "You conjure a duplicate of yourself on a solid surface in a square adjacent to the target. The duplicate lasts until the end of the encounter or until you drop to 0 hit points or fewer. Enemies cannot move through the duplicate's space, but allies can. The duplicate disappears if you end any turn more than 5 squares away from it." },
+      { label: "Rule", text: "You and the duplicate share your statistics and actions. Actions the duplicate takes come from your normal allotment of actions, and it can take any actions normally available to you. You can make attacks, including opportunity attacks, as though you occupied the same space as the duplicate. The duplicate can be targeted by attacks and provokes opportunity attacks. Any effect that targets you and the duplicate affects you only once." },
+    ] },
+];
+
+const title = attack => attack ? attack + " attack" : "Attack";
+const labelled = (attack, word) => attack && attack !== "Primary" ? attack + " " + word : word;
+const row = (label, text) => `<p><b>${label}:</b> ${text}</p>`;
+
+/** Today's card: each attack's rows under a bar, with the rule that leads into an attack moved inside its block. */
+function now(power) {
+  const chained = power.stages.filter(stage => stage.attack !== undefined).length > 1;
+  let html = "", lead = [];
+  power.stages.forEach(stage => {
+    if (stage.attack === undefined) {
+      lead.push(row(stage.label, stage.text));
+      return;
+    }
+    const target = row(labelled(stage.attack, "Target"), stage.target);
+    const first = stage.attack === "Primary";
+    const rows = [...(first ? [target, ...lead] : [...lead, target]),
+      row(chained ? stage.attack + " Attack" : "Attack", stage.roll), row("Hit", stage.hit),
+      stage.miss ? row("Miss", stage.miss) : ""];
+    html += `<div class="now">${chained ? `<h4>${title(stage.attack)}</h4>` : ""}${rows.join("")}</div>`;
+    lead = [];
+  });
+  return html + (lead.length ? `<div class="now">${lead.join("")}</div>` : "");
+}
+
+/** Each attack's roll in its heading, with the rules between attacks standing on their own. */
+const clean = kind => power => {
+  const blocks = power.stages.map(stage => stage.attack === undefined
+    ? row(stage.label, stage.text)
+    : `<div class="attack"><h4><span>${title(stage.attack)}</span><em>${stage.roll}</em></h4>
+        ${row("Target", stage.target)}${row("Hit", stage.hit)}${stage.miss ? row("Miss", stage.miss) : ""}</div>`);
+  return `<div class="rows ${kind}">${blocks.join("")}</div>`;
+};
+
+function margin(power) {
+  const pair = (label, text, kind = "") => `<dt class="${kind}">${label}</dt><dd class="${kind}">${text}</dd>`;
+  const rows = power.stages.map(stage => stage.attack === undefined ? pair(stage.label, stage.text) :
+    (stage.attack ? `<div class="stage">${title(stage.attack)}</div>` : "") + pair("Target", stage.target) +
+    pair("Attack", stage.roll, "roll") + pair("Hit", stage.hit) + (stage.miss ? pair("Miss", stage.miss) : ""));
+  return `<div class="a"><dl>${rows.join("")}</dl></div>`;
+}
+
+function sequence(power) {
+  let number = 0;
+  const items = power.stages.map(stage => stage.attack === undefined
+    ? `<li><span class="diamond"></span><div class="between"><b>${stage.label}:</b> ${stage.text}</div></li>`
+    : `<li><span class="dot">${++number}</span><div class="box">
+        <header><b>${title(stage.attack)}</b><em>${stage.roll}</em></header>
+        <div class="target">Against: ${stage.target}</div>
+        <div><b>Hit:</b> ${stage.hit}</div>
+        ${stage.miss ? `<div class="miss"><b>Miss:</b> ${stage.miss}</div>` : ""}</div></li>`);
+  return `<div class="b"><ol>${items.join("")}</ol></div>`;
+}
+
+function folded(power) {
+  const items = power.stages.map(stage => stage.attack === undefined
+    ? `<details><summary><b>${stage.label}</b><em></em><span>${stage.text}</span></summary><p>${stage.text}</p></details>`
+    : `<details><summary><b>${title(stage.attack)}</b><em>${stage.roll}</em><span>Hit: ${stage.hit}</span></summary>
+        ${row("Target", stage.target)}${row("Hit", stage.hit)}${stage.miss ? row("Miss", stage.miss) : ""}</details>`);
+  return `<div class="c"><button class="all" id="all">Open all</button>${items.join("")}</div>`;
+}
+
+const variants = [["now", "Now · shaded rows", now], ["r1", "1 · Shaded attacks", clean("r1")],
+  ["r2", "2 · Shaded headings", clean("r2")], ["a", "A · Margin labels", margin],
+  ["b", "B · Numbered sequence", sequence], ["c", "C · Folded stages", folded]];
+const params = new URLSearchParams(location.search);
+let variant = Math.max(0, variants.findIndex(([key]) => key === (params.get("variant") || "r1")));
+let chosen = Math.max(0, Number(params.get("power")) || 0) % powers.length;
+const byId = id => document.getElementById(id);
+
+function measure() {
+  const page = byId("page");
+  const card = page.firstElementChild.offsetHeight;
+  const hidden = card - page.clientHeight;
+  byId("measure").textContent = `Card ${card} px tall · ` +
+    (hidden > 0 ? `${hidden} px below the fold` : "fits without scrolling") + " (browser estimate)";
+}
+
+function render() {
+  const power = powers[chosen], [, name, body] = variants[variant];
+  byId("slot").textContent = `Level ${power.level} daily power`;
+  byId("name").textContent = name;
+  byId("powers").innerHTML = powers.map((each, index) =>
+    `<button aria-pressed="${index === chosen}" data-power="${index}">${each.name}</button>`).join("");
+  byId("page").innerHTML = `<article class="card"><div class="head"><h3>${power.name}</h3>
+    <p>Daily · Standard action · ${power.range}</p><div class="tags">${power.traits.map(t => `<span>${t}</span>`).join("")}</div></div>
+    <p class="flavor">${power.flavor}</p>${body(power)}</article>`;
+  byId("page").scrollTop = 0;
+  const all = byId("all");
+  if (all) {
+    all.onclick = () => {
+      const open = all.textContent === "Open all";
+      document.querySelectorAll(".c details").forEach(each => each.open = open);
+      all.textContent = open ? "Close all" : "Open all";
+      measure();
+    };
+    document.querySelectorAll(".c details").forEach(each => each.ontoggle = measure);
+  }
+  measure();
+}
+
+function turn(step) {
+  variant = (variant + step + variants.length) % variants.length;
+  params.set("variant", variants[variant][0]);
+  try { history.replaceState(null, "", "?" + params); } catch { /* Embedded previews have no address to update. */ }
+  render();
+}
+
+byId("previous").onclick = () => turn(-1);
+byId("next").onclick = () => turn(1);
+byId("powers").onclick = event => {
+  const index = event.target.dataset.power;
+  if (index !== undefined) {
+    chosen = Number(index);
+    render();
+  }
+};
+addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") { turn(-1); }
+  if (event.key === "ArrowRight") { turn(1); }
+});
+render();
+</script>
+</html>

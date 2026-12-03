@@ -58,7 +58,7 @@ internal fun catalogReaderPage(visible: List<BuilderOptionRow>, inspected: Strin
         ?: visible.firstOrNull { it.metadata.metadata.id == selected }
         ?: visible.firstOrNull()
 
-/** An explicit row tap can draft a visible power after any required replacement target is set. */
+/** The option saving a Swipe Folio page would choose, once any required replacement target is set. */
 internal fun BuilderOptionRow.powerDraftOnTap(
     taken: Set<String>, selected: String?, replacementReady: Boolean, allowIneligible: Boolean = false,
 ): BuilderOption? = catalogReaderDraft(taken, selected, allowIneligible).takeIf { replacementReady }

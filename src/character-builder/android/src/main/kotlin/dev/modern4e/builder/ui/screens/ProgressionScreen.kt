@@ -644,33 +644,84 @@ private fun ProgressionSheet(request: ProgressionEditor, state: BuilderState, pr
             optionLoadFinished = true
         }
     }
+    val taken = remember(state.rules, request.slot, replacementTarget) {
+        state.rules.entries.filter { !it.granted && it.slot != (replacementTarget ?: request.slot) }
+            .mapTo(mutableSetOf()) { it.definition.entry.id }
+    }
+    val options = remember(optionRows, taken, request.kind, request.level) {
+        pickerOptions(optionRows, taken, featLevel = request.level)
+    }
+    val utilityPicker = request.kind == "entry" && request.slot?.let {
+        isUtilityPowerPicker(request.level, it, state.rules.entries)
+    } == true
+    val folioKind = if (catalogPicker) {
+        swipeFolioKind(optionRows, request.slot?.let { AdvancementRules.rootCategory(request.level, it) })
+    } else {
+        null
+    }
+    val changeTarget: (ChoiceSlotId) -> Unit = {
+        replacementTarget = it
+        edit = null
+        selected = null
+        expanded = null
+    }
+    val choose: (BuilderOption) -> Unit = { option ->
+        val entry = option.entry.entry
+        expanded = choiceExpansionOnTap(entry.id, selected, expanded)
+        if (selected != entry.id) {
+            selected = entry.id
+            selectedTitle = entry.presentation.title
+            val slot = requireNotNull(request.slot)
+            edit = if (request.kind == "replacement") {
+                replacementTarget?.let { target -> BuilderEdit.ReplacePower(request.level, target, entry.id,
+                    ReplacementKind.PROGRESSION, acceptIneligible = option.eligibility != Eligibility.ELIGIBLE) }
+            } else {
+                BuilderEdit.Entry(request.level, slot, entry.id, model.progressionEntryInstance(request.level, slot),
+                    acceptIneligible = option.eligibility != Eligibility.ELIGIBLE)
+            }
+        }
+    }
+    // The session applies and stores it in the background, so the sheet closes at once and the next edit can start.
+    val submit: () -> Unit = {
+        edit?.let {
+            model.submitEdit(it, selectedTitle, request)
+            dismiss()
+        }
+    }
     ChoicePickerSheet(model.busy, dismiss, sidePadding = if (skillPoints) SkillMatrixSheetPadding else 20.dp) {
         request.slot?.let { Progression.choiceIntroduction(state, it) }?.let { introduction ->
             Box(Modifier.fillMaxWidth().heightIn(max = 120.dp).folioScroll(rememberScrollState()).padding(bottom = 8.dp)) {
                 AdvancementProse(introduction)
             }
         }
+        if (folioKind != null && options is PickerOptions.Ready) {
+            // The folio has its own footer: the page stepper sits between Cancel and Save.
+            val replacing = request.kind == "replacement"
+            val removal = if (replacing) {
+                savedReplacement?.let { BuilderEdit.RemoveReplacement(request.level, it.replaces) }
+            } else {
+                request.slot?.takeIf { selected != null }?.let { BuilderEdit.RemoveEntry(it) }
+            }
+            key(request, replacementTarget) {
+                SwipeFolioPicker(folioKind, request.level, options, taken, selected, model.busy, utilityPicker, replacing,
+                    if (replacing) Progression.replacementTargets(state, request.level) else emptyList(), replacementTarget,
+                    requirementTitles, requirementClassIds, clearable = removal != null, changeTarget,
+                    clear = {
+                        edit = removal
+                        submit()
+                    },
+                    save = {
+                        choose(it)
+                        submit()
+                    })
+            }
+            return@ChoicePickerSheet
+        }
         if (catalogPicker) {
             key(request, featTab) {
-                CatalogChoiceList(request, state, optionRows, optionLoadFinished, selected, expanded, featTab,
-                    replacementTarget, requirementTitles, requirementClassIds, Modifier.weight(1f),
-                    changeTab = { featTab = it },
-                    changeTarget = { replacementTarget = it; edit = null; selected = null; expanded = null }, choose = { option ->
-                        val entry = option.entry.entry
-                        expanded = choiceExpansionOnTap(entry.id, selected, expanded)
-                        if (selected != entry.id) {
-                            selected = entry.id
-                            selectedTitle = entry.presentation.title
-                            val slot = requireNotNull(request.slot)
-                            edit = if (request.kind == "replacement") {
-                                replacementTarget?.let { target -> BuilderEdit.ReplacePower(request.level, target, entry.id,
-                                    ReplacementKind.PROGRESSION, acceptIneligible = option.eligibility != Eligibility.ELIGIBLE) }
-                            } else {
-                                BuilderEdit.Entry(request.level, slot, entry.id, model.progressionEntryInstance(request.level, slot),
-                                    acceptIneligible = option.eligibility != Eligibility.ELIGIBLE)
-                            }
-                        }
-                    })
+                CatalogChoiceList(request, state, options, taken, optionLoadFinished, selected, expanded, featTab,
+                    replacementTarget, requirementTitles, requirementClassIds, utilityPicker, optionRows, Modifier.weight(1f),
+                    changeTab = { featTab = it }, changeTarget = changeTarget, choose = choose)
             }
         } else if (skillDraft != null) {
             val savedSteps = remember(skillGrants, document) { skillSteps(skillGrants, document) }
@@ -771,12 +822,7 @@ private fun ProgressionSheet(request: ProgressionEditor, state: BuilderState, pr
                 it.mainAbility in mainAbilities && Progression.validAllocation(it)
             } == true)
         Box(Modifier.padding(horizontal = if (skillPoints) SkillMatrixInset else 0.dp)) {
-            ChoicePickerActions(model.busy, valid, dismiss, clear) {
-                val command = edit ?: return@ChoicePickerActions
-                // The session applies and stores it in the background, so the sheet closes at once and the next edit can start.
-                model.submitEdit(command, selectedTitle, request)
-                dismiss()
-            }
+            ChoicePickerActions(model.busy, valid, dismiss, clear, submit)
         }
     }
 }
@@ -797,33 +843,13 @@ internal fun pickerSheetHeight(screenHeightDp: Int): Dp = minOf(PickerSheetMaxHe
 
 /** The current category shows eligibility progress until its checked options are ready. */
 @Composable
-private fun CatalogChoiceList(request: ProgressionEditor, state: BuilderState, rows: List<BuilderOptionRow>?, loadFinished: Boolean,
-    selected: String?, expanded: String?, featTab: String, replacementTarget: ChoiceSlotId?,
-    requirementTitles: Map<String, String>, requirementClassIds: Set<String>, modifier: Modifier, changeTab: (String) -> Unit,
+private fun CatalogChoiceList(request: ProgressionEditor, state: BuilderState, options: PickerOptions, taken: Set<String>,
+    loadFinished: Boolean, selected: String?, expanded: String?, featTab: String, replacementTarget: ChoiceSlotId?,
+    requirementTitles: Map<String, String>, requirementClassIds: Set<String>, utilityPicker: Boolean,
+    rows: List<BuilderOptionRow>?, modifier: Modifier, changeTab: (String) -> Unit,
     changeTarget: (ChoiceSlotId) -> Unit, choose: (BuilderOption) -> Unit) {
-    val taken = remember(state.rules, request.slot, replacementTarget) {
-        state.rules.entries.filter { !it.granted && it.slot != (replacementTarget ?: request.slot) }
-            .mapTo(mutableSetOf()) { it.definition.entry.id }
-    }
-    val options = remember(rows, taken, request.kind, request.level) {
-        pickerOptions(rows, taken, featLevel = request.level)
-    }
-    val utilityPicker = request.kind == "entry" && request.slot?.let {
-        isUtilityPowerPicker(request.level, it, state.rules.entries)
-    } == true
-    if (usesPowerReader(rows) && options is PickerOptions.Ready) {
-        val targets = if (request.kind == "replacement") {
-            Progression.replacementTargets(state, request.level)
-        } else {
-            emptyList()
-        }
-        PowerChoiceReader(options, taken, selected, utilityPicker, replacementTarget, targets,
-            modifier, request.kind == "replacement", requirementTitles, requirementClassIds, changeTarget, choose)
-        return
-    }
     val rootCategory = request.slot?.let { AdvancementRules.rootCategory(request.level, it) }
-    val advancementRoot = rootCategory == EntryCategory.PARAGON_PATH || rootCategory == EntryCategory.THEME ||
-        rootCategory == EntryCategory.ANCESTRY ||
+    val advancementRoot = rootCategory == EntryCategory.ANCESTRY ||
         rows.orEmpty().any { it.metadata.metadata.category == EntryCategory.EPIC_DESTINY }
     if (options is PickerOptions.Ready &&
         (advancementRoot || usesClassFeatureReader(rows, request.slot, state.rules.entries))
@@ -909,70 +935,9 @@ private fun CatalogChoiceList(request: ProgressionEditor, state: BuilderState, r
     }
 }
 
-/** The power picker's search, sharing the folio search field. */
-@Composable
-private fun PowerSearchField(query: String, onQueryChange: (String) -> Unit) {
-    FolioSearchField(query, "Search powers", Modifier.fillMaxWidth().padding(bottom = 4.dp), onQueryChange)
-}
-
-/** Compact browsing stays above an independently scrolling power description with explicit row taps drafting the selection. */
-@Composable
-private fun PowerChoiceReader(
-    options: PickerOptions.Ready, taken: Set<String>, selected: String?, utilityPicker: Boolean,
-    replacementTarget: ChoiceSlotId?, targets: List<EntryChoice>, modifier: Modifier,
-    requiresReplacementTarget: Boolean,
-    requirementTitles: Map<String, String>,
-    requirementClassIds: Set<String>,
-    changeTarget: (ChoiceSlotId) -> Unit, choose: (BuilderOption) -> Unit,
-) {
-    var inspected by remember { mutableStateOf<String?>(null) }
-    var query by remember { mutableStateOf("") }
-    val visible = visibleReaderPowers(options, query)
-    val page = catalogReaderPage(visible, inspected, selected)
-    Column(modifier.fillMaxWidth()) {
-        PowerSearchField(query, { query = it })
-        CatalogReaderPanes(Modifier.weight(1f), page?.metadata?.metadata?.id, list = {
-            items(targets, key = { "replace:${it.instanceId}" }) { old ->
-                ChoiceCard("Replace ${old.selection.savedTitle}", replacementTarget == old.slot, false, true, null,
-                    { changeTarget(old.slot) }, compact = true) { }
-            }
-            if (visible.isEmpty()) {
-                item("empty") { Text("No powers match your search.", color = Dim, fontSize = 12.sp) }
-            }
-            items(visible, key = { "power:${it.metadata.metadata.id}" }) { row ->
-                val entry = row.option?.entry?.entry
-                val level = entry?.pickerPowerLevel()
-                val color = if (!row.pickerSelectable(taken)) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    if (utilityPicker) entry?.let(::powerChoiceUsage)?.let(::powerChoiceColor) ?: Ink else Ink
-                }
-                ChoiceCard(row.metadata.metadata.title, selected == row.metadata.metadata.id, false, true, level?.toString(),
-                    {
-                        inspected = row.metadata.metadata.id
-                        row.powerDraftOnTap(taken, selected,
-                            replacementReady = !requiresReplacementTarget || replacementTarget != null,
-                            allowIneligible = true)?.let(choose)
-                    }, compact = true, titleColor = color,
-                    viewed = page?.metadata?.metadata?.id == row.metadata.metadata.id) { }
-            }
-        }) {
-            page?.let { row ->
-                val entry = row.option?.entry?.entry
-                if (entry != null) {
-                    EntryRequirements(row, requirementTitles, requirementClassIds)
-                    PowerBlock(entry)
-                } else {
-                    Text(row.metadata.metadata.title, fontFamily = FontFamily.Serif, fontSize = 18.sp, color = Ink)
-                }
-            }
-        }
-    }
-}
-
 /** Show one requirements line: a red cross when the candidate falls short, a green check when it qualifies. */
 @Composable
-private fun EntryRequirements(row: BuilderOptionRow, titles: Map<String, String>, classIds: Set<String>) {
+internal fun EntryRequirements(row: BuilderOptionRow, titles: Map<String, String>, classIds: Set<String>) {
     val requirements = entryRequirementPreview(row, titles, classIds)
     val text = requirements.requirements ?: requirements.unmet.joinToString("; ").ifBlank { null } ?: return
     val met = requirements.unmet.isEmpty()

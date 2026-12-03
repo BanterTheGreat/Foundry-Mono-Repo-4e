@@ -30,15 +30,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px sol
 .primary { color:white; background:var(--accent); border-color:var(--accent) }
 .reader-top { display:flex; align-items:center; justify-content:space-between; gap:6px }
 .reader-top .quiet { padding-left:0 }
-.page-position { color:var(--dim); text-align:center; font-size:11px }
 .specimen-note { color:var(--dim); font-size:11px; margin:7px 10px }
-.page-dots { display:flex; justify-content:center; gap:2px }
-.page-dots button { display:grid; place-items:center; min-height:40px; width:34px; padding:0; border:0 }
-.page-dots button::after { content:""; width:8px; height:8px; border:1px solid var(--accent); border-radius:2px }
-.page-dots button[aria-current="true"]::after { background:var(--accent) }
-.page-dots button:hover { background:var(--wash) }
-.browse { display:flex; align-items:center; justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); padding-bottom:6px }
-.browse-title { font:17px Georgia,serif }
 .jump-row { min-height:48px }
 .level-badge { background:var(--ink); color:var(--paper); padding:1px 5px; font-size:11px; min-width:19px; text-align:center }
 .swipe-page { touch-action:pan-y pinch-zoom }
@@ -65,6 +57,77 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px sol
 .compare::after { content:""; display:block; clear:both }
 footer { border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; padding:8px 0; margin-top:8px; gap:6px }
 footer small { margin-right:auto }
+[hidden] { display:none !important }
+.tally { flex:none; background:var(--wash); border:1px solid var(--line); border-radius:3px; padding:5px 12px; margin-bottom:6px }
+.tally h2 { margin:0; font:normal 16px/18px Georgia,serif }
+.tally p { margin:0; font-size:11px; line-height:13px; color:var(--dim) }
+.cubes { display:flex; align-items:center; gap:5px; height:9px }
+.cubes i { width:8px; height:8px; border:1px solid var(--accent); border-radius:2px }
+.cubes i.more { width:5px; height:5px }
+.cubes i.saved { border-color:var(--daily); background:var(--daily) }
+.cubes i.current { width:9px; height:9px; border-color:var(--accent); background:var(--accent) }
+.pager { display:flex; align-items:center; gap:8px; min-width:0 }
+.num { font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap }
+/* 1 · Index bar: its own full-width row above the actions. */
+[data-button="1"] footer { flex-wrap:wrap; row-gap:4px }
+[data-button="1"] .pager { order:-1; flex-basis:100% }
+.bar { width:100%; display:flex; align-items:center; gap:10px; background:var(--wash) }
+.bar b { font:15px Georgia,serif; margin-right:auto }
+/* 2 · Corner index: a square icon button at the left edge, actions together at the right. */
+[data-button="2"] .pager { order:-1; margin-right:auto }
+.square { display:grid; place-items:center; width:42px; height:42px; padding:0; border-color:var(--accent); color:var(--accent) }
+.square[aria-expanded="true"] { background:var(--accent); color:white }
+.where { display:flex; flex-direction:column; gap:5px }
+.where .num { font-size:11px; line-height:1 }
+/* 3 · Page stepper: previous, position (opens the index), next. */
+[data-button^="3"] footer { justify-content:space-between; position:relative }
+/* Equal, narrow side buttons keep the stepper centred and unclipped on a 360px phone. */
+[data-button^="3"] footer #cancel, [data-button^="3"] footer #save { width:76px; min-width:0; flex:none; padding-inline:4px }
+.pager .stepper { flex:none }
+.stepper { display:flex; align-items:center; gap:2px }
+.stepper button { border:0; min-height:42px; background:transparent }
+.stepper .arrow { display:grid; place-items:center; width:30px; padding:0; color:var(--accent) }
+.stepper .arrow:not(:disabled):hover { background:var(--wash) }
+.stepper .arrow:disabled { opacity:.25 }
+.stepper .position { width:92px; padding:4px 8px 6px; display:flex; flex-direction:column; align-items:center; gap:2px; background:var(--wash) }
+.stepper .position:hover { background:#ddceb4 }
+.position-number { font:16px/18px Georgia,serif; font-variant-numeric:lining-nums; white-space:nowrap }
+.position-number i { font-size:12px; color:var(--dim); padding:0 3px }
+.position-action { font-size:9px; line-height:10px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--accent) }
+.track { position:relative; width:100%; height:2px; margin-top:2px; background:var(--line) }
+.track span { position:absolute; top:0; height:2px; background:var(--accent) }
+.track span.saved-mark { top:-1px; width:4px; height:4px; background:var(--daily) }
+.stepper.index-open .arrow { display:none }
+.stepper.index-open .position { width:156px; justify-content:center }
+/* 3A · Page numbers: the neighbouring page numbers are the previous and next buttons, as in a printed book. */
+.folio-numbers .arrow { width:36px; font:14px Georgia,serif; color:var(--dim); font-variant-numeric:lining-nums }
+.folio-numbers .arrow:disabled { visibility:hidden }
+.folio-numbers .position { width:84px; gap:1px; padding:2px 4px 4px; background:transparent; border-bottom:2px solid var(--accent); border-radius:0 }
+.folio-numbers .position:hover { background:var(--wash) }
+.folio-numbers .page { font:22px/24px Georgia,serif; font-variant-numeric:lining-nums }
+.folio-numbers .position-action { white-space:nowrap }
+/* 3B · Running rule: the footer's top line shows progress; the control itself is only type. */
+.rule { position:absolute; left:0; right:0; top:-2px; height:3px }
+.rule span { position:absolute; top:0; height:3px; background:var(--accent) }
+.rule span.saved-mark { top:-1px; width:5px; height:5px; background:var(--daily) }
+.running .arrow { width:34px }
+.running .position { width:88px; flex-direction:row; justify-content:center; align-items:center; gap:7px; padding:4px; background:transparent }
+.running .position:hover { background:var(--wash) }
+.running .position svg { width:15px; height:15px; color:var(--accent) }
+.running .position-number { border-bottom:1px solid var(--accent) }
+/* 3C · Ink capsule: one solid control in the same ink as the level badges. */
+.stepper.capsule { gap:0; background:var(--ink); border-radius:3px; overflow:hidden }
+.capsule .arrow, .capsule .position { color:var(--paper); background:transparent; border-radius:0 }
+.capsule .arrow { width:34px }
+.capsule .arrow:not(:disabled):hover, .capsule .position:hover { background:#ffffff1f }
+.capsule .position { width:90px; padding:3px 4px; justify-content:center; gap:1px; border-inline:1px solid #ffffff2e }
+.capsule .position-number i, .capsule .position-action { color:#d8cbb2 }
+.capsule.index-open .position { width:158px; border:0 }
+.capsule .position-action { white-space:nowrap }
+#styles { position:static; margin-top:6px; background:var(--accent) }
+.paged footer { justify-content:space-between; margin-top:6px; padding:6px 0 }
+.paged .handle { margin-bottom:8px }
+.paged #save { min-width:84px }
 .switcher { position:sticky; bottom:4px; margin:8px auto 0; display:flex; align-items:center; justify-content:space-between; gap:8px; width:max-content; max-width:100%; background:#322b25; color:white; border-radius:24px; padding:4px; box-shadow:0 2px 6px #0004 }
 .switcher button { background:transparent; border-color:#776c61; border-radius:50%; min-width:40px }
 .switcher span { min-width:150px; text-align:center }
@@ -73,11 +136,15 @@ footer small { margin-right:auto }
   <div class="folio">
     <section class="sheet" aria-label="Power picker">
       <div class="handle"></div>
+      <div id="tally" class="tally" hidden>
+        <h2>Level 9 daily power</h2><p>Choose 1 daily attack</p>
+      </div>
       <div id="search"><input id="query" type="search" aria-label="Search powers" placeholder="Search name, traits or rules"><small id="count"></small></div>
       <div id="content"></div>
       <footer>
         <small id="selection" aria-live="polite"></small>
         <button id="cancel" class="quiet">Cancel</button>
+        <div id="pager" class="pager" hidden></div>
         <button id="save" class="primary">Save</button>
       </footer>
     </section>
@@ -86,6 +153,11 @@ footer small { margin-right:auto }
     <button id="previous" aria-label="Previous design">←</button>
     <span id="design" aria-live="polite"></span>
     <button id="next" aria-label="Next design">→</button>
+  </nav>
+  <nav id="styles" class="switcher" aria-label="All powers button styles" hidden>
+    <button id="previous-style" aria-label="Previous button style">←</button>
+    <span id="style-name" aria-live="polite"></span>
+    <button id="next-style" aria-label="Next button style">→</button>
   </nav>
 </main>
 <script id="specimens" type="application/json">
@@ -123,6 +195,9 @@ const names = ['Index → Reader', 'Swipe Folio', 'Compare Outcomes'];
 const keys = ['A', 'B', 'C'];
 const params = new URLSearchParams(location.search);
 let variant = Math.max(0, keys.indexOf(params.get('variant') ?? 'B'));
+const styleKeys = ['1', '2', '3', '3a', '3b', '3c'];
+const styleNames = ['Index bar', 'Corner index', 'Page stepper', 'Page numbers', 'Running rule', 'Ink capsule'];
+let buttonStyle = Math.max(0, styleKeys.indexOf(params.get('button') ?? '3a'));
 let jumpOpen = false;
 let swipeStart = null;
 let visiblePowers = [];
@@ -180,25 +255,65 @@ function pagedFolio(rows, motion) {
   const index = Math.max(0, rows.findIndex(power => power.name === reading));
   const current = rows[index];
   if (jumpOpen) {
-    return `<div class="browse"><span class="browse-title">All powers</span><button class="quiet" data-jump>Back to power</button></div>
-      <div class="scroll" tabindex="0" aria-label="Power index">${rows.map(power =>
-        `<button class="index-row jump-row ${draft === power.name ? 'staged' : ''}" data-read="${escape(power.name)}"
-          ${current === power ? 'aria-current="true"' : ''}>
-          <strong>${escape(power.name)}</strong>
-          <span>${draft === power.name ? '✓ ' : ''}<span class="level-badge" aria-label="Level ${power.level}">${power.level}</span></span>
-        </button>`).join('')}</div>`;
+    return `<div class="scroll" tabindex="0" aria-label="Power index">${rows.map(power =>
+      `<button class="index-row jump-row ${saved === power.name ? 'staged' : ''}" data-read="${escape(power.name)}"
+        ${current === power ? 'aria-current="true"' : ''}>
+        <strong>${escape(power.name)}</strong>
+        <span>${saved === power.name ? '✓ ' : ''}<span class="level-badge" aria-label="Level ${power.level}">${power.level}</span></span>
+      </button>`).join('')}</div>`;
   }
-  const start = Math.max(0, Math.min(index - 3, rows.length - 7));
-  const dots = rows.slice(start, start + 7);
-  return `<nav aria-label="Power pages">
-    <div class="page-position" aria-live="polite">${index + 1} of ${rows.length}</div>
-    <div class="page-dots">${dots.map((power, offset) => {
-      const position = start + offset;
-      return `<button data-read="${escape(power.name)}" aria-label="${escape(power.name)}, ${position + 1} of ${rows.length}"
-        aria-current="${position === index}"></button>`;
-    }).join('')}</div></nav>
-    <div class="browse"><button data-jump>All powers <small>⌄</small></button>${chooseButton(current)}</div>
-    <div class="scroll swipe-page" tabindex="0" aria-label="Power rules"${motion ? ` data-motion="${motion}"` : ''}>${card(current)}</div>`;
+  return `<div class="scroll swipe-page" tabindex="0" aria-label="Power rules"${motion ? ` data-motion="${motion}"` : ''}>${card(current)}</div>`;
+}
+
+/** The power on the open page of the Swipe Folio. */
+function currentPage() {
+  return visiblePowers.find(power => power.name === reading) ?? visiblePowers[0];
+}
+
+/** Footer control for the Swipe Folio, drawn in the chosen button style: position, total and the way into All powers. */
+function renderPager() {
+  const total = visiblePowers.length;
+  const index = Math.max(0, visiblePowers.indexOf(currentPage()));
+  const position = total ? index + 1 : 0;
+  const start = Math.max(0, Math.min(index - 3, total - 7));
+  const cubes = '<span class="cubes" aria-hidden="true">' + visiblePowers.slice(start, start + 7).map((power, offset) => {
+    const place = start + offset;
+    const more = (offset === 0 && start > 0) || (offset === 6 && place < total - 1);
+    const classes = [more && 'more', power.name === saved && 'saved', place === index && 'current'];
+    return `<i class="${classes.filter(Boolean).join(' ')}"></i>`;
+  }).join('') + '</span>';
+  const label = jumpOpen ? 'Back to power' : `All powers, showing ${position} of ${total}`;
+  const toggle = `data-pager="toggle" aria-expanded="${jumpOpen}" aria-label="${label}"`;
+  const icon = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
+    + '<path d="M7 5h10M7 10h10M7 15h10M3 5h1.5M3 10h1.5M3 15h1.5"/></svg>';
+  const arrow = (step, path, name) => `<button class="arrow" data-pager="${step}" aria-label="${name}"
+    ${jumpOpen || !visiblePowers[index + step] ? 'disabled' : ''}><svg width="16" height="16" viewBox="0 0 16 16"
+    aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${path}"/></svg></button>`;
+  // A hairline stands in for the cubes: the segment is the open page, the blue mark the saved power.
+  const share = 100 / Math.max(1, total);
+  const savedAt = visiblePowers.findIndex(power => power.name === saved);
+  const track = `<span class="track" aria-hidden="true"><span style="left:${index * share}%;width:max(6px,${share}%)"></span>
+    ${savedAt < 0 ? '' : `<span class="saved-mark" style="left:calc(${(savedAt + .5) * share}% - 2px)"></span>`}</span>`;
+  const count = `<span class="position-number">${position}<i>of</i>${total}</span>`;
+  const back = '<span class="position-action">Back to power</span>';
+  const stepper = (look, middle, previous, next) => `<span class="stepper ${look} ${jumpOpen ? 'index-open' : ''}">
+    ${previous ?? arrow(-1, 'M10 3 5 8l5 5', 'Previous power')}
+    <button class="position" ${toggle}>${jumpOpen ? back : middle}</button>
+    ${next ?? arrow(1, 'M6 3l5 5-5 5', 'Next power')}</span>`;
+  const neighbour = (step, name) => `<button class="arrow" data-pager="${step}" aria-label="${name}"
+    ${jumpOpen || !visiblePowers[index + step] ? 'disabled' : ''}>${step < 0 ? `‹ ${position - 1}` : `${position + 1} ›`}</button>`;
+  const rule = jumpOpen ? '' : track.replace('class="track"', 'class="rule"');
+  byId('pager').innerHTML = [
+    () => `<button class="bar" ${toggle}>${icon}<b>${jumpOpen ? 'Back to power' : 'All powers'}</b>
+      ${jumpOpen ? '' : `${cubes}<span class="num">${position} / ${total}</span>`}</button>`,
+    () => `<button class="square" ${toggle}>${icon}</button>
+      <span class="where">${cubes}<span class="num">${position} of ${total}</span></span>`,
+    () => stepper('', `${count}<span class="position-action">All powers</span>${track}`),
+    () => stepper('folio-numbers', `<span class="page">${position}</span><span class="position-action">All ${total} powers</span>`,
+      neighbour(-1, 'Previous power'), neighbour(1, 'Next power')),
+    () => rule + stepper('running', icon + count),
+    () => stepper('capsule', `${count}<span class="position-action">All powers</span>`)
+  ][buttonStyle]();
 }
 
 function turnPage(step) {
@@ -236,7 +351,7 @@ function render(preserveScroll = false, motion) {
   byId('design').textContent = keys[variant] + ' · ' + names[variant];
   content.innerHTML = rows.length
     ? [indexReader, pagedFolio, compareOutcomes][variant](rows, motion)
-    : '<p>No matching powers.</p>' + (jumpOpen ? '<button data-jump>Back to power</button>' : '');
+    : '<p>No matching powers.</p>';
   const scroll = content.querySelector('.scroll');
   if (scroll) scroll.scrollTop = top;
   for (const details of content.querySelectorAll('details')) {
@@ -245,23 +360,44 @@ function render(preserveScroll = false, motion) {
       else expanded.delete(details.dataset.power);
     };
   }
+  const paged = variant === 1;
+  document.querySelector('.sheet').classList.toggle('paged', paged);
+  byId('pager').hidden = !paged;
+  byId('styles').hidden = !paged;
+  byId('style-name').textContent = styleKeys[buttonStyle].toUpperCase() + ' · ' + styleNames[buttonStyle];
+  document.querySelector('.sheet').dataset.button = paged ? styleKeys[buttonStyle] : '';
+  byId('selection').hidden = paged;
+  byId('tally').hidden = !paged;
+  if (paged) {
+    // One Save button chooses and saves the open page, so there is no draft here.
+    const isSaved = !jumpOpen && rows.length > 0 && currentPage().name === saved;
+    renderPager();
+    byId('save').textContent = isSaved ? '✓ Saved' : 'Save';
+    byId('save').disabled = jumpOpen || !rows.length || isSaved;
+    byId('cancel').disabled = false;
+    return;
+  }
   byId('selection').textContent = draft !== saved
     ? 'Draft · ' + draft : saved ? 'Saved · ' + saved : '';
+  byId('save').textContent = 'Save';
   byId('save').disabled = draft === saved;
   byId('cancel').disabled = draft === saved;
+}
+
+/** Opens or closes the All powers index of the Swipe Folio. */
+function toggleJump() {
+  jumpOpen = !jumpOpen;
+  byId('query').value = '';
+  render();
+  const focus = jumpOpen ? byId('content').querySelector('.jump-row[aria-current]')
+    : byId('pager').querySelector('[data-pager="toggle"]');
+  focus?.focus();
 }
 
 byId('content').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.hasAttribute('data-index')) reading = null;
-  if (button.hasAttribute('data-jump')) {
-    jumpOpen = !jumpOpen;
-    byId('query').value = '';
-    render();
-    byId('content').querySelector(jumpOpen ? '.jump-row[aria-current]' : '[data-jump]')?.focus();
-    return;
-  }
   if (button.dataset.read) {
     reading = button.dataset.read;
     if (jumpOpen) {
@@ -269,7 +405,7 @@ byId('content').onclick = event => {
       byId('query').value = '';
     }
     render(false, 'forward');
-    byId('content').querySelector('.page-dots [aria-current="true"]')?.focus();
+    byId('content').querySelector('.swipe-page')?.focus();
     return;
   }
   if (button.dataset.choose) draft = button.dataset.choose;
@@ -290,8 +426,36 @@ window.addEventListener('pointerup', event => {
   }
 });
 byId('query').oninput = () => { if (!jumpOpen) reading = null; render(); };
-byId('save').onclick = () => { saved = draft; render(true); };
-byId('cancel').onclick = () => { draft = saved; render(true); };
+byId('pager').onclick = event => {
+  const action = event.target.closest('button')?.dataset.pager;
+  if (action === 'toggle') toggleJump();
+  else if (action) turnPage(Number(action));
+};
+byId('save').onclick = () => {
+  if (variant === 1) draft = currentPage().name;
+  saved = draft;
+  render(true);
+};
+byId('cancel').onclick = () => {
+  draft = saved;
+  if (variant === 1) {
+    // Stands in for closing the sheet: reopen on the saved power.
+    jumpOpen = false;
+    byId('query').value = '';
+    reading = saved;
+  }
+  render(variant !== 1);
+};
+function cycleStyle(step) {
+  buttonStyle = (buttonStyle + step + styleNames.length) % styleNames.length;
+  params.set('button', styleKeys[buttonStyle]);
+  if (location.protocol !== 'about:') {
+    try { history.replaceState(null, '', '?' + params); } catch { /* Embedded previews may restrict URL updates. */ }
+  }
+  render(true);
+}
+byId('previous-style').onclick = () => cycleStyle(-1);
+byId('next-style').onclick = () => cycleStyle(1);
 function cycle(step) {
   variant = (variant + step + keys.length) % keys.length;
   jumpOpen = false;
@@ -309,7 +473,8 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     const step = event.key === 'ArrowLeft' ? -1 : 1;
-    if (variant === 1 && !jumpOpen && !event.target.closest('.switcher')) turnPage(step);
+    if (event.target.closest('#styles')) cycleStyle(step);
+    else if (variant === 1 && !jumpOpen && !event.target.closest('.switcher')) turnPage(step);
     else cycle(step);
   }
 });

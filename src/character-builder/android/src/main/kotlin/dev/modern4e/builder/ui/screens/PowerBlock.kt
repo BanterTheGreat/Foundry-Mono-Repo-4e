@@ -7,6 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -240,17 +243,24 @@ internal fun PowerBlock(entry: ContentEntry, showTitle: Boolean = true) {
 @Composable
 private fun PowerCard(title: String?, usage: String?, block: PowerBlockText?, fallback: String) {
     val color = usage?.let(::powerChoiceColor) ?: Ink
+    var explained by remember(block) { mutableStateOf<String?>(null) }
     Surface(Modifier.fillMaxWidth(), color = Paper, border = BorderStroke(1.dp, Line)) {
         Column {
-            val facts = (listOfNotNull(usage, block?.action, block?.range) + block?.keywords.orEmpty()).joinToString("  ·  ")
-            if (title != null || facts.isNotEmpty()) {
-                Column(Modifier.fillMaxWidth().background(color).padding(horizontal = 11.dp, vertical = 8.dp)) {
+            val facts = listOfNotNull(usage, block?.action, block?.range).joinToString(" · ")
+            val traits = block?.keywords.orEmpty()
+            if (title != null || facts.isNotEmpty() || traits.isNotEmpty()) {
+                // The trait tags carry their own space below, so the header needs less when it ends with them.
+                Column(Modifier.fillMaxWidth().background(color)
+                    .padding(start = 11.dp, end = 11.dp, top = 8.dp, bottom = if (traits.isEmpty()) 8.dp else 3.dp)) {
                     if (title != null) {
                         Text(title, Modifier.semantics { heading() }, color = Color.White, fontFamily = FontFamily.Serif,
-                            fontSize = 21.sp, lineHeight = 24.sp)
+                            fontWeight = FontWeight.SemiBold, fontSize = 21.sp, lineHeight = 24.sp)
                     }
                     if (facts.isNotEmpty()) {
-                        Text(facts, color = Color.White, fontSize = 12.sp, lineHeight = 16.sp)
+                        Text(facts, Modifier.padding(top = 3.dp), color = Color.White, fontSize = 13.sp, lineHeight = 17.sp)
+                    }
+                    if (traits.isNotEmpty()) {
+                        PowerTraitRow(traits) { explained = it }
                     }
                 }
             }
@@ -283,6 +293,7 @@ private fun PowerCard(title: String?, usage: String?, block: PowerBlockText?, fa
             }
         }
     }
+    explained?.let { trait -> TraitDialog(trait) { explained = null } }
 }
 
 /** Leaves other power prose intact while formatting authored theme text. */
