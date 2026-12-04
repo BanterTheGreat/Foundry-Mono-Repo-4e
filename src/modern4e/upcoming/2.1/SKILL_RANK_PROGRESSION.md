@@ -65,7 +65,7 @@ Anything that required proficiency in Endurance now requires **Constitution 2 or
 
 Use a straight Constitution check and the ability check DCs when the obstacle is withstanding fatigue, exposure, or lack of air. Use a fitting skill with Constitution when stamina is the approach to a skilled task.
 
-ZEITGEIST gives one example of each. In Adventure Four, use Constitution to withstand the Drowned Dead's suffocating grab. In Adventure Five, use Athletics with Constitution to keep pace with a gremlin over a long pursuit. Reduce the first check's published DC by 3, and reassess the second.
+ZEITGEIST gives one example of each. In Adventure Four, use Constitution to withstand the Drowned Dead's suffocating grab and reduce the published DC by 3. In Adventure Five, use Athletics with Constitution to keep pace with a gremlin over a long pursuit.
 
 ### Utility powers that required Endurance
 
@@ -85,7 +85,24 @@ The General cards stay tied to a skill, with at most one of the defensive cards 
 | Forced March Cadence | Skill | 6 | Culture |
 | Guardian of the Sleeping | Skill | 6 | Occultism |
 
-Rewrite flavor text where the new skill needs it, starting with Grit and Spittle. Effects stay as they are, apart from the Constitution changes below.
+Effects stay as they are, apart from the Constitution changes below.
+
+Use this new flavor text when moving the cards:
+
+| Utility power | New flavor text |
+| --- | --- |
+| Grit and Spittle | You've been knocked down in worse places than this. You spit, grit your teeth, and get on with it. |
+| Internal Reserves | You know your own mind well enough to find what's left in it, and you make one desperate effort to prevail. |
+| Third Wind | You know which wounds can wait. You steady yourself and rebound from injuries that would bring down another. |
+| Walk It Off | You've survived worse bites and burns in the wild. You take a deep breath and fight off the lingering harm. |
+| Reactive Surge | The attack was well placed, but you roll with it and spring back. |
+| Guardian of the Sleeping | You mark the old signs around camp and keep watch, even in sleep, for things seen and unseen. |
+
+Endure Pain, Inspiring Fortitude, Running Cadence, Encouraging Push Beyond Limits and Forced March Cadence keep their flavor text. Fix these typos when moving them:
+
+- **Running Cadence:** "lon after" and "addi tion".
+- **Encouraging Push Beyond Limits:** "help fro" and "out -of-combat".
+- **Forced March Cadence:** "kee going", "I’v" and "encumbran ce".
 
 These class cards drop the skill requirement and stay with their class:
 
@@ -107,7 +124,11 @@ Move these cards to the new skill. Anyone with the skill can pick them, and card
 | Dark Whispers | 6 | Divine | Occultism |
 | Vestige Memory | 10 | Arcane | Occultism |
 
-Knowledge from Beyond and Vestige Memory still name old skills such as History. Update their text when moving them.
+Update this text when moving the cards:
+
+- **Knowledge from Beyond:** the knowledge or monster knowledge check relates to Arcana, Culture, Nature, Occultism, or Streetwise.
+- **Vestige Memory:** the Vestige Pact bonus applies to Culture and related skill checks. Fix the "i t" typo in the same section.
+- **Dark Whispers:** keep the Perception check for now, since it is for NPCs.
 
 ## Intimidate class utilities
 
